@@ -73,3 +73,23 @@ Build a sovereign-themed media-streaming + watch-to-earn platform modeled on Wat
 - ⚠️ NOT DONE (MOCKED / needs creds):
   - "Post DFX×SZNX partnership to X" — requires Twitter/X API credentials + consumer keys.
     If desired, provide X dev creds (or I can wire it via integration playbook).
+
+## Update · 2026-04-19 (Mainstream Rebrand → Hustler Haberdashery)
+- ✅ Full UI rebrand to mainstream streaming-app aesthetic; dropped sovereign/cybergod/gnosis copy from visible UI.
+- ✅ Color system swapped: black/red (#E50914) primary, blue (#29ABE2) accent, green (#22C55E) for SZN earn, gold (#F5C518) ratings.
+- ✅ Official HH logo wired into Navbar + Footer.
+- ✅ New Landing section order: Hero (Brong Ahafo Badness featured) → Free Live TV → On Demand Library → Watch-to-Earn banner → Online Retail Shoppes → Shugify (Top Tracks + DJ Mixes) → WATU Plans (Global tiers + Africa onramp block) → Roku strip → Footer.
+- ✅ Mainstream content rename: IPTV channels (HH Live, Africa 24, Kung Fu Kingdom, Cinema Noir, Nairobi Today, etc.), posters (Brong Ahafo Badness, Black History: Uncut, etc.), products (HH Signature Hoodie, Haberdashery Crewneck, Classic White Pullover), DJ mixes (WATU Afrobeats, East Africa Late Night, Philly x Nairobi Crossfade), Shug White tracks, Creators (Shug White, Hood Associates, DJ Nightsky, Amina K., Brother Malik, Priya S.).
+- ✅ Module display names mainstreamed: Live Stream, Free Live TV, Watch & Earn, Shop, Creators, On Demand, Shugify, DJ Mixes (backend keys preserved).
+- ✅ Admin display name updated to "Admin" (was "Ultron Prime").
+- ✅ Roku Channel 858946 / Code PCRDTJV strip with "Add to Roku" CTA.
+- ✅ Cloudflare Warp Tunnel 10.0.0.92 referenced in Live Stream module + footer.
+- ✅ 28/28 backend tests pass; all major frontend flows validated.
+
+## Backlog Update
+- P0: Wire real Cronos L1 SZN settlement (replace MOCKED ledger).
+- P0: Strip remaining "FLIXX/SSP/Sovereign" labels from API payloads if a fully neutral API surface is required (currently in `/api/sovereign/seal`, FastAPI app title, partner_signature on /auth/me).
+- P1: Atomic daily-cap enforcement (use Mongo $inc on a counter doc).
+- P1: Real X/Twitter post wiring (needs API credentials).
+- P1: Stripe + M-Pesa Daraja API integration for the WATU onramp (currently link to https://app.thehustlerhaberdashery.com/watu).
+- P1: Shopify storefront sync for Online Retail Shoppes (HH Signature Hoodie, etc.).

@@ -484,13 +484,16 @@ async def _startup():
             "id": str(uuid.uuid4()),
             "email": admin_email,
             "password_hash": hash_password(admin_password),
-            "name": "Ultron Prime",
-            "role": "sovereign",
+            "name": "Admin",
+            "role": "admin",
             "created_at": datetime.now(timezone.utc).isoformat(),
         })
-        logger.info("Seeded sovereign admin: %s", admin_email)
-    elif not verify_password(admin_password, existing["password_hash"]):
-        await db.users.update_one({"email": admin_email}, {"$set": {"password_hash": hash_password(admin_password)}})
+        logger.info("Seeded admin: %s", admin_email)
+    else:
+        # keep existing user but update name & role to mainstream
+        await db.users.update_one({"email": admin_email}, {"$set": {"name": "Admin", "role": "admin"}})
+        if not verify_password(admin_password, existing["password_hash"]):
+            await db.users.update_one({"email": admin_email}, {"$set": {"password_hash": hash_password(admin_password)}})
 
 @app.on_event("shutdown")
 async def _shutdown():
