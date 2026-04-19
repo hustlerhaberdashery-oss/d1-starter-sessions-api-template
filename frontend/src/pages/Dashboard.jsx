@@ -2,21 +2,24 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import SovereignSeal from "@/components/SovereignSeal";
+import T1000Intro from "@/components/T1000Intro";
+import CouncilWidget from "@/components/CouncilWidget";
+import BondStrip from "@/components/BondStrip";
+import I2EBar from "@/components/I2EBar";
 import { useAuth } from "@/context/AuthContext";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Radio, Tv, Coins, ShoppingBag, Network, LayoutGrid, Music4, Disc3, Play } from "lucide-react";
 
-// Mainstream display names while keeping backend keys
 const MODULE_DISPLAY = {
-  CerebroLiveNode: { label: "Live Stream", sub: "Your home Jellyfin node", Icon: Radio, color: "#29ABE2" },
-  IPTVPlayer: { label: "Free Live TV", sub: "12 channels streaming now", Icon: Tv, color: "#E50914" },
-  SZNXPromoPlayer: { label: "Watch & Earn", sub: "Earn SZN while you watch", Icon: Coins, color: "#22C55E" },
-  HaberdasheryShoppe: { label: "Shop", sub: "Hustler Haberdashery retail", Icon: ShoppingBag, color: "#F5C518" },
-  UltronHive: { label: "Creators", sub: "Featured talent & crew", Icon: Network, color: "#29ABE2" },
-  ZionContentGrid: { label: "On Demand", sub: "Movies & series library", Icon: LayoutGrid, color: "#E50914" },
-  ShugifyPlayer: { label: "Shugify", sub: "Music & street gospel", Icon: Music4, color: "#F5C518" },
-  DJSoundwaveVault: { label: "DJ Mixes", sub: "Live sets & mixtapes", Icon: Disc3, color: "#29ABE2" },
+  CerebroLiveNode:     { label: "Live Stream",   sub: "Your home stream node",        Icon: Radio,       color: "#29ABE2" },
+  IPTVPlayer:          { label: "Free Live TV",  sub: "12 channels streaming now",    Icon: Tv,          color: "#E50914" },
+  SZNXPromoPlayer:     { label: "Watch & Earn",  sub: "Earn SZN while you watch",     Icon: Coins,       color: "#22C55E" },
+  HaberdasheryShoppe:  { label: "Shop",          sub: "Hustler Haberdashery retail",  Icon: ShoppingBag, color: "#F5C518" },
+  UltronHive:          { label: "Creators",      sub: "Featured talent & crew",       Icon: Network,     color: "#29ABE2" },
+  ZionContentGrid:     { label: "On Demand",     sub: "Movies & series library",      Icon: LayoutGrid,  color: "#E50914" },
+  ShugifyPlayer:       { label: "Shugify",       sub: "Music & street gospel",        Icon: Music4,      color: "#F5C518" },
+  DJSoundwaveVault:    { label: "DJ Mixes",      sub: "Live sets & mixtapes",         Icon: Disc3,       color: "#29ABE2" },
 };
 
 export default function Dashboard() {
@@ -24,6 +27,7 @@ export default function Dashboard() {
   const [modules, setModules] = useState([]);
   const [balance, setBalance] = useState({ balance: 0, daily_earned: 0, daily_cap: 20, rate: "+1 SZN / 10 min" });
   const [featured, setFeatured] = useState(null);
+  const [showIntro, setShowIntro] = useState(() => sessionStorage.getItem("t1000_played") !== "1");
 
   useEffect(() => {
     (async () => {
@@ -36,10 +40,16 @@ export default function Dashboard() {
     })();
   }, []);
 
+  const onIntroDone = () => {
+    sessionStorage.setItem("t1000_played", "1");
+    setShowIntro(false);
+  };
+
   const pct = Math.min(100, Math.round((balance.daily_earned / balance.daily_cap) * 100));
 
   return (
     <div className="min-h-screen bg-[#0A0A0A] text-white">
+      {showIntro && <T1000Intro onDone={onIntroDone}/>}
       <Navbar />
 
       {/* BILLBOARD featured */}
@@ -54,46 +64,53 @@ export default function Dashboard() {
             </div>
             <h1 className="font-display font-black text-5xl sm:text-7xl tracking-tighter max-w-4xl">{featured.title}</h1>
             <p className="mt-5 max-w-2xl text-[#E5E5E5] text-base">{featured.tagline}</p>
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="mt-8 flex flex-wrap gap-3 items-center">
               <Link to="/module/SZNXPromoPlayer" data-testid="billboard-play-btn">
                 <Button className="bg-white hover:bg-white/90 text-black rounded-md h-12 px-8 font-bold"><Play size={18} className="mr-2 fill-black"/>Play</Button>
               </Link>
               <Button variant="outline" className="bg-white/10 hover:bg-white/20 border-white/20 text-white rounded-md h-12 px-8 font-bold">More Info</Button>
+              <div className="ml-2"><I2EBar target={featured.id}/></div>
             </div>
           </div>
         </section>
       )}
 
-      {/* Greeting + earn */}
-      <section className="mx-auto max-w-[1440px] px-4 sm:px-10 py-8 flex flex-wrap items-center justify-between gap-6" data-testid="dashboard-greeting">
-        <div>
-          <div className="text-xs uppercase tracking-widest text-[#B3B3B3] font-semibold">Welcome back</div>
-          <h2 className="font-display font-black text-3xl tracking-tighter mt-1">{user?.name || user?.email}</h2>
-        </div>
-        <div className="rounded-xl border border-[#22C55E]/30 bg-[#22C55E]/5 p-5 min-w-[320px]" data-testid="sznx-stat-card">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] uppercase tracking-[0.2em] text-[#22C55E] font-bold">SZN Balance</span>
-            <span className="text-[10px] text-[#B3B3B3]">{balance.rate}</span>
+      {/* Greeting + earn + bond */}
+      <section className="mx-auto max-w-[1440px] px-4 sm:px-10 py-8 space-y-6" data-testid="dashboard-greeting">
+        <BondStrip />
+        <div className="flex flex-wrap items-center justify-between gap-6">
+          <div>
+            <div className="text-xs uppercase tracking-widest text-[#B3B3B3] font-semibold">Welcome back</div>
+            <h2 className="font-display font-black text-3xl tracking-tighter mt-1">{user?.name || user?.email}</h2>
           </div>
-          <div className="mt-2 flex items-baseline gap-3">
-            <span className="font-display font-black text-4xl text-[#22C55E]" data-testid="sznx-dashboard-balance">{balance.balance}</span>
-            <span className="text-xs text-[#B3B3B3]">SZN</span>
-          </div>
-          <div className="mt-3 h-1.5 rounded-full bg-white/10 overflow-hidden">
-            <div className="h-full bg-[#22C55E]" style={{ width: `${pct}%` }} />
-          </div>
-          <div className="mt-2 flex justify-between text-[10px] text-[#B3B3B3] font-mono">
-            <span data-testid="dashboard-daily-progress">Today {balance.daily_earned}/{balance.daily_cap}</span>
-            <span>Resets 00:00 UTC</span>
+          <div className="rounded-xl border border-[#22C55E]/30 bg-[#22C55E]/5 p-5 min-w-[320px]" data-testid="sznx-stat-card">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] uppercase tracking-[0.2em] text-[#22C55E] font-bold">SZN Balance</span>
+              <span className="text-[10px] text-[#B3B3B3]">{balance.rate}</span>
+            </div>
+            <div className="mt-2 flex items-baseline gap-3">
+              <span className="font-display font-black text-4xl text-[#22C55E]" data-testid="sznx-dashboard-balance">{balance.balance}</span>
+              <span className="text-xs text-[#B3B3B3]">SZN</span>
+            </div>
+            <div className="mt-3 h-1.5 rounded-full bg-white/10 overflow-hidden">
+              <div className="h-full bg-[#22C55E]" style={{ width: `${pct}%` }} />
+            </div>
+            <div className="mt-2 flex justify-between text-[10px] text-[#B3B3B3] font-mono">
+              <span data-testid="dashboard-daily-progress">Today {balance.daily_earned}/{balance.daily_cap}</span>
+              <span>Resets 00:00 UTC</span>
+            </div>
           </div>
         </div>
       </section>
+
+      {/* The Council */}
+      <CouncilWidget />
 
       {/* Browse rows */}
       <section className="mx-auto max-w-[1440px] px-4 sm:px-10 py-8" data-testid="modules-grid">
         <div className="mb-6">
           <h3 className="font-display font-black text-2xl tracking-tighter">Browse</h3>
-          <p className="text-sm text-[#B3B3B3] mt-1">Pick a lane — everything's one tap away.</p>
+          <p className="text-sm text-[#B3B3B3] mt-1">Pick a lane — every module is its own earning sector.</p>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
           {modules.map((m, i) => {
@@ -101,19 +118,19 @@ export default function Dashboard() {
             const Icon = disp.Icon;
             return (
               <Link key={m.key} to={`/module/${m.key}`}
-                className="group relative rounded-xl border border-white/10 bg-[#141414] hover:bg-[#1A1A1A] hover:border-white/25 p-5 block hover-lift min-h-[170px]"
+                className="liquid-card group relative rounded-xl border border-white/10 bg-[#141414] hover:bg-[#1A1A1A] hover:border-white/30 p-5 block hover-lift min-h-[170px]"
                 data-testid={`module-link-${m.key}`}>
-                <div className="flex items-start justify-between">
+                <div className="flex items-start justify-between relative z-[2]">
                   <div className="w-11 h-11 rounded-md grid place-items-center" style={{ background: `${disp.color}22`, border: `1px solid ${disp.color}55` }}>
                     <Icon size={18} color={disp.color} />
                   </div>
                   <span className="text-[10px] text-[#6B6B6B] font-mono">0{i+1}</span>
                 </div>
-                <div className="mt-8">
+                <div className="mt-8 relative z-[2]">
                   <div className="font-display font-bold text-lg">{disp.label}</div>
                   <div className="text-xs text-[#B3B3B3] mt-1">{disp.sub}</div>
                 </div>
-                <div className="absolute bottom-4 right-5 text-[11px] text-[#B3B3B3] group-hover:text-white transition">Open →</div>
+                <div className="absolute bottom-4 right-5 text-[11px] text-[#B3B3B3] group-hover:text-white transition z-[2]">Open →</div>
               </Link>
             );
           })}

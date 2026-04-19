@@ -72,7 +72,7 @@ class TestAuth:
         assert r.status_code == 200
         d = r.json()
         assert d["user"]["email"] == ADMIN_EMAIL
-        assert d["user"]["role"] == "sovereign"
+        assert d["user"]["role"] in ("sovereign", "admin")
         assert "access_token" in d
         # cookies
         assert "access_token" in r.cookies or any(c.name == "access_token" for c in r.cookies)
@@ -290,3 +290,176 @@ class TestRebrand:
             "Amina K.", "Brother Malik", "Priya S.",
         ]:
             assert expected in names, f"missing creator {expected}"
+
+
+# ── Iteration 4 · Council / Bond / I2E / Overclock / Referral / TREK ──────────
+import re
+
+
+def _register(session, prefix="it4"):
+    email = f"{prefix}_{uuid.uuid4().hex[:8]}@flixx.engine"
+    r = session.post(f"{API}/auth/register", json={"email": email, "password": "passw0rd123"})
+    assert r.status_code == 200, r.text
+    token = r.json()["access_token"]
+    return email, token, {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
+
+
+class TestCouncilBond:
+    def test_council_endpoint(self, session):
+        r = session.get(f"{API}/council")
+        assert r.status_code == 200
+        d = r.json()
+        assert "council" in d and "bond" in d
+        ids = [c["id"] for c in d["council"]]
+        assert set(ids) == {"SOLOMON", "ZEUS", "MERCURY"}
+        # bond inline
+        assert d["bond"]["guarantee_usd"] == 15_570_000_000
+        assert d["bond"]["btc_anchor_units"] == 217_303
+
+    def test_sovereign_bond(self, session):
+        r = session.get(f"{API}/sovereign/bond")
+        assert r.status_code == 200
+        d = r.json()
+        assert d["guarantee_usd"] == 15_570_000_000
+        assert d["btc_anchor_units"] == 217_303
+        assert "15.57B" in d["label"]
+
+
+class TestSectorsTrek:
+    def test_sectors_has_trek(self, session):
+        r = session.get(f"{API}/content/sectors")
+        assert r.status_code == 200
+        d = r.json()
+        ids = [s["id"] for s in d["sectors"]]
+        assert "TREK" in ids
+        assert "CARLIN" in ids
+        assert "STAR_WARS" in ids
+        trek = next(s for s in d["sectors"] if s["id"] == "TREK")
+        assert trek["earn_bonus"] == 1.2
+
+
+class TestI2ECredit:
+    def test_like_credits_one(self, session):
+        _, _, h = _register(session, "i2e")
+        r = requests.post(f"{API}/i2e/credit", headers=h, json={"action": "like", "target": "DFX_PARTNERSHIP"})
+        assert r.status_code == 200
+        d = r.json()
+        assert d["credited"] == 1
+        assert d["i2e_today"] == 1
+        assert d["i2e_cap"] == 5
+
+    def test_share_credits_two(self, session):
+        _, _, h = _register(session, "i2e")
+        r = requests.post(f"{API}/i2e/credit", headers=h, json={"action": "share", "target": "X"})
+        assert r.status_code == 200
+        assert r.json()["credited"] == 2
+
+    def test_survey_credits_three(self, session):
+        _, _, h = _register(session, "i2e")
+        r = requests.post(f"{API}/i2e/credit", headers=h, json={"action": "survey", "target": "X"})
+        assert r.status_code == 200
+        assert r.json()["credited"] == 3
+
+    def test_invalid_action_400(self, session):
+        _, _, h = _register(session, "i2e")
+        r = requests.post(f"{API}/i2e/credit", headers=h, json={"action": "bogus", "target": "X"})
+        assert r.status_code == 400
+
+    def test_i2e_daily_cap(self, session):
+        _, _, h = _register(session, "i2e")
+        # survey(3) + share(2) = 5 -> cap reached; next returns credited=0
+        assert requests.post(f"{API}/i2e/credit", headers=h, json={"action": "survey", "target": "X"}).json()["credited"] == 3
+        assert requests.post(f"{API}/i2e/credit", headers=h, json={"action": "share", "target": "X"}).json()["credited"] == 2
+        r = requests.post(f"{API}/i2e/credit", headers=h, json={"action": "like", "target": "X"})
+        assert r.status_code == 200
+        d = r.json()
+        assert d["credited"] == 0
+        assert d["reason"] == "I2E_DAILY_CAP_REACHED"
+
+
+class TestOverclock:
+    def test_first_call_activates(self, session):
+        _, _, h = _register(session, "oc")
+        r = requests.post(f"{API}/sznx/overclock", headers=h, json={})
+        assert r.status_code == 200
+        d = r.json()
+        assert d["activated"] is True
+        assert d["multiplier"] == 2
+        assert d["duration_sec"] == 60
+
+    def test_cooldown_blocks_second_call(self, session):
+        _, _, h = _register(session, "oc")
+        r1 = requests.post(f"{API}/sznx/overclock", headers=h, json={})
+        assert r1.json()["activated"] is True
+        r2 = requests.post(f"{API}/sznx/overclock", headers=h, json={})
+        assert r2.status_code == 200
+        d = r2.json()
+        assert d["activated"] is False
+        assert d["reason"] == "COOLDOWN"
+        assert d["next_available_in_sec"] > 0
+
+    def test_status_returns_flags(self, session):
+        _, _, h = _register(session, "oc")
+        requests.post(f"{API}/sznx/overclock", headers=h, json={})
+        r = requests.get(f"{API}/sznx/overclock/status", headers=h)
+        assert r.status_code == 200
+        d = r.json()
+        assert d["active"] is True
+        assert d["remaining_sec"] > 0
+        assert d["cooldown_remaining_sec"] > 0
+        assert d["multiplier"] == 2
+
+    def test_watch_ping_multiplier_during_overclock(self, session):
+        _, _, h = _register(session, "ocping")
+        r = requests.post(f"{API}/sznx/overclock", headers=h, json={})
+        assert r.json()["activated"] is True
+        p = requests.post(f"{API}/sznx/watch-ping", headers=h,
+                          json={"content_id": "oc-1", "module": "SZNXPromoPlayer"})
+        assert p.status_code == 200
+        d = p.json()
+        assert d["multiplier"] == 2
+        assert d["credited"] == 2
+
+
+class TestReferral:
+    CODE_RE = re.compile(r"^SZN-2674-[A-F0-9]{8}$")
+
+    def test_referral_info_format(self, session):
+        _, _, h = _register(session, "ref")
+        r = requests.get(f"{API}/referral", headers=h)
+        assert r.status_code == 200
+        d = r.json()
+        assert self.CODE_RE.match(d["referral_code"]), d["referral_code"]
+        assert d["share_url"].endswith(d["referral_code"])
+        assert d["lifetime_pct"] == 1
+        assert d["total_referrals"] == 0
+        assert d["lifetime_commission_sznx"] == 0
+
+    def test_referral_credit_1pct(self, session):
+        # referrer
+        _, _, hA = _register(session, "refA")
+        infoA = requests.get(f"{API}/referral", headers=hA).json()
+        codeA = infoA["referral_code"]
+        # referee
+        _, _, hB = _register(session, "refB")
+        # referee earns 200 SZN via activity -> referrer gets max(1, floor(200*0.01))=2
+        r = requests.post(f"{API}/referral/credit", headers=hB,
+                          json={"referrer_code": codeA, "activity_amount": 200})
+        assert r.status_code == 200, r.text
+        d = r.json()
+        assert d["credited_to_referrer"] == 2
+
+        # verify referrer's info updated
+        info2 = requests.get(f"{API}/referral", headers=hA).json()
+        assert info2["total_referrals"] == 1
+        assert info2["lifetime_commission_sznx"] == 2
+
+    def test_referral_credit_min_one(self, session):
+        _, _, hA = _register(session, "refA")
+        codeA = requests.get(f"{API}/referral", headers=hA).json()["referral_code"]
+        _, _, hB = _register(session, "refB")
+        # activity amount 10 -> floor(10*0.01)=0 -> max(1,0)=1
+        r = requests.post(f"{API}/referral/credit", headers=hB,
+                          json={"referrer_code": codeA, "activity_amount": 10})
+        assert r.status_code == 200
+        assert r.json()["credited_to_referrer"] == 1

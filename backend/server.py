@@ -23,7 +23,7 @@ client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
 # ────────────────────────── APP ──────────────────────────
-app = FastAPI(title="FLIXX ENGINE · SSP SCEPTER PHOENIX GLOBAL")
+app = FastAPI(title="Hustler Haberdashery API")
 api = APIRouter(prefix="/api")
 
 JWT_ALGORITHM = "HS256"
@@ -75,9 +75,10 @@ SOVEREIGN_SEAL = {
 
 # Watch-to-Earn sectors
 WATCH_SECTORS = [
-    {"id": "CARLIN", "name": "Carlin Archive", "description": "Comedy sovereignty · unaired sets", "earn_bonus": 1.0, "color": "#CCFF00", "poster": "https://images.unsplash.com/photo-1627740660376-bc7506720b8a"},
-    {"id": "STAR_WARS", "name": "Star Wars Canon", "description": "Rebellion frequency · full saga", "earn_bonus": 1.0, "color": "#00F0FF", "poster": "https://images.unsplash.com/photo-1641650265007-b2db704cd9f3"},
-    {"id": "SZNX_PROMO_CRYPTO_V1", "name": "SZNX Promo", "description": "Watch-to-Earn onboarding", "earn_bonus": 1.0, "color": "#FF2A2A", "poster": "https://images.pexels.com/photos/7513460/pexels-photo-7513460.jpeg"},
+    {"id": "CARLIN", "name": "Carlin Archive", "description": "Comedy archive · unaired sets", "earn_bonus": 1.0, "color": "#CCFF00", "poster": "https://images.unsplash.com/photo-1627740660376-bc7506720b8a"},
+    {"id": "STAR_WARS", "name": "Star Wars Canon", "description": "Full saga · rebellion edits", "earn_bonus": 1.0, "color": "#00F0FF", "poster": "https://images.unsplash.com/photo-1641650265007-b2db704cd9f3"},
+    {"id": "TREK", "name": "Trek Federation", "description": "Federation logs · TNG to Picard", "earn_bonus": 1.2, "color": "#F5C518", "poster": "https://images.pexels.com/photos/7513460/pexels-photo-7513460.jpeg"},
+    {"id": "SZNX_PROMO_CRYPTO_V1", "name": "SZN Promo", "description": "Watch-to-Earn onboarding", "earn_bonus": 1.0, "color": "#FF2A2A", "poster": "https://images.pexels.com/photos/5869890/pexels-photo-5869890.jpeg"},
 ]
 
 MEMBERSHIP_TIERS = {
@@ -289,18 +290,36 @@ async def watch_ping(ping: WatchPing, user: dict = Depends(get_current_user)):
             today_total += entry.get("amount", 0)
     if today_total >= DAILY_EARN_CAP:
         return {"credited": 0, "reason": "DAILY_CAP_REACHED", "daily_earned": today_total, "daily_cap": DAILY_EARN_CAP}
+
+    # Zeus Overclock multiplier
+    multiplier = 1
+    user_doc = await db.users.find_one({"id": user["id"]}, {"_id": 0}) or {}
+    until = user_doc.get("overclock_until")
+    if until:
+        try:
+            if datetime.fromisoformat(until) > datetime.now(timezone.utc):
+                multiplier = 2
+        except Exception:
+            pass
+
+    amount = EARN_RATE * multiplier
+    # respect cap
+    if today_total + amount > DAILY_EARN_CAP:
+        amount = DAILY_EARN_CAP - today_total
+
     entry = {
         "id": str(uuid.uuid4()),
         "user_id": user["id"],
-        "amount": EARN_RATE,
+        "amount": amount,
         "reason": "WATCH_TO_EARN",
         "content_id": ping.content_id,
         "module": ping.module,
         "sector": ping.sector or "SZNX_PROMO_CRYPTO_V1",
+        "multiplier": multiplier,
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
     await db.sznx_ledger.insert_one(entry)
-    return {"credited": EARN_RATE, "daily_earned": today_total + EARN_RATE, "daily_cap": DAILY_EARN_CAP, "entry_id": entry["id"]}
+    return {"credited": amount, "multiplier": multiplier, "daily_earned": today_total + amount, "daily_cap": DAILY_EARN_CAP, "entry_id": entry["id"]}
 
 @api.get("/sznx/ledger")
 async def sznx_ledger(user: dict = Depends(get_current_user)):
@@ -420,6 +439,164 @@ async def partnership():
 @api.get("/content/featured")
 async def featured():
     return {"featured": FEATURED_STREAM, "infrastructure": INFRASTRUCTURE}
+
+# ────────────────────────── COUNCIL · BOND · I2E · REFERRAL ──────────────────────────
+COUNCIL = [
+    {"id": "SOLOMON", "name": "King Solomon", "role": "The Architect",
+     "utility": "Provides the geometric framework for the 8 sectors. Build custom data ziggurats.",
+     "action": "REORDER_SECTORS", "icon": "Crown", "color": "#F5C518"},
+    {"id": "ZEUS", "name": "Zeus", "role": "The System Admin",
+     "utility": "Overclock utility: temporary surge to W2E accrual via lightning multipliers.",
+     "action": "OVERCLOCK", "icon": "Zap", "color": "#29ABE2"},
+    {"id": "MERCURY", "name": "Mercury", "role": "The Hyper-Courier",
+     "utility": "1% Lifetime Golden Handshake — automated commissions on every direct referral.",
+     "action": "REFERRAL_PORTAL", "icon": "Send", "color": "#22C55E"},
+]
+
+BOND = {
+    "guarantee_usd": 15_570_000_000,        # $15.57B sovereign guarantee bond
+    "btc_anchor_units": 217_303,            # 217,303 BTC L1 Anchor
+    "title": "Sovereign Guarantee",
+    "underwriter": "DFX × SZNX Strategic Partnership",
+    "anchor_chain": "Bitcoin L1",
+    "label": "$15.57B Bond · 217,303 BTC L1 Anchor",
+}
+
+@api.get("/council")
+async def council():
+    return {"council": COUNCIL, "bond": BOND}
+
+@api.get("/sovereign/bond")
+async def sovereign_bond():
+    return BOND
+
+class I2EAction(BaseModel):
+    action: str  # "like" | "share" | "survey"
+    target: str  # what was liked/shared (e.g., "DFX_PARTNERSHIP" or content_id)
+
+I2E_RATES = {"like": 1, "share": 2, "survey": 3}
+I2E_DAILY_CAP = 5  # extra cap on top of W2E
+
+def _is_today(ts: str) -> bool:
+    return isinstance(ts, str) and ts.startswith(_today_key())
+
+@api.post("/i2e/credit")
+async def i2e_credit(payload: I2EAction, user: dict = Depends(get_current_user)):
+    amount = I2E_RATES.get(payload.action.lower())
+    if amount is None:
+        raise HTTPException(400, "Invalid I2E action")
+    today_total = 0
+    async for entry in db.sznx_ledger.find({"user_id": user["id"], "reason": "I2E"}, {"_id": 0}):
+        if _is_today(entry.get("timestamp", "")):
+            today_total += entry.get("amount", 0)
+    if today_total + amount > I2E_DAILY_CAP:
+        return {"credited": 0, "reason": "I2E_DAILY_CAP_REACHED", "i2e_today": today_total, "i2e_cap": I2E_DAILY_CAP}
+    entry = {
+        "id": str(uuid.uuid4()),
+        "user_id": user["id"],
+        "amount": amount,
+        "reason": "I2E",
+        "action": payload.action.lower(),
+        "target": payload.target,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+    }
+    await db.sznx_ledger.insert_one(entry)
+    return {"credited": amount, "i2e_today": today_total + amount, "i2e_cap": I2E_DAILY_CAP, "entry_id": entry["id"]}
+
+@api.post("/sznx/overclock")
+async def sznx_overclock(user: dict = Depends(get_current_user)):
+    """Zeus overclock — 60-second 2x multiplier. Limited to once per 6h."""
+    now = datetime.now(timezone.utc)
+    user_doc = await db.users.find_one({"id": user["id"]}, {"_id": 0}) or {}
+    last_overclock = user_doc.get("last_overclock_at")
+    if last_overclock:
+        try:
+            elapsed = (now - datetime.fromisoformat(last_overclock)).total_seconds()
+        except Exception:
+            elapsed = 1e9
+        if elapsed < 6 * 3600:
+            return {"activated": False, "reason": "COOLDOWN", "next_available_in_sec": int(6*3600 - elapsed)}
+    until = (now + timedelta(seconds=60)).isoformat()
+    await db.users.update_one({"id": user["id"]}, {"$set": {"overclock_until": until, "last_overclock_at": now.isoformat()}})
+    return {"activated": True, "multiplier": 2, "until": until, "duration_sec": 60}
+
+@api.get("/sznx/overclock/status")
+async def overclock_status(user: dict = Depends(get_current_user)):
+    user_doc = await db.users.find_one({"id": user["id"]}, {"_id": 0}) or {}
+    until = user_doc.get("overclock_until")
+    last = user_doc.get("last_overclock_at")
+    now = datetime.now(timezone.utc)
+    active = False
+    remaining = 0
+    if until:
+        try:
+            t = datetime.fromisoformat(until)
+            if t > now:
+                active = True
+                remaining = int((t - now).total_seconds())
+        except Exception:
+            pass
+    cooldown_remaining = 0
+    if last:
+        try:
+            elapsed = (now - datetime.fromisoformat(last)).total_seconds()
+            cooldown_remaining = max(0, int(6*3600 - elapsed))
+        except Exception:
+            pass
+    return {"active": active, "remaining_sec": remaining, "multiplier": 2, "cooldown_remaining_sec": cooldown_remaining}
+
+@api.get("/referral")
+async def referral_info(user: dict = Depends(get_current_user)):
+    code = f"SZN-2674-{user['id'][:8].upper()}"
+    refs = []
+    async for r in db.referrals.find({"referrer_id": user["id"]}, {"_id": 0}):
+        refs.append(r)
+    earned = sum(r.get("commission_credited", 0) for r in refs)
+    return {
+        "referral_code": code,
+        "share_url": f"https://app.thehustlerhaberdashery.com/r/{code}",
+        "lifetime_pct": 1,
+        "total_referrals": len(refs),
+        "lifetime_commission_sznx": earned,
+        "anchor": "SZN-2674-858946",
+    }
+
+class ReferralCredit(BaseModel):
+    referrer_code: str
+    activity_amount: int  # SZN earned by referee — 1% goes to referrer
+
+@api.post("/referral/credit")
+async def referral_credit(p: ReferralCredit, user: dict = Depends(get_current_user)):
+    """Mock 1% Lifetime — when a referee earns N SZN, referrer gets max(1, floor(N * 0.01))."""
+    referrer = await db.users.find_one({"id__startswith": None})  # placeholder
+    # find referrer by code suffix
+    suffix = p.referrer_code.split("-")[-1].lower()
+    referrer = None
+    async for u in db.users.find({}, {"_id": 0, "id": 1}):
+        if u["id"][:8] == suffix:
+            referrer = u
+            break
+    if not referrer:
+        raise HTTPException(404, "Referrer not found")
+    commission = max(1, int(p.activity_amount * 0.01))
+    entry = {
+        "id": str(uuid.uuid4()),
+        "user_id": referrer["id"],
+        "amount": commission,
+        "reason": "REFERRAL_1PCT",
+        "from_user": user["id"],
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+    }
+    await db.sznx_ledger.insert_one(entry)
+    await db.referrals.insert_one({
+        "id": str(uuid.uuid4()),
+        "referrer_id": referrer["id"],
+        "referee_id": user["id"],
+        "activity_amount": p.activity_amount,
+        "commission_credited": commission,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+    })
+    return {"credited_to_referrer": commission, "referrer_id": referrer["id"]}
 
 SHUGIFY_TRACKS = [
     {"id": "sg1", "title": "Street Gospel, Vol. 1", "artist": "Shug White", "duration": "4:12"},

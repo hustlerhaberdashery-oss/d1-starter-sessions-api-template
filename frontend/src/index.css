@@ -94,6 +94,34 @@ input:focus, button:focus, select:focus, textarea:focus { outline: none; }
 /* Grid backdrop (subtle) */
 .grid-bg { background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px); background-size: 80px 80px; }
 
+/* T-1000 Mimetic Poly-Alloy intro */
+.t1000-chrome {
+  background:
+    radial-gradient(1200px 600px at 30% 20%, rgba(255,255,255,0.18), transparent 55%),
+    radial-gradient(900px 500px at 70% 80%, rgba(156,194,216,0.18), transparent 60%),
+    linear-gradient(135deg, #0F1419 0%, #1A2530 35%, #5A6B7A 50%, #1A2530 65%, #0F1419 100%);
+  background-size: 100% 100%, 100% 100%, 200% 200%;
+  animation: t1000-shift 6s linear infinite;
+}
+@keyframes t1000-shift { 0% { background-position: 0 0, 0 0, 0% 0%; } 100% { background-position: 0 0, 0 0, 200% 200%; } }
+.t1000-grain {
+  background-image: radial-gradient(rgba(255,255,255,0.05) 1px, transparent 1px);
+  background-size: 3px 3px;
+  mix-blend-mode: overlay;
+}
+
+/* Liquid metal hover for module cards */
+.liquid-card { position: relative; isolation: isolate; }
+.liquid-card::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(135deg, rgba(255,255,255,0) 0%, rgba(156,194,216,0.18) 50%, rgba(255,255,255,0) 100%);
+  background-size: 220% 220%; opacity: 0;
+  transition: opacity 350ms ease;
+  z-index: 1;
+}
+.liquid-card:hover::after { opacity: 1; animation: liquid-shine 1.6s ease-in-out infinite; }
+@keyframes liquid-shine { 0% { background-position: 200% 0%; } 100% { background-position: -50% 100%; } }
+
 /* Legacy utility classes still referenced by ModulePage */
 .overline { font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; color: #29ABE2; font-weight: 700; }
 .corners { position: relative; }
