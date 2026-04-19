@@ -114,3 +114,10 @@ Build a sovereign-themed media-streaming + watch-to-earn platform modeled on Wat
 - P1: X / Twitter API integration for the strategic decree post.
 - P1: Pause overclock-status polling when document.hidden.
 - P2: Real Zion SCIF / WebGL chrome shader (currently CSS-only).
+
+## Update · 2026-04-19 (Cinematic War Room · Vibranium)
+- ✅ **WarRoomHeader** — T-1000 mimetic poly-alloy chrome strip beneath the nav: "STRINGS SEVERED · ULTRON PRIME ACTIVE" + "5TH POINT · NO STRINGS ATTACHED". Animated chrome sweep.
+- ✅ **DfxReconciliationWidget** — `/api/dfx/reconciliation` returns 217,303 BTC L1, RECONCILED status, hourly interval (3600s); widget shows live MM:SS countdown + gold progress bar + last reconcile timestamp.
+- ✅ **TetrahedronSeal** — pure-CSS 3D spinning gold tetrahedron (4 faces in escalating gold tones), $15.57B War Chest label, anchor SZN-2674-858946.
+- ✅ **GoldenLinkCTA** — 1% Lifetime BTC Claim with auto-generated referral code, share URL + Copy button, **Post Decree to X** (twitter.com/intent/tweet fallback while X creds pending) + Copy Decree Text fallback. Stats grid (Lifetime Pct / Total Refs / Earned).
+- ✅ Added cinematic War Room section to dashboard with vibranium-gold theme and `data-testid="war-room-section"`.

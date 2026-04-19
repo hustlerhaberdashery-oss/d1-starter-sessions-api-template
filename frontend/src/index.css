@@ -122,6 +122,49 @@ input:focus, button:focus, select:focus, textarea:focus { outline: none; }
 .liquid-card:hover::after { opacity: 1; animation: liquid-shine 1.6s ease-in-out infinite; }
 @keyframes liquid-shine { 0% { background-position: 200% 0%; } 100% { background-position: -50% 100%; } }
 
+/* Chrome shine sweep */
+@keyframes chrome-sweep {
+  0% { transform: translateX(-100%) skewX(-20deg); }
+  100% { transform: translateX(200%) skewX(-20deg); }
+}
+.chrome-shine {
+  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.16) 50%, transparent 100%);
+  width: 50%; height: 100%; position: absolute; top: 0; left: 0;
+  animation: chrome-sweep 5s linear infinite;
+}
+
+/* Golden link CTA bg */
+.golden-link-bg {
+  background:
+    radial-gradient(600px 200px at 0% 0%, rgba(245,197,24,0.12), transparent 60%),
+    radial-gradient(600px 200px at 100% 100%, rgba(247,147,26,0.10), transparent 60%),
+    linear-gradient(135deg, #1A1607 0%, #0A0A0A 60%, #000 100%);
+}
+
+/* Tetrahedron Seal — pure CSS 3D */
+.tetra-stage { perspective: 800px; width: 160px; height: 160px; }
+.tetra { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; animation: tetra-spin 14s linear infinite; }
+.tetra .face {
+  position: absolute; left: 50%; top: 50%;
+  width: 0; height: 0;
+  border-left: 80px solid transparent;
+  border-right: 80px solid transparent;
+  border-bottom: 138.56px solid transparent; /* equilateral height for 160 */
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 0 12px rgba(245,197,24,0.45));
+}
+.tetra .f1 { border-bottom-color: #F5C518; transform: translate(-50%, -100%) rotateX(19.47deg); }
+.tetra .f2 { border-bottom-color: #E0AF00; transform: translate(-50%, -100%) rotateY(120deg) rotateX(19.47deg); }
+.tetra .f3 { border-bottom-color: #C8961E; transform: translate(-50%, -100%) rotateY(240deg) rotateX(19.47deg); }
+.tetra .f4 {
+  /* base, slightly darker */
+  border-bottom-color: #8C6A00; transform: translate(-50%, -100%) rotateX(-90deg);
+}
+@keyframes tetra-spin {
+  0%   { transform: rotateY(0deg)   rotateX(15deg); }
+  100% { transform: rotateY(360deg) rotateX(15deg); }
+}
+
 /* Legacy utility classes still referenced by ModulePage */
 .overline { font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; color: #29ABE2; font-weight: 700; }
 .corners { position: relative; }

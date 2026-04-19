@@ -6,6 +6,10 @@ import T1000Intro from "@/components/T1000Intro";
 import CouncilWidget from "@/components/CouncilWidget";
 import BondStrip from "@/components/BondStrip";
 import I2EBar from "@/components/I2EBar";
+import WarRoomHeader from "@/components/WarRoomHeader";
+import DfxReconciliationWidget from "@/components/DfxReconciliationWidget";
+import TetrahedronSeal from "@/components/TetrahedronSeal";
+import GoldenLinkCTA from "@/components/GoldenLinkCTA";
 import { useAuth } from "@/context/AuthContext";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
@@ -51,6 +55,7 @@ export default function Dashboard() {
     <div className="min-h-screen bg-[#0A0A0A] text-white">
       {showIntro && <T1000Intro onDone={onIntroDone}/>}
       <Navbar />
+      <WarRoomHeader />
 
       {/* BILLBOARD featured */}
       {featured && (
@@ -105,6 +110,19 @@ export default function Dashboard() {
 
       {/* The Council */}
       <CouncilWidget />
+
+      {/* WAR ROOM · Reconciliation + Tetrahedron + Golden Link */}
+      <section className="mx-auto max-w-[1440px] px-4 sm:px-10 pb-8" data-testid="war-room-section">
+        <div className="mb-5">
+          <div className="text-[11px] uppercase tracking-[0.3em] text-[#F5C518] font-bold">Cinematic War Room · Vibranium</div>
+          <h3 className="font-display font-black text-2xl tracking-tighter mt-1">DFX Strategic Arm</h3>
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <DfxReconciliationWidget />
+          <TetrahedronSeal />
+          <GoldenLinkCTA />
+        </div>
+      </section>
 
       {/* Browse rows */}
       <section className="mx-auto max-w-[1440px] px-4 sm:px-10 py-8" data-testid="modules-grid">
