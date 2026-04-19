@@ -130,30 +130,38 @@ function SznxPlayerBody() {
   const [progress, setProgress] = useState(0); // 0-100 within a 10-min cycle
   const [balance, setBalance] = useState({ balance: 0, daily_earned: 0, daily_cap: 20, rate: "+1 SZNX / 10 min" });
   const [toast, setToast] = useState(null);
+  const [sectors, setSectors] = useState([]);
+  const [activeSector, setActiveSector] = useState(null);
   const intervalRef = useRef(null);
 
   const refresh = async () => {
     try { const { data } = await api.get("/sznx/balance"); setBalance(data); } catch {}
   };
 
-  useEffect(() => { refresh(); }, []);
+  useEffect(() => {
+    refresh();
+    api.get("/content/sectors").then(r => {
+      setSectors(r.data.sectors);
+      setActiveSector(r.data.sectors[0]);
+    }).catch(()=>{});
+  }, []);
 
   useEffect(() => {
-    if (!playing) return;
+    if (!playing || !activeSector) return;
     intervalRef.current = setInterval(() => {
       setProgress(p => {
-        const next = p + (100 / 30); // 30 ticks = 3 seconds per tick → full cycle = 3s × 30 = ~90s for demo. (1 min)
+        const next = p + (100 / 30); // 30 ticks = 3 seconds per tick → full cycle = ~90s demo
         if (next >= 100) {
           (async () => {
             try {
-              const { data } = await api.post("/sznx/watch-ping", { content_id: "SZNX_PROMO_CRYPTO_V1", module: "SZNXPromoPlayer" });
+              const { data } = await api.post("/sznx/watch-ping", { content_id: activeSector.id, module: "SZNXPromoPlayer", sector: activeSector.id });
               if (data.credited > 0) {
-                setToast(`+${data.credited} SZNX credited`);
-                setTimeout(()=>setToast(null), 2500);
+                setToast(`+${data.credited} SZNX · ${activeSector.name}`);
+                setTimeout(()=>setToast(null), 2800);
                 window.dispatchEvent(new Event("sznx:credited"));
               } else {
                 setToast("Daily cap reached");
-                setTimeout(()=>setToast(null), 2500);
+                setTimeout(()=>setToast(null), 2800);
               }
               refresh();
             } catch {}
@@ -164,40 +172,68 @@ function SznxPlayerBody() {
       });
     }, 3000);
     return () => clearInterval(intervalRef.current);
-  }, [playing]);
+  }, [playing, activeSector]);
 
   const pctDaily = Math.min(100, Math.round((balance.daily_earned / balance.daily_cap) * 100));
+  const accent = activeSector?.color || "#CCFF00";
 
   return (
     <div className="grid lg:grid-cols-3 gap-px bg-white/5">
       {/* player */}
       <div className="lg:col-span-2 bg-[#0A0A0E] relative aspect-video overflow-hidden corners">
-        <div className="absolute inset-0 bg-gradient-to-br from-[#0A0A0E] via-[#121216] to-black grid-bg" />
+        {activeSector && (
+          <img src={activeSector.poster} alt="" className="absolute inset-0 w-full h-full object-cover opacity-25" />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-br from-[#0A0A0E]/70 via-[#0A0A0E]/50 to-black/80 grid-bg" />
         {/* faux waveform */}
         <div className="absolute bottom-14 left-0 right-0 flex items-end justify-center gap-[3px] h-24 opacity-70">
           {Array.from({ length: 80 }).map((_, i) => (
-            <div key={i} className="w-[4px] bg-[#CCFF00]" style={{ height: `${20 + Math.abs(Math.sin(i + (playing ? Date.now()/600 : 0))) * 60}%`, transition: "height 0.4s" }} />
+            <div key={i} className="w-[4px]" style={{ background: accent, height: `${20 + Math.abs(Math.sin(i + (playing ? Date.now()/600 : 0))) * 60}%`, transition: "height 0.4s" }} />
           ))}
         </div>
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-4">
-          <div className="overline">Content · SZNX_PROMO_CRYPTO_V1</div>
-          <div className="font-display font-black text-3xl">Watch-to-Earn Promo</div>
-          <Button onClick={()=>setPlaying(p=>!p)} className={`rounded-none h-12 px-8 font-mono uppercase tracking-[0.2em] text-xs ${playing ? "bg-white text-black" : "bg-[#CCFF00] text-black hover:bg-[#B8E800] glow-acid"}`} data-testid="sznx-player-toggle">
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 px-4 text-center">
+          <div className="overline" style={{ color: accent }}>Sector · {activeSector?.id || "—"}</div>
+          <div className="font-display font-black text-3xl sm:text-4xl">{activeSector?.name || "Watch-to-Earn"}</div>
+          <div className="font-mono text-xs text-[#8A8A93] max-w-md">{activeSector?.description}</div>
+          <Button onClick={()=>setPlaying(p=>!p)} className={`rounded-none h-12 px-8 font-mono uppercase tracking-[0.2em] text-xs mt-2 ${playing ? "bg-white text-black" : "text-black"}`}
+            style={playing ? {} : { background: accent, boxShadow: `0 0 32px -8px ${accent}aa` }}
+            data-testid="sznx-player-toggle">
             {playing ? <><Pause size={14} className="mr-2"/>Pause</> : <><Play size={14} className="mr-2"/>Play & Earn</>}
           </Button>
         </div>
-        <div className="absolute top-4 left-4 flex items-center gap-2 font-mono text-[10px] uppercase tracking-widest text-[#CCFF00]">
-          <span className="dot-live" style={{ background: "#CCFF00" }} />
+        <div className="absolute top-4 left-4 flex items-center gap-2 font-mono text-[10px] uppercase tracking-widest" style={{ color: accent }}>
+          <span className="dot-live" style={{ background: accent }} />
           {playing ? "STREAMING" : "PAUSED"}
         </div>
         <div className="absolute bottom-0 left-0 right-0 h-1 bg-white/5">
-          <div className="h-full bg-[#CCFF00] transition-all" style={{ width: `${progress}%` }} />
+          <div className="h-full transition-all" style={{ width: `${progress}%`, background: accent }} />
         </div>
-        {toast && <div className="absolute top-6 right-6 border border-[#CCFF00]/50 bg-[#CCFF00]/10 px-4 py-2 font-mono text-xs text-[#CCFF00] glow-acid" data-testid="sznx-toast">{toast}</div>}
+        {toast && <div className="absolute top-6 right-6 border bg-black/80 px-4 py-2 font-mono text-xs"
+          style={{ borderColor: `${accent}80`, color: accent, boxShadow: `0 0 24px -4px ${accent}66` }}
+          data-testid="sznx-toast">{toast}</div>}
       </div>
 
       {/* earn stats */}
       <div className="bg-[#0A0A0E] p-6 space-y-6">
+        {/* sector switcher */}
+        <div>
+          <div className="overline !text-[#8A8A93] mb-3">Sectors</div>
+          <div className="grid grid-cols-1 gap-2">
+            {sectors.map(s => (
+              <button key={s.id} onClick={()=>{ setActiveSector(s); setProgress(0); }}
+                className={`text-left p-3 border transition flex items-center justify-between ${activeSector?.id===s.id ? "bg-white/[0.04]" : "border-white/10 hover:border-white/20"}`}
+                style={activeSector?.id===s.id ? { borderColor: s.color } : {}}
+                data-testid={`sector-btn-${s.id}`}>
+                <div>
+                  <div className="font-display font-bold text-sm" style={{ color: activeSector?.id===s.id ? s.color : "#fff" }}>{s.name}</div>
+                  <div className="font-mono text-[10px] text-[#8A8A93] mt-0.5">{s.description}</div>
+                </div>
+                <span className="dot-live" style={{ background: s.color }} />
+              </button>
+            ))}
+          </div>
+        </div>
+
         <div>
           <div className="overline !text-[#CCFF00]/80">Your Balance</div>
           <div className="font-display font-black text-5xl text-[#CCFF00] mt-2" data-testid="sznx-player-balance">{balance.balance}</div>
@@ -218,7 +254,7 @@ function SznxPlayerBody() {
           ))}
         </div>
         <p className="font-mono text-[10px] text-[#505058] leading-relaxed">
-          * Demo loop credits +1 SZNX when the progress bar fills, simulating a 10-minute cycle.
+          * Demo loop credits +1 SZNX when the progress bar fills (~90s), simulating a 10-minute cycle.
           Real Cronos L1 settlement can be wired post-MVP.
         </p>
       </div>

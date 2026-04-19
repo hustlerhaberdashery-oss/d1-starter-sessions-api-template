@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import Navbar from "@/components/Navbar";
 import SovereignSeal from "@/components/SovereignSeal";
+import DfxBanner from "@/components/DfxBanner";
+import MembershipSection from "@/components/MembershipSection";
 import { Radio, Tv, Coins, ShoppingBag, Network, LayoutGrid, Music4, Disc3, Zap, Shield, Infinity as InfIcon } from "lucide-react";
 
 const HERO_BG = "https://images.unsplash.com/photo-1773982594022-6c0d369b4fff?w=1920&q=80";
@@ -22,6 +24,7 @@ const MODULES = [
 export default function Landing() {
   return (
     <div className="min-h-screen bg-[#050505] text-white">
+      <DfxBanner />
       <Navbar />
 
       {/* HERO */}
@@ -149,6 +152,9 @@ export default function Landing() {
           ))}
         </div>
       </section>
+
+      {/* MEMBERSHIP TIERS */}
+      <MembershipSection />
 
       {/* BIG CTA */}
       <section className="relative overflow-hidden" data-testid="cta-section">

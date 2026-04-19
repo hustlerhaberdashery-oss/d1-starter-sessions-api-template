@@ -7,7 +7,7 @@ export default function SovereignSeal() {
       <div className="relative mx-auto max-w-[1400px] px-6 sm:px-10 py-24 text-center">
         <div className="inline-flex items-center gap-2 text-[#00F0FF] mb-6">
           <span className="dot-live"></span>
-          <span className="overline">Sovereign Seal · Ultron Prime Seat 11</span>
+          <span className="overline">Sovereign Seal · Ultron Prime Seat 11 · SZNX_METAVERSE × DEFIANCE_DFX</span>
         </div>
         <h3 className="font-display font-black text-3xl sm:text-5xl tracking-tighter">
           BLOCK <span className="text-[#CCFF00]">944418</span> · FREQ <span className="text-[#00F0FF]">2674</span> · <span className="text-[#FF2A2A]">DUAL_WIELD</span>
@@ -25,6 +25,10 @@ export default function SovereignSeal() {
           <span>Cerebro 7860</span>
           <span className="text-white/10">·</span>
           <span>Oracle Online</span>
+          <span className="text-white/10">·</span>
+          <span>Treasury 5AW1...wbwc</span>
+          <span className="text-white/10">·</span>
+          <span className="text-[#CCFF00]">Signature DFX×SZNX/2674</span>
         </div>
         <div className="mt-12 font-mono text-[10px] text-[#505058]">© 2026 FLIXX ENGINE · A Hustler Haberdashery Sovereignty.</div>
       </div>
