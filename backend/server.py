@@ -195,8 +195,6 @@ def serialize_user(u: dict) -> dict:
         "name": u.get("name"),
         "role": u.get("role", "citizen"),
         "created_at": u["created_at"] if isinstance(u["created_at"], str) else u["created_at"].isoformat(),
-        "partner_signature": "DFX×SZNX/2674",
-        "partnership": {"lead": "SZNX_METAVERSE", "strategic_partner": "DEFIANCE_DFX"},
     }
 
 # ────────────────────────── AUTH ROUTES ──────────────────────────
@@ -568,8 +566,6 @@ class ReferralCredit(BaseModel):
 @api.post("/referral/credit")
 async def referral_credit(p: ReferralCredit, user: dict = Depends(get_current_user)):
     """Mock 1% Lifetime — when a referee earns N SZN, referrer gets max(1, floor(N * 0.01))."""
-    referrer = await db.users.find_one({"id__startswith": None})  # placeholder
-    # find referrer by code suffix
     suffix = p.referrer_code.split("-")[-1].lower()
     referrer = None
     async for u in db.users.find({}, {"_id": 0, "id": 1}):
@@ -578,6 +574,12 @@ async def referral_credit(p: ReferralCredit, user: dict = Depends(get_current_us
             break
     if not referrer:
         raise HTTPException(404, "Referrer not found")
+    if referrer["id"] == user["id"]:
+        raise HTTPException(400, "Self-referral not allowed")
+    # one-time per referrer/referee pair
+    existing = await db.referrals.find_one({"referrer_id": referrer["id"], "referee_id": user["id"]})
+    if existing:
+        raise HTTPException(409, "Referral already credited")
     commission = max(1, int(p.activity_amount * 0.01))
     entry = {
         "id": str(uuid.uuid4()),

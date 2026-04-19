@@ -93,3 +93,24 @@ Build a sovereign-themed media-streaming + watch-to-earn platform modeled on Wat
 - P1: Real X/Twitter post wiring (needs API credentials).
 - P1: Stripe + M-Pesa Daraja API integration for the WATU onramp (currently link to https://app.thehustlerhaberdashery.com/watu).
 - P1: Shopify storefront sync for Online Retail Shoppes (HH Signature Hoodie, etc.).
+
+## Update · 2026-04-19 (T-1000 / Council / I2E / Bond / TREK)
+- ✅ T-1000 Mimetic Poly-Alloy intro — pure CSS/SVG, 3 phases (Molten Pool → Mimetic Morph → Solidification), skippable on click, played-once via sessionStorage.
+- ✅ Council Widget — 3 entities with utilities:
+  - **King Solomon (Architect)** — toggles Architect Mode (drag-reorder hook).
+  - **Zeus (System Admin)** — POST /api/sznx/overclock fires 60s 2× SZN multiplier (6h cooldown). Watch-ping checks overclock_until and applies multiplier.
+  - **Mercury (Hyper-Courier)** — opens 1% lifetime referral portal (`SZN-2674-{first8(uid)}` code, `/api/referral` + `/api/referral/credit`).
+- ✅ I2E Bar on dashboard billboard — Like (+1), Share (+2), Survey (+3). Cap 5 SZN/day separate from W2E. Credits via /api/i2e/credit and updates SZN ticker live.
+- ✅ Bond Strip — `$15.57B Sovereign Guarantee · 217,303 BTC L1 Anchor · Bitcoin L1` displayed in dashboard header (/api/sovereign/bond).
+- ✅ New TREK sector (earn_bonus 1.2) alongside CARLIN + STAR_WARS in /api/content/sectors.
+- ✅ Liquid-metal hover shimmer on the 8 module cards.
+- ✅ Hardening: removed partnership leakage from /auth payloads; FastAPI title scrubbed; self-referral blocked; unique referrer/referee guard.
+- ✅ 43/43 backend tests pass.
+
+## Backlog Update
+- P0: Atomic daily-cap counters (Mongo $inc on counter doc) before any non-mock settlement.
+- P0: Cronos L1 SZN settlement (need treasury signer + token contract).
+- P1: M-Pesa Daraja API + Shopify Storefront token to make WATU + Shop transactional.
+- P1: X / Twitter API integration for the strategic decree post.
+- P1: Pause overclock-status polling when document.hidden.
+- P2: Real Zion SCIF / WebGL chrome shader (currently CSS-only).
