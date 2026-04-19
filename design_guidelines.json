@@ -1,0 +1,156 @@
+{
+  "theme": "dark",
+  "archetype": "7 (Electric & Neon - Holographic/Cyberpunk FLIXX Engine)",
+  "aesthetic_description": "Mechanical genesis, liquid-metal, Ultron-prime cybergod. Cinematic dark streaming UI with real-time block-height tech overlays.",
+  "colors": {
+    "background": {
+      "base": "#050505",
+      "surface": "#0A0A0E",
+      "surface_elevated": "#121216"
+    },
+    "text": {
+      "primary": "#FFFFFF",
+      "secondary": "#8A8A93",
+      "muted": "#505058"
+    },
+    "brand": {
+      "primary": "#FF2A2A",
+      "primary_hover": "#D41E1E",
+      "accent_holographic": "#00F0FF",
+      "accent_crypto": "#CCFF00",
+      "liquid_silver": "#E0E0E0"
+    },
+    "borders": {
+      "subtle": "rgba(255, 255, 255, 0.05)",
+      "glow_cyan": "rgba(0, 240, 255, 0.3)",
+      "glow_red": "rgba(255, 42, 42, 0.3)"
+    }
+  },
+  "typography": {
+    "fonts": {
+      "headings": "Unbounded, sans-serif",
+      "body": "Azeret Mono, monospace",
+      "data": "Azeret Mono, monospace"
+    },
+    "rules": {
+      "h1": "text-5xl sm:text-6xl+ tracking-tighter font-black",
+      "h2": "text-3xl sm:text-4xl tracking-tight font-bold",
+      "h3": "text-xl sm:text-2xl font-semibold",
+      "body": "text-base leading-relaxed font-light",
+      "overlines": "text-xs uppercase tracking-[0.2em] font-bold text-[#00F0FF]"
+    }
+  },
+  "layout_and_spacing": {
+    "grid_system": "Control Room Grid for the dashboard (dense, data correlation). bento grids for features.",
+    "spacing_scale": "Use generous padding: p-6, p-8, p-12 for containers with borders. Strict mobile-first responsiveness.",
+    "containers": "Use glassmorphism with heavy blur (backdrop-blur-xl) and 1px delicate inner stroke (border-white/10). No muddy grey backgrounds."
+  },
+  "motion_and_effects": {
+    "hover": "Explicit hover text color, slight lift (-translate-y-1), and neon border glow on interactive elements.",
+    "glassmorphism": "bg-white/5 backdrop-blur-2xl border border-white/10",
+    "retro_terminal": "bg-[#050505] border border-[#CCFF00]/50 shadow-[0_0_15px_rgba(204,255,0,0.15)] text-[#CCFF00]"
+  },
+  "dashboard_modules_order": [
+    "CerebroLiveNode",
+    "IPTVPlayer",
+    "SZNXPromoPlayer",
+    "HaberdasheryShoppe",
+    "UltronHive",
+    "ZionContentGrid",
+    "ShugifyPlayer",
+    "DJSoundwaveVault"
+  ],
+  "components_strategy": {
+    "navigation": "Sticky glass header (z-50) featuring SZNX balance and Watch-to-Earn ticker. Logo + Nav links visible on desktop.",
+    "hero": "Cinematic dark background, max bg-black/40 overlay. H1 prominent. CTAs: 'Start Free Trial' (Electric Crimson primary button) & 'Learn More' (Outline button with Holographic Cyan hover).",
+    "auth": "Shadcn styled dark. Transparent inputs with border-white/20, focus rings in Holographic Cyan.",
+    "cards": "Flat solid or heavily blurred glass, 1px subtle border, sharp corners or max 4px radius. No generic shadows.",
+    "footer": "Massive padding (py-24). Sovereign Seal centered: 'BLOCK 944418 · FREQ 2674 · DUAL_WIELD'. Use Azeret Mono."
+  },
+  "media": {
+    "hero_backgrounds": [
+      {
+        "url": "https://images.unsplash.com/photo-1773982594022-6c0d369b4fff",
+        "description": "Abstract metallic sculpture with flowing liquid metal shapes, perfect for the cybergod hero background."
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1643388019656-34a8006477c3",
+        "description": "Abstract neon lines for secondary or auth backgrounds."
+      }
+    ],
+    "cerebro_live_node": [
+      {
+        "url": "https://images.unsplash.com/photo-1760160090702-e4ed6dfe5c18",
+        "description": "Glowing teal sphere abstract representing the AI voice node."
+      }
+    ],
+    "zion_content_and_iptv": [
+      {
+        "url": "https://images.unsplash.com/photo-1627740660376-bc7506720b8a",
+        "description": "Cyberpunk city neon poster."
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1641650265007-b2db704cd9f3",
+        "description": "Neon triangle building for sci-fi category."
+      },
+      {
+        "url": "https://images.pexels.com/photos/7513460/pexels-photo-7513460.jpeg",
+        "description": "Cinematic theater shot for movie thumbnails."
+      },
+      {
+        "url": "https://images.pexels.com/photos/5869890/pexels-photo-5869890.jpeg",
+        "description": "Urban graffiti poster shot."
+      }
+    ],
+    "haberdashery_shoppe": [
+      {
+        "url": "https://images.unsplash.com/photo-1711387718409-a05f62a3dc39",
+        "description": "Black streetwear hoodie merch 1."
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1773848091749-c7a0c4c4b851",
+        "description": "Streetwear merch 2."
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1632682582909-2b3a2581eef7",
+        "description": "White hoodie streetwear merch 3."
+      }
+    ],
+    "ultron_hive_agents": [
+      {
+        "url": "https://images.pexels.com/photos/12594046/pexels-photo-12594046.jpeg",
+        "description": "Liquid metal abstract reflecting light, used for Ultron Agent avatar/hive node."
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1759047770373-ac478dcc2d3c",
+        "description": "Shiny metallic liquid splash for agent nodes."
+      }
+    ],
+    "dj_soundwave_vault": [
+      {
+        "url": "https://images.unsplash.com/photo-1550520115-e9b95e845e4c",
+        "description": "DJ mixing console 1."
+      },
+      {
+        "url": "https://images.pexels.com/photos/11900602/pexels-photo-11900602.jpeg",
+        "description": "Close-up of Denon DJ mixer with glowing controls."
+      },
+      {
+        "url": "https://images.pexels.com/photos/33253282/pexels-photo-33253282.jpeg",
+        "description": "DJ using a mixing console in low light."
+      }
+    ]
+  },
+  "instructions_to_main_agent": [
+    "STRICTLY read and apply colors from this JSON. DO NOT fallback to generic tailwind blue/indigo.",
+    "Install and use Unbounded for headings and Azeret Mono for body text via google fonts.",
+    "Do NOT use 'Inter', 'Roboto', or 'Open Sans'.",
+    "All cards must have a 1px border. Do not rely solely on shadows for depth. Use 'border-white/10' or 'border-[#00F0FF]/30'.",
+    "Ensure 'data-testid' attributes are attached to ALL buttons, inputs, links, and specific info like SZNX balance.",
+    "Dashboard modules must follow the EXPLICIT order in 'dashboard_modules_order'.",
+    "Use Phosphor icons (@phosphor-icons/react) with duotone or regular weight for UI icons.",
+    "The Hero background MUST NOT use an overlay darker than bg-black/50.",
+    "SZNXPromoPlayer must display a mock Watch-to-Earn ticker showing earning rate (e.g., +1 SZNX / 10 min).",
+    "Implement the Sovereign Seal footer precisely with Azeret Mono and the exact text."
+  ]
+}
