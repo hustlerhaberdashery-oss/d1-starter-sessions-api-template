@@ -5,36 +5,33 @@ import SovereignSeal from "@/components/SovereignSeal";
 import { useAuth } from "@/context/AuthContext";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
-import { Radio, Tv, Coins, ShoppingBag, Network, LayoutGrid, Music4, Disc3 } from "lucide-react";
+import { Radio, Tv, Coins, ShoppingBag, Network, LayoutGrid, Music4, Disc3, Play } from "lucide-react";
 
-const ICONS = {
-  CerebroLiveNode: Radio,
-  IPTVPlayer: Tv,
-  SZNXPromoPlayer: Coins,
-  HaberdasheryShoppe: ShoppingBag,
-  UltronHive: Network,
-  ZionContentGrid: LayoutGrid,
-  ShugifyPlayer: Music4,
-  DJSoundwaveVault: Disc3,
+// Mainstream display names while keeping backend keys
+const MODULE_DISPLAY = {
+  CerebroLiveNode: { label: "Live Stream", sub: "Your home Jellyfin node", Icon: Radio, color: "#29ABE2" },
+  IPTVPlayer: { label: "Free Live TV", sub: "12 channels streaming now", Icon: Tv, color: "#E50914" },
+  SZNXPromoPlayer: { label: "Watch & Earn", sub: "Earn SZN while you watch", Icon: Coins, color: "#22C55E" },
+  HaberdasheryShoppe: { label: "Shop", sub: "Hustler Haberdashery retail", Icon: ShoppingBag, color: "#F5C518" },
+  UltronHive: { label: "Creators", sub: "Featured talent & crew", Icon: Network, color: "#29ABE2" },
+  ZionContentGrid: { label: "On Demand", sub: "Movies & series library", Icon: LayoutGrid, color: "#E50914" },
+  ShugifyPlayer: { label: "Shugify", sub: "Music & street gospel", Icon: Music4, color: "#F5C518" },
+  DJSoundwaveVault: { label: "DJ Mixes", sub: "Live sets & mixtapes", Icon: Disc3, color: "#29ABE2" },
 };
 
 export default function Dashboard() {
   const { user } = useAuth();
   const [modules, setModules] = useState([]);
-  const [balance, setBalance] = useState({ balance: 0, daily_earned: 0, daily_cap: 20, rate: "+1 SZNX / 10 min", chain: "CRONOS", ledger: "D1_SOVEREIGN" });
-  const [cerebro, setCerebro] = useState(null);
+  const [balance, setBalance] = useState({ balance: 0, daily_earned: 0, daily_cap: 20, rate: "+1 SZN / 10 min" });
+  const [featured, setFeatured] = useState(null);
 
   useEffect(() => {
     (async () => {
       try {
-        const [m, b, c] = await Promise.all([
-          api.get("/modules"),
-          api.get("/sznx/balance"),
-          api.get("/content/cerebro"),
-        ]);
+        const [m, b, f] = await Promise.all([api.get("/modules"), api.get("/sznx/balance"), api.get("/content/featured")]);
         setModules(m.data.modules);
         setBalance(b.data);
-        setCerebro(c.data);
+        setFeatured(f.data.featured);
       } catch {}
     })();
   }, []);
@@ -42,87 +39,81 @@ export default function Dashboard() {
   const pct = Math.min(100, Math.round((balance.daily_earned / balance.daily_cap) * 100));
 
   return (
-    <div className="min-h-screen bg-[#050505] text-white">
+    <div className="min-h-screen bg-[#0A0A0A] text-white">
       <Navbar />
 
-      {/* HEADER BAR */}
-      <div className="relative border-b border-white/10 overflow-hidden" data-testid="dashboard-header">
-        <div className="absolute inset-0 grid-bg opacity-30" />
-        <div className="relative mx-auto max-w-[1400px] px-4 sm:px-8 py-12">
-          <div className="flex flex-wrap items-start justify-between gap-8">
-            <div>
-              <div className="overline mb-3">Citizen · Seat Issued</div>
-              <h1 className="font-display font-black text-4xl sm:text-5xl tracking-tighter">Welcome, <span className="text-[#00F0FF]">{user?.name || user?.email}</span></h1>
-              <p className="font-mono text-xs text-[#8A8A93] mt-3">Role: <span className="text-white">{user?.role}</span> · Ledger: D1_SOVEREIGN · Chain: CRONOS</p>
+      {/* BILLBOARD featured */}
+      {featured && (
+        <section className="relative min-h-[70vh] flex items-end pb-16" data-testid="dashboard-billboard">
+          <img src={featured.backdrop} alt="" className="absolute inset-0 w-full h-full object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-r from-black via-black/60 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#0A0A0A] to-transparent" />
+          <div className="relative mx-auto max-w-[1440px] w-full px-4 sm:px-10">
+            <div className="inline-flex items-center gap-2 bg-[#E50914] text-white text-[11px] font-bold uppercase tracking-[0.15em] px-3 py-1.5 rounded mb-5">
+              <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse"/> Now Streaming
             </div>
-
-            {/* SZNX STAT */}
-            <div className="border border-[#CCFF00]/30 bg-[#CCFF00]/5 p-6 min-w-[320px] corners" data-testid="sznx-stat-card">
-              <div className="flex items-center justify-between">
-                <span className="overline !text-[#CCFF00]/90">SZNX Balance</span>
-                <span className="font-mono text-[10px] text-[#CCFF00]/70">{balance.rate}</span>
-              </div>
-              <div className="mt-2 flex items-baseline gap-3">
-                <span className="font-display font-black text-5xl text-[#CCFF00]" data-testid="sznx-dashboard-balance">{balance.balance}</span>
-                <span className="font-mono text-xs text-[#8A8A93]">SZNX</span>
-              </div>
-              <div className="mt-4">
-                <div className="h-1.5 w-full bg-white/5">
-                  <div className="h-full bg-[#CCFF00]" style={{ width: `${pct}%` }} />
-                </div>
-                <div className="mt-2 flex justify-between font-mono text-[10px] text-[#8A8A93]">
-                  <span data-testid="dashboard-daily-progress">Today {balance.daily_earned}/{balance.daily_cap}</span>
-                  <span>Cap resets 00:00 UTC</span>
-                </div>
-              </div>
-              <Link to="/module/SZNXPromoPlayer" className="mt-5 block" data-testid="sznx-earn-cta">
-                <Button className="w-full bg-[#CCFF00] hover:bg-[#B8E800] text-black rounded-none h-10 font-mono uppercase tracking-[0.2em] text-[10px]">Watch to Earn →</Button>
+            <h1 className="font-display font-black text-5xl sm:text-7xl tracking-tighter max-w-4xl">{featured.title}</h1>
+            <p className="mt-5 max-w-2xl text-[#E5E5E5] text-base">{featured.tagline}</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link to="/module/SZNXPromoPlayer" data-testid="billboard-play-btn">
+                <Button className="bg-white hover:bg-white/90 text-black rounded-md h-12 px-8 font-bold"><Play size={18} className="mr-2 fill-black"/>Play</Button>
               </Link>
+              <Button variant="outline" className="bg-white/10 hover:bg-white/20 border-white/20 text-white rounded-md h-12 px-8 font-bold">More Info</Button>
             </div>
           </div>
+        </section>
+      )}
 
-          {/* Cerebro status strip */}
-          {cerebro && (
-            <div className="mt-10 flex flex-wrap gap-6 border border-white/10 p-5 bg-white/[0.02] font-mono text-xs" data-testid="cerebro-status-strip">
-              <div className="flex items-center gap-2"><span className="dot-live" /><span className="text-[#8A8A93] uppercase tracking-widest">Cerebro</span><span className="text-white">{cerebro.status}</span></div>
-              <div><span className="text-[#8A8A93]">Freq</span> <span className="text-[#00F0FF]">{cerebro.frequency}</span></div>
-              <div><span className="text-[#8A8A93]">Port</span> <span className="text-white">{cerebro.port}</span></div>
-              <div><span className="text-[#8A8A93]">WebXR</span> <span className="text-[#CCFF00]">{cerebro.webxr}</span></div>
-              <div className="ml-auto"><span className="text-[#8A8A93]">Uptime</span> <span className="text-white">{cerebro.uptime_pct}%</span></div>
-            </div>
-          )}
+      {/* Greeting + earn */}
+      <section className="mx-auto max-w-[1440px] px-4 sm:px-10 py-8 flex flex-wrap items-center justify-between gap-6" data-testid="dashboard-greeting">
+        <div>
+          <div className="text-xs uppercase tracking-widest text-[#B3B3B3] font-semibold">Welcome back</div>
+          <h2 className="font-display font-black text-3xl tracking-tighter mt-1">{user?.name || user?.email}</h2>
         </div>
-      </div>
-
-      {/* MODULES GRID */}
-      <section className="relative mx-auto max-w-[1400px] px-4 sm:px-8 py-16" data-testid="modules-grid">
-        <div className="flex items-end justify-between mb-10">
-          <div>
-            <div className="overline mb-3">App Layout · Strict Order</div>
-            <h2 className="font-display font-black text-3xl sm:text-4xl tracking-tighter">Flixx Modules</h2>
+        <div className="rounded-xl border border-[#22C55E]/30 bg-[#22C55E]/5 p-5 min-w-[320px]" data-testid="sznx-stat-card">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] uppercase tracking-[0.2em] text-[#22C55E] font-bold">SZN Balance</span>
+            <span className="text-[10px] text-[#B3B3B3]">{balance.rate}</span>
           </div>
-          <div className="hidden sm:block font-mono text-xs text-[#505058]">//  CerebroLiveNode → DJSoundwaveVault</div>
+          <div className="mt-2 flex items-baseline gap-3">
+            <span className="font-display font-black text-4xl text-[#22C55E]" data-testid="sznx-dashboard-balance">{balance.balance}</span>
+            <span className="text-xs text-[#B3B3B3]">SZN</span>
+          </div>
+          <div className="mt-3 h-1.5 rounded-full bg-white/10 overflow-hidden">
+            <div className="h-full bg-[#22C55E]" style={{ width: `${pct}%` }} />
+          </div>
+          <div className="mt-2 flex justify-between text-[10px] text-[#B3B3B3] font-mono">
+            <span data-testid="dashboard-daily-progress">Today {balance.daily_earned}/{balance.daily_cap}</span>
+            <span>Resets 00:00 UTC</span>
+          </div>
         </div>
+      </section>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-white/5">
+      {/* Browse rows */}
+      <section className="mx-auto max-w-[1440px] px-4 sm:px-10 py-8" data-testid="modules-grid">
+        <div className="mb-6">
+          <h3 className="font-display font-black text-2xl tracking-tighter">Browse</h3>
+          <p className="text-sm text-[#B3B3B3] mt-1">Pick a lane — everything's one tap away.</p>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
           {modules.map((m, i) => {
-            const Icon = ICONS[m.key] || LayoutGrid;
+            const disp = MODULE_DISPLAY[m.key] || { label: m.title, sub: m.subtitle, Icon: LayoutGrid, color: "#29ABE2" };
+            const Icon = disp.Icon;
             return (
               <Link key={m.key} to={`/module/${m.key}`}
-                className="relative bg-[#0A0A0E] p-6 hover-lift corners min-h-[220px] block hover:bg-white/[0.03]"
+                className="group relative rounded-xl border border-white/10 bg-[#141414] hover:bg-[#1A1A1A] hover:border-white/25 p-5 block hover-lift min-h-[170px]"
                 data-testid={`module-link-${m.key}`}>
                 <div className="flex items-start justify-between">
-                  <div className="w-11 h-11 border border-white/15 grid place-items-center" style={{ borderColor: `${m.accent}55` }}>
-                    <Icon size={20} color={m.accent} />
+                  <div className="w-11 h-11 rounded-md grid place-items-center" style={{ background: `${disp.color}22`, border: `1px solid ${disp.color}55` }}>
+                    <Icon size={18} color={disp.color} />
                   </div>
-                  <span className="font-mono text-[10px] text-[#505058]">0{i + 1}</span>
+                  <span className="text-[10px] text-[#6B6B6B] font-mono">0{i+1}</span>
                 </div>
-                <h3 className="font-display font-bold text-lg mt-10">{m.title}</h3>
-                <p className="font-mono text-xs text-[#8A8A93] mt-1">{m.subtitle}</p>
-                <div className="absolute bottom-4 left-6 right-6 flex items-center justify-between text-[10px] font-mono">
-                  <span className="dot-live" style={{ background: m.accent, boxShadow: `0 0 0 0 ${m.accent}` }} />
-                  <span className="uppercase tracking-widest" style={{ color: m.accent }}>Open →</span>
+                <div className="mt-8">
+                  <div className="font-display font-bold text-lg">{disp.label}</div>
+                  <div className="text-xs text-[#B3B3B3] mt-1">{disp.sub}</div>
                 </div>
+                <div className="absolute bottom-4 right-5 text-[11px] text-[#B3B3B3] group-hover:text-white transition">Open →</div>
               </Link>
             );
           })}

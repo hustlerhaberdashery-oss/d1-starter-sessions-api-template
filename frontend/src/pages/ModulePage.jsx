@@ -9,14 +9,14 @@ import { Badge } from "@/components/ui/badge";
 import { Play, Pause, ArrowLeft, Radio, Signal, Zap, ShoppingCart, Users, Volume2, SkipForward, SkipBack, Disc3 } from "lucide-react";
 
 const MODULE_META = {
-  CerebroLiveNode: { title: "Cerebro Live Node", sub: "Voice-AI · Jellyfin Core · Port 7860", color: "#00F0FF" },
-  IPTVPlayer: { title: "IPTV Player", sub: "27-channel live broadcast", color: "#FF2A2A" },
-  SZNXPromoPlayer: { title: "SZNX Promo Player", sub: "Watch-to-Earn · 1 SZNX / 10 min · Cap 20/day", color: "#CCFF00" },
-  HaberdasheryShoppe: { title: "Haberdashery Shoppe", sub: "Private Membership Storefront", color: "#E0E0E0" },
-  UltronHive: { title: "Ultron Hive", sub: "Sovereign Agent Council · 6 Seats", color: "#00F0FF" },
-  ZionContentGrid: { title: "Zion Content Grid", sub: "Ordinals · BRC-20 · Ledger", color: "#FF2A2A" },
-  ShugifyPlayer: { title: "Shugify Player", sub: "Sovereign Audio Stream", color: "#CCFF00" },
-  DJSoundwaveVault: { title: "DJ Soundwave Vault", sub: "Seat 16 · Mix Vault", color: "#00F0FF" },
+  CerebroLiveNode: { title: "Live Stream", sub: "Your home stream node · Cloudflare Warp Tunnel · 10.0.0.92", color: "#29ABE2" },
+  IPTVPlayer: { title: "Free Live TV", sub: "12 channels streaming now · No signup required", color: "#E50914" },
+  SZNXPromoPlayer: { title: "Watch & Earn", sub: "Earn 1 SZN every 10 minutes · Daily cap 20 SZN", color: "#22C55E" },
+  HaberdasheryShoppe: { title: "Shop", sub: "Hustler Haberdashery retail · USDT / M-Pesa / SZN", color: "#F5C518" },
+  UltronHive: { title: "Creators", sub: "Featured talent & crew", color: "#29ABE2" },
+  ZionContentGrid: { title: "On Demand", sub: "Movies & series library", color: "#E50914" },
+  ShugifyPlayer: { title: "Shugify", sub: "Music & street gospel", color: "#F5C518" },
+  DJSoundwaveVault: { title: "DJ Mixes", sub: "Live sets & mixtapes", color: "#29ABE2" },
 };
 
 function Shell({ moduleKey, children, right }) {

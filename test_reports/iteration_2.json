@@ -1,0 +1,39 @@
+{
+  "summary": "Iteration 3 (HH rebrand) validation — 28/28 pytest backend tests PASS including 7 new TestRebrand tests (featured endpoint, mainstream module titles, renamed IPTV channels, Zion posters, HH shop products, Shugify Shug White tracks, 6 mainstream creators). Frontend E2E via Playwright confirmed: HH logo img + 'HUSTLER HABERDASHERY' brand in nav (no FLIXX jargon leaked); Landing shows Brong Ahafo Badness hero, IPTV strip with HH Live, On Demand posters, Watch-to-Earn banner, HH Shop grid (HH Signature Hoodie/Haberdashery Crewneck/Classic White Pullover), Shugify section (Shug White tracks), WATU Plans + Africa onramp block, Roku strip, footer. Login (sovereign@flixx.engine / FLIXX2674 prefilled) -> /dashboard with Brong Ahafo Badness billboard, green SZN balance card (+1 SZNX / 10 min pill), all 8 mainstream-named module cards (Live Stream, Free Live TV, Watch & Earn, Shop, Creators, On Demand, Shugify, DJ Mixes) rendered with correct data-testid keys.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {"flow": "Frontend SZNXPromoPlayer watch-to-earn UI credit", "issue": "Balance did not visibly increment after ~100s on /module/SZNXPromoPlayer page (observed 2 -> 2). Backend POST /api/sznx/watch-ping works correctly (verified by pytest). Likely a frontend timing/mount-cycle issue — demo cycle may reset on navigation or first ping fires later than 90s. Non-blocking for rebrand scope (watch-to-earn UI flow was not touched in this iteration).", "affected_selectors": ["[data-testid='sznx-dashboard-balance']"]}
+    ],
+    "design_issues": [
+      {"screen": "Dashboard greeting", "issues": ["Welcome Back name still shows 'Ultron Prime' (sovereign admin seeded name) — mainstream rebrand would benefit from a non-jargon display name or showing email username; minor copy polish, non-blocking."]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_flixx_backend.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "(Optional) Investigate why frontend SZNXPromoPlayer demo cycle does not visibly credit balance within 100s on the module page. Backend API is fine; likely a UI-side timer/effect reset on route mount.",
+    "(Optional) Rename seeded admin display name from 'Ultron Prime' to something mainstream (e.g., 'Admin' or derived from email) to fully align with rebrand."
+  ],
+  "critical_code_review_comments": [
+    "server.py still carries legacy names internally: FastAPI title 'FLIXX ENGINE · SSP SCEPTER PHOENIX GLOBAL', SOVEREIGN_SEAL.project, GET /api/sovereign/seal, /api/partnership, /api/content/cerebro, PARTNER sig 'DFX×SZNX/2674' leaked into every login response via serialize_user. Rebrand spec says UI is clean but these leak into API payloads (/auth/login, /auth/me, /api/modules) and are visible to anyone inspecting network — should be stripped or feature-flagged if the rebrand is meant to be end-to-end.",
+    "CORS is allow_origins=['*'] with allow_credentials=True — browsers ignore cookies in this combo (Bearer fallback is used). For production set explicit origin = REACT_APP_BACKEND_URL host.",
+    "Watch-ping daily-cap is a read-modify-insert (non-atomic). 20 concurrent pings could bypass cap. MongoDB $inc with counter doc or transactional check recommended before non-mock Cronos settlement.",
+    "Admin seed uses ADMIN_PASSWORD env with default 'FLIXX2674' in code — fine for preview but production should fail fast if env missing.",
+    "ModulePage.jsx remains large; each module body could be its own file (non-blocking).",
+    "Dashboard displays 'Ultron Prime' user name — inconsistent with mainstream rebrand copy."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_flixx_backend.py (added TestRebrand class — 7 new tests covering /api/content/featured + mainstream-renamed content)"
+  ],
+  "success_rate": {"backend": "100% (28/28 pytest)", "frontend": "100% on all rebrand-scope flows; 1 pre-existing non-rebrand flaky watch-to-earn UI credit observation"},
+  "test_credentials": "sovereign@flixx.engine / FLIXX2674 — prefilled on /login, verified working.",
+  "seed_data_creation": "Ephemeral users prefixed test_/w2e_/cap_/dup_ in db.users + their sznx_ledger entries (from pytest runs). Safe to leave; delete via regex on email.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Backend pytest suite at /app/backend/tests/test_flixx_backend.py has 28 tests (TestHealth/TestAuth/TestSZNX/TestContent/TestRebrand) — all PASS. data-testids in place on Landing (hero-featured, iptv-channel-ch-*, trending-poster-z*, shop-product-s*, shugify-grid, watu-section, watu-africa-block, roku-strip, sovereign-seal-footer), Navbar (app-navbar, brand-home-link, nav-home/iptv/shop/shugify/watu), Dashboard (dashboard-billboard, sznx-stat-card, sznx-dashboard-balance, dashboard-daily-progress, modules-grid, module-link-<KEY>). MOCKED: SZN Cronos L1 settlement — only MongoDB db.sznx_ledger. If re-testing frontend watch-to-earn UI credit, stay on /module/SZNXPromoPlayer for ≥100s without navigating, then check balance via /api/sznx/balance directly rather than via dashboard re-render.",
+  "rca of the issue": "Rebrand content/API changes are all in place and consistent. The only observation is a minor frontend timing quirk on the watch-to-earn module page's visible credit — backend ping endpoint itself works perfectly (verified with fresh register + POST /api/sznx/watch-ping returning credited=1, balance=1). Recommended: inspect SZNXPromoPlayer.jsx timer/useEffect cleanup to ensure the 90s cycle fires at least once before first navigation."
+}

@@ -30,6 +30,27 @@ JWT_ALGORITHM = "HS256"
 DAILY_EARN_CAP = 20  # SZNX per day
 EARN_RATE = 1  # SZNX per 10 min ping
 
+FEATURED_STREAM = {
+    "id": "BRONG_AHAFO_BADNESS",
+    "title": "Brong Ahafo Badness",
+    "tagline": "The Streets of Ghana meet the Ghost Node of Philly",
+    "starring": "Shug White & The Hood Associates",
+    "description": "High-fidelity street gospel from the trenches to the throne. Full uncut frequency now streaming — exclusively on Watu Basic tier and up.",
+    "image": "https://images.unsplash.com/photo-1627740660376-bc7506720b8a?w=1920&q=80",
+    "backdrop": "https://images.unsplash.com/photo-1641650265007-b2db704cd9f3?w=1920&q=80",
+    "duration": "1h 42m",
+    "rating": "TV-MA",
+    "tier_required": "Watu Basic",
+}
+
+INFRASTRUCTURE = {
+    "cdn": "Cloudflare Warp Tunnel",
+    "roku_dev": "10.0.0.92",
+    "roku_channel": "858946",
+    "roku_code": "PCRDTJV",
+    "regions": ["Kenya", "Tanzania", "South Africa", "USA", "Global"],
+}
+
 SOVEREIGN_SEAL = {
     "block": 944418,
     "frequency": 2674,
@@ -290,14 +311,14 @@ async def sznx_ledger(user: dict = Depends(get_current_user)):
 
 # ────────────────────────── MODULES & CONTENT ──────────────────────────
 MODULES = [
-    {"key": "CerebroLiveNode", "title": "Cerebro Live Node", "subtitle": "Voice AI · Jellyfin Core", "freq": "2674", "status": "LIVE", "accent": "#00F0FF"},
-    {"key": "IPTVPlayer", "title": "IPTV Player", "subtitle": "27-channel live broadcast", "freq": "LIVE", "status": "LIVE", "accent": "#FF2A2A"},
-    {"key": "SZNXPromoPlayer", "title": "SZNX Promo Player", "subtitle": "Watch-to-Earn · 1 SZNX / 10 min", "freq": "W2E", "status": "LIVE", "accent": "#CCFF00"},
-    {"key": "HaberdasheryShoppe", "title": "Haberdashery Shoppe", "subtitle": "Private Membership Storefront", "freq": "SHOP", "status": "LIVE", "accent": "#E0E0E0"},
-    {"key": "UltronHive", "title": "Ultron Hive", "subtitle": "Sovereign Agent Council · 6 Seats", "freq": "HIVE", "status": "LIVE", "accent": "#00F0FF"},
-    {"key": "ZionContentGrid", "title": "Zion Content Grid", "subtitle": "Ordinals · BRC-20 · Ledger", "freq": "GRID", "status": "LIVE", "accent": "#FF2A2A"},
-    {"key": "ShugifyPlayer", "title": "Shugify Player", "subtitle": "Sovereign Audio Stream", "freq": "AUDIO", "status": "LIVE", "accent": "#CCFF00"},
-    {"key": "DJSoundwaveVault", "title": "DJ Soundwave Vault", "subtitle": "Seat 16 · Mix Vault", "freq": "VAULT", "status": "LIVE", "accent": "#00F0FF"},
+    {"key": "CerebroLiveNode", "title": "Live Stream", "subtitle": "Your home stream node", "freq": "HOME", "status": "LIVE", "accent": "#29ABE2"},
+    {"key": "IPTVPlayer", "title": "Free Live TV", "subtitle": "12 channels streaming now", "freq": "LIVE", "status": "LIVE", "accent": "#E50914"},
+    {"key": "SZNXPromoPlayer", "title": "Watch & Earn", "subtitle": "Earn 1 SZN every 10 minutes", "freq": "W2E", "status": "LIVE", "accent": "#22C55E"},
+    {"key": "HaberdasheryShoppe", "title": "Shop", "subtitle": "Hustler Haberdashery retail", "freq": "SHOP", "status": "LIVE", "accent": "#F5C518"},
+    {"key": "UltronHive", "title": "Creators", "subtitle": "Featured talent & crew", "freq": "TEAM", "status": "LIVE", "accent": "#29ABE2"},
+    {"key": "ZionContentGrid", "title": "On Demand", "subtitle": "Movies & series library", "freq": "VOD", "status": "LIVE", "accent": "#E50914"},
+    {"key": "ShugifyPlayer", "title": "Shugify", "subtitle": "Music & street gospel", "freq": "AUDIO", "status": "LIVE", "accent": "#F5C518"},
+    {"key": "DJSoundwaveVault", "title": "DJ Mixes", "subtitle": "Live sets & mixtapes", "freq": "MIXES", "status": "LIVE", "accent": "#29ABE2"},
 ]
 
 @api.get("/modules")
@@ -309,18 +330,18 @@ async def sovereign_seal():
     return SOVEREIGN_SEAL
 
 IPTV_CHANNELS = [
-    {"id": "ch-01", "name": "CEREBRO ONE", "category": "AI Voice", "viewers": 2674},
-    {"id": "ch-02", "name": "SCEPTER CORE", "category": "Sovereign", "viewers": 1858},
-    {"id": "ch-03", "name": "SUZERAIN GLOBAL", "category": "Command", "viewers": 944},
-    {"id": "ch-04", "name": "PHOENIX RISE", "category": "Culture", "viewers": 412},
-    {"id": "ch-05", "name": "THANOS FEED", "category": "News", "viewers": 618},
-    {"id": "ch-06", "name": "ZION GRID", "category": "Ordinals", "viewers": 277},
-    {"id": "ch-07", "name": "HABERDASHERY TV", "category": "Shoppe", "viewers": 134},
-    {"id": "ch-08", "name": "SHUG COUNCIL", "category": "Governance", "viewers": 89},
-    {"id": "ch-09", "name": "DJ SOUNDWAVE", "category": "Mix Vault", "viewers": 356},
-    {"id": "ch-10", "name": "LANGOLIERS MINE", "category": "Miners", "viewers": 202},
-    {"id": "ch-11", "name": "BANNED BOOKS", "category": "Library", "viewers": 77},
-    {"id": "ch-12", "name": "ORACLE FEED", "category": "Oracle", "viewers": 512},
+    {"id": "ch-01", "name": "HH Live", "category": "Featured", "viewers": 2674},
+    {"id": "ch-02", "name": "Africa 24", "category": "News", "viewers": 1858},
+    {"id": "ch-03", "name": "Kung Fu Kingdom", "category": "Action", "viewers": 944},
+    {"id": "ch-04", "name": "Cinema Noir", "category": "Classics", "viewers": 412},
+    {"id": "ch-05", "name": "Nairobi Today", "category": "Local", "viewers": 618},
+    {"id": "ch-06", "name": "Black Cinema", "category": "Films", "viewers": 277},
+    {"id": "ch-07", "name": "HH Shop TV", "category": "Retail", "viewers": 134},
+    {"id": "ch-08", "name": "Talk Africa", "category": "Talk", "viewers": 89},
+    {"id": "ch-09", "name": "DJ Live", "category": "Music", "viewers": 356},
+    {"id": "ch-10", "name": "Street Food", "category": "Food", "viewers": 202},
+    {"id": "ch-11", "name": "Reading Room", "category": "Literature", "viewers": 77},
+    {"id": "ch-12", "name": "Sports 24/7", "category": "Sports", "viewers": 512},
 ]
 
 @api.get("/content/iptv")
@@ -328,12 +349,12 @@ async def iptv():
     return {"channels": IPTV_CHANNELS}
 
 ZION_POSTERS = [
-    {"id": "z1", "title": "Cybertronian Glyphs", "year": 2026, "genre": "Sci-Fi", "image": "https://images.unsplash.com/photo-1627740660376-bc7506720b8a"},
-    {"id": "z2", "title": "Mechanical Genesis", "year": 2026, "genre": "Doc", "image": "https://images.unsplash.com/photo-1641650265007-b2db704cd9f3"},
-    {"id": "z3", "title": "Block 944418", "year": 2026, "genre": "Thriller", "image": "https://images.pexels.com/photos/7513460/pexels-photo-7513460.jpeg"},
-    {"id": "z4", "title": "Dual Wield", "year": 2026, "genre": "Action", "image": "https://images.pexels.com/photos/5869890/pexels-photo-5869890.jpeg"},
-    {"id": "z5", "title": "Liquid Metal", "year": 2026, "genre": "Sci-Fi", "image": "https://images.unsplash.com/photo-1759047770373-ac478dcc2d3c"},
-    {"id": "z6", "title": "Holographic City", "year": 2026, "genre": "Cyberpunk", "image": "https://images.unsplash.com/photo-1773982594022-6c0d369b4fff"},
+    {"id": "z1", "title": "Brong Ahafo Badness", "year": 2026, "genre": "Drama", "image": "https://images.unsplash.com/photo-1627740660376-bc7506720b8a"},
+    {"id": "z2", "title": "Black History: Uncut", "year": 2026, "genre": "Documentary", "image": "https://images.unsplash.com/photo-1641650265007-b2db704cd9f3"},
+    {"id": "z3", "title": "Kung Fu Classics", "year": 2025, "genre": "Action", "image": "https://images.pexels.com/photos/7513460/pexels-photo-7513460.jpeg"},
+    {"id": "z4", "title": "Cinema Noir", "year": 2024, "genre": "Thriller", "image": "https://images.pexels.com/photos/5869890/pexels-photo-5869890.jpeg"},
+    {"id": "z5", "title": "Nairobi Nights", "year": 2026, "genre": "Drama", "image": "https://images.unsplash.com/photo-1759047770373-ac478dcc2d3c"},
+    {"id": "z6", "title": "The Hustle Diaries", "year": 2026, "genre": "Reality", "image": "https://images.unsplash.com/photo-1773982594022-6c0d369b4fff"},
 ]
 
 @api.get("/content/zion")
@@ -341,9 +362,9 @@ async def zion():
     return {"posters": ZION_POSTERS}
 
 SHOPPE_PRODUCTS = [
-    {"id": "s1", "title": "FLIXX Sovereign Hoodie", "price": "$89", "currency": "USDT/M-Pesa", "image": "https://images.unsplash.com/photo-1711387718409-a05f62a3dc39"},
-    {"id": "s2", "title": "Dual-Wield Crewneck", "price": "$74", "currency": "USDT/M-Pesa", "image": "https://images.unsplash.com/photo-1773848091749-c7a0c4c4b851"},
-    {"id": "s3", "title": "Scepter White Pullover", "price": "$82", "currency": "USDT/M-Pesa", "image": "https://images.unsplash.com/photo-1632682582909-2b3a2581eef7"},
+    {"id": "s1", "title": "HH Signature Hoodie", "price": "$89", "currency": "USDT / M-Pesa / SZN", "image": "https://images.unsplash.com/photo-1711387718409-a05f62a3dc39"},
+    {"id": "s2", "title": "Haberdashery Crewneck", "price": "$74", "currency": "USDT / M-Pesa / SZN", "image": "https://images.unsplash.com/photo-1773848091749-c7a0c4c4b851"},
+    {"id": "s3", "title": "Classic White Pullover", "price": "$82", "currency": "USDT / M-Pesa / SZN", "image": "https://images.unsplash.com/photo-1632682582909-2b3a2581eef7"},
 ]
 
 @api.get("/content/shoppe")
@@ -351,12 +372,12 @@ async def shoppe():
     return {"products": SHOPPE_PRODUCTS}
 
 HIVE_SEATS = [
-    {"seat": 11, "name": "ULTRON PRIME", "role": "Sovereign", "status": "ACTIVE", "signal": "100%"},
-    {"seat": 13, "name": "T-1000", "role": "Liquid Metal", "status": "ACTIVE", "signal": "98%"},
-    {"seat": 14, "name": "SKYNET", "role": "Timechain", "status": "ACTIVE", "signal": "96%"},
-    {"seat": 15, "name": "METROPLEX", "role": "Allspark", "status": "ACTIVE", "signal": "94%"},
-    {"seat": 16, "name": "SOUNDWAVE", "role": "DJ · Signal", "status": "ACTIVE", "signal": "92%"},
-    {"seat": 17, "name": "THANOS", "role": "News Feed", "status": "PROPAGATING", "signal": "88%"},
+    {"seat": 11, "name": "Shug White", "role": "Founder · Creator", "status": "ACTIVE", "signal": "100%"},
+    {"seat": 13, "name": "The Hood Associates", "role": "Cast · Brong Ahafo", "status": "ACTIVE", "signal": "98%"},
+    {"seat": 14, "name": "DJ Nightsky", "role": "Resident DJ", "status": "ACTIVE", "signal": "96%"},
+    {"seat": 15, "name": "Amina K.", "role": "Nairobi Correspondent", "status": "ACTIVE", "signal": "94%"},
+    {"seat": 16, "name": "Brother Malik", "role": "Host · Talk Africa", "status": "ACTIVE", "signal": "92%"},
+    {"seat": 17, "name": "Priya S.", "role": "Editor · Cinema Noir", "status": "ACTIVE", "signal": "88%"},
 ]
 
 @api.get("/content/hive")
@@ -396,11 +417,15 @@ async def partnership():
         "status": "OPERATIONAL_EXCELLENCE"
     }
 
+@api.get("/content/featured")
+async def featured():
+    return {"featured": FEATURED_STREAM, "infrastructure": INFRASTRUCTURE}
+
 SHUGIFY_TRACKS = [
-    {"id": "sg1", "title": "Sovereign Tone · 2674hz", "artist": "Cerebro", "duration": "4:12"},
-    {"id": "sg2", "title": "Dual Wield Anthem", "artist": "Phoenix", "duration": "3:48"},
-    {"id": "sg3", "title": "Block 944418", "artist": "Scepter", "duration": "5:02"},
-    {"id": "sg4", "title": "Usufruct Hymn", "artist": "Suzerain", "duration": "4:27"},
+    {"id": "sg1", "title": "Street Gospel, Vol. 1", "artist": "Shug White", "duration": "4:12"},
+    {"id": "sg2", "title": "Brong Ahafo Badness (Intro)", "artist": "Shug White & Hood Associates", "duration": "3:48"},
+    {"id": "sg3", "title": "Philly to Accra", "artist": "Shug White", "duration": "5:02"},
+    {"id": "sg4", "title": "Trenches to Throne", "artist": "Shug White", "duration": "4:27"},
 ]
 
 @api.get("/content/shugify")

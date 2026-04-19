@@ -218,3 +218,75 @@ class TestContent:
         r = session.get(f"{API}/content/dj-vault")
         assert r.status_code == 200
         assert len(r.json()["mixes"]) >= 1
+
+
+# ── HH Rebrand (Iteration 3) ──────────────────────────
+class TestRebrand:
+    """Validates mainstream HH rebrand — new endpoint + renamed content titles."""
+
+    def test_featured_endpoint(self, session):
+        r = session.get(f"{API}/content/featured")
+        assert r.status_code == 200
+        d = r.json()
+        assert "featured" in d and "infrastructure" in d
+        f = d["featured"]
+        assert f["id"] == "BRONG_AHAFO_BADNESS"
+        assert f["title"] == "Brong Ahafo Badness"
+        for k in ("tagline", "starring", "duration", "rating"):
+            assert k in f and f[k], f"featured missing {k}"
+        assert f["starring"].startswith("Shug White")
+
+    def test_modules_mainstream_titles(self, session):
+        r = session.get(f"{API}/modules")
+        assert r.status_code == 200
+        mods = r.json()["modules"]
+        titles_by_key = {m["key"]: m["title"] for m in mods}
+        expected = {
+            "CerebroLiveNode": "Live Stream",
+            "IPTVPlayer": "Free Live TV",
+            "SZNXPromoPlayer": "Watch & Earn",
+            "HaberdasheryShoppe": "Shop",
+            "UltronHive": "Creators",
+            "ZionContentGrid": "On Demand",
+            "ShugifyPlayer": "Shugify",
+            "DJSoundwaveVault": "DJ Mixes",
+        }
+        for k, v in expected.items():
+            assert titles_by_key.get(k) == v, f"{k} title mismatch: got {titles_by_key.get(k)}, want {v}"
+
+    def test_iptv_mainstream_channels(self, session):
+        r = session.get(f"{API}/content/iptv")
+        channels = r.json()["channels"]
+        names = [c["name"] for c in channels]
+        for expected in [
+            "HH Live", "Africa 24", "Kung Fu Kingdom", "Cinema Noir",
+            "Nairobi Today", "Black Cinema", "HH Shop TV", "Talk Africa",
+            "DJ Live", "Street Food", "Reading Room", "Sports 24/7",
+        ]:
+            assert expected in names, f"missing channel {expected}"
+
+    def test_zion_mainstream_posters(self, session):
+        r = session.get(f"{API}/content/zion")
+        titles = [p["title"] for p in r.json()["posters"]]
+        for expected in [
+            "Brong Ahafo Badness", "Black History: Uncut", "Kung Fu Classics",
+            "Cinema Noir", "Nairobi Nights", "The Hustle Diaries",
+        ]:
+            assert expected in titles, f"missing poster {expected}"
+
+    def test_shoppe_hh_products(self, session):
+        titles = [p["title"] for p in session.get(f"{API}/content/shoppe").json()["products"]]
+        for expected in ["HH Signature Hoodie", "Haberdashery Crewneck", "Classic White Pullover"]:
+            assert expected in titles, f"missing product {expected}"
+
+    def test_shugify_shug_white(self, session):
+        tracks = session.get(f"{API}/content/shugify").json()["tracks"]
+        assert any(t.get("artist", "").startswith("Shug White") for t in tracks)
+
+    def test_hive_creators(self, session):
+        names = [s["name"] for s in session.get(f"{API}/content/hive").json()["seats"]]
+        for expected in [
+            "Shug White", "The Hood Associates", "DJ Nightsky",
+            "Amina K.", "Brother Malik", "Priya S.",
+        ]:
+            assert expected in names, f"missing creator {expected}"

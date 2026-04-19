@@ -31,44 +31,41 @@ export default function Register() {
   };
 
   return (
-    <div className="min-h-screen bg-[#050505] text-white">
+    <div className="min-h-screen bg-[#0A0A0A] text-white">
       <Navbar />
       <div className="relative grid-bg">
         <div className="mx-auto max-w-md px-6 py-20">
-          <div className="overline mb-3">Claim a Seat · 48h Trial</div>
+          <div className="text-[11px] uppercase tracking-[0.3em] text-[#E50914] font-bold mb-3">Start · 48 Hours Free</div>
           <h1 className="font-display font-black text-4xl tracking-tighter mb-2">Create Account</h1>
-          <p className="font-mono text-xs text-[#8A8A93] mb-10">Start earning SZNX with every minute watched.</p>
+          <p className="text-sm text-[#B3B3B3] mb-10">Earn SZN with every minute watched. Cancel anytime.</p>
 
-          <form onSubmit={submit} className="space-y-5 border border-white/10 bg-white/[0.02] p-8 corners" data-testid="register-form">
+          <form onSubmit={submit} className="space-y-5 rounded-xl border border-white/10 bg-[#141414] p-8" data-testid="register-form">
             <div>
-              <Label htmlFor="name" className="text-[10px] uppercase tracking-[0.28em] text-[#8A8A93]">Name</Label>
-              <Input id="name" value={name} onChange={(e)=>setName(e.target.value)}
-                placeholder="Citizen Handle"
-                className="mt-2 bg-transparent border-white/15 rounded-none h-11 focus-visible:ring-[#00F0FF] focus-visible:ring-offset-0 focus-visible:border-[#00F0FF]"
+              <Label htmlFor="name" className="text-xs font-semibold text-[#B3B3B3]">Name</Label>
+              <Input id="name" value={name} onChange={(e)=>setName(e.target.value)} placeholder="Your name"
+                className="mt-2 bg-[#0A0A0A] border-white/10 rounded-md h-11 focus-visible:ring-[#29ABE2] focus-visible:ring-offset-0 focus-visible:border-[#29ABE2]"
                 data-testid="register-name-input" />
             </div>
             <div>
-              <Label htmlFor="email" className="text-[10px] uppercase tracking-[0.28em] text-[#8A8A93]">Email</Label>
-              <Input id="email" type="email" required value={email} onChange={(e)=>setEmail(e.target.value)}
-                placeholder="you@sovereign.world"
-                className="mt-2 bg-transparent border-white/15 rounded-none h-11 focus-visible:ring-[#00F0FF] focus-visible:ring-offset-0 focus-visible:border-[#00F0FF]"
+              <Label htmlFor="email" className="text-xs font-semibold text-[#B3B3B3]">Email</Label>
+              <Input id="email" type="email" required value={email} onChange={(e)=>setEmail(e.target.value)} placeholder="you@example.com"
+                className="mt-2 bg-[#0A0A0A] border-white/10 rounded-md h-11 focus-visible:ring-[#29ABE2] focus-visible:ring-offset-0 focus-visible:border-[#29ABE2]"
                 data-testid="register-email-input" />
             </div>
             <div>
-              <Label htmlFor="password" className="text-[10px] uppercase tracking-[0.28em] text-[#8A8A93]">Password</Label>
-              <Input id="password" type="password" required minLength={6} value={password} onChange={(e)=>setPassword(e.target.value)}
-                placeholder="Min. 6 characters"
-                className="mt-2 bg-transparent border-white/15 rounded-none h-11 focus-visible:ring-[#00F0FF] focus-visible:ring-offset-0 focus-visible:border-[#00F0FF]"
+              <Label htmlFor="password" className="text-xs font-semibold text-[#B3B3B3]">Password</Label>
+              <Input id="password" type="password" required minLength={6} value={password} onChange={(e)=>setPassword(e.target.value)} placeholder="Min. 6 characters"
+                className="mt-2 bg-[#0A0A0A] border-white/10 rounded-md h-11 focus-visible:ring-[#29ABE2] focus-visible:ring-offset-0 focus-visible:border-[#29ABE2]"
                 data-testid="register-password-input" />
             </div>
-            {error && <div className="border border-[#FF2A2A]/40 bg-[#FF2A2A]/10 px-3 py-2 text-xs font-mono text-[#FF9090]" data-testid="register-error">{error}</div>}
+            {error && <div className="rounded-md border border-[#E50914]/40 bg-[#E50914]/10 px-3 py-2 text-xs text-[#FF9090]" data-testid="register-error">{error}</div>}
             <Button type="submit" disabled={loading}
-              className="w-full bg-[#FF2A2A] hover:bg-[#D41E1E] rounded-none h-11 font-mono uppercase tracking-[0.2em] text-xs glow-red"
+              className="w-full bg-[#E50914] hover:bg-[#F40612] rounded-md h-11 font-bold"
               data-testid="register-submit-btn">
-              {loading ? "Forging..." : "Claim Seat"}
+              {loading ? "Creating..." : "Start Free Trial"}
             </Button>
-            <div className="text-center text-xs text-[#8A8A93] font-mono">
-              Already a citizen? <Link to="/login" className="text-[#00F0FF] hover:underline" data-testid="register-login-link">Sign In →</Link>
+            <div className="text-center text-sm text-[#B3B3B3]">
+              Already have an account? <Link to="/login" className="text-[#29ABE2] hover:underline font-semibold" data-testid="register-login-link">Sign in →</Link>
             </div>
           </form>
         </div>

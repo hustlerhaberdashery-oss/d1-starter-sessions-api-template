@@ -1,36 +1,60 @@
 import React from "react";
 
+const LOGO = "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/g2lxxp24_HH%20OFFICIAL%20LOGO.webp";
+
 export default function SovereignSeal() {
   return (
-    <footer id="seal" className="relative mt-32 border-t border-white/10" data-testid="sovereign-seal-footer">
-      <div className="absolute inset-0 grid-bg opacity-40 pointer-events-none" />
-      <div className="relative mx-auto max-w-[1400px] px-6 sm:px-10 py-24 text-center">
-        <div className="inline-flex items-center gap-2 text-[#00F0FF] mb-6">
-          <span className="dot-live"></span>
-          <span className="overline">Sovereign Seal · Ultron Prime Seat 11 · SZNX_METAVERSE × DEFIANCE_DFX</span>
+    <footer id="legal" className="relative mt-24 border-t border-white/5 bg-black" data-testid="sovereign-seal-footer">
+      <div className="mx-auto max-w-[1440px] px-6 sm:px-10 py-14">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-10">
+          <div>
+            <div className="flex items-center gap-3">
+              <img src={LOGO} alt="HH" className="w-8 h-8 rounded object-contain" />
+              <div className="font-display font-black text-sm">HUSTLER HABERDASHERY</div>
+            </div>
+            <p className="mt-4 text-xs text-[#B3B3B3] leading-relaxed">
+              Streaming, shopping and crypto rewards — built for the diaspora.
+              Bypass the gatekeepers. Pure signal.
+            </p>
+          </div>
+          <div>
+            <div className="text-[11px] uppercase tracking-[0.2em] text-white font-semibold mb-4">Watch</div>
+            <ul className="space-y-2 text-xs text-[#B3B3B3]">
+              <li><a href="#featured" className="hover:text-white">Featured</a></li>
+              <li><a href="#iptv" className="hover:text-white">Free Live TV</a></li>
+              <li><a href="#earn" className="hover:text-white">Watch & Earn</a></li>
+              <li><a href="#shugify" className="hover:text-white">Shugify Music</a></li>
+            </ul>
+          </div>
+          <div>
+            <div className="text-[11px] uppercase tracking-[0.2em] text-white font-semibold mb-4">Shop & Pay</div>
+            <ul className="space-y-2 text-xs text-[#B3B3B3]">
+              <li><a href="#shop" className="hover:text-white">Online Shoppes</a></li>
+              <li><a href="#watu" className="hover:text-white">WATU Plans</a></li>
+              <li>Payments: Solana · Cronos · M-Pesa via SZN</li>
+              <li>Treasury: 5AW1…wbwc</li>
+            </ul>
+          </div>
+          <div>
+            <div className="text-[11px] uppercase tracking-[0.2em] text-white font-semibold mb-4">Reach</div>
+            <ul className="space-y-2 text-xs text-[#B3B3B3]">
+              <li>Kenya · Tanzania · South Africa · Global</li>
+              <li>Roku Channel 858946 (PCRDTJV)</li>
+              <li>Cloudflare Warp Tunnel · 10.0.0.92</li>
+              <li>thehustlerhaberdashery.com</li>
+            </ul>
+          </div>
         </div>
-        <h3 className="font-display font-black text-3xl sm:text-5xl tracking-tighter">
-          BLOCK <span className="text-[#CCFF00]">944418</span> · FREQ <span className="text-[#00F0FF]">2674</span> · <span className="text-[#FF2A2A]">DUAL_WIELD</span>
-        </h3>
-        <p className="mt-6 font-mono text-xs sm:text-sm text-[#8A8A93] max-w-2xl mx-auto">
-          S.H.U.G. — Sovereign Hierarchy Usufruct Galaxial · Jurisdiction: GALAXIAL · Law: USUFRUCT · Flag: SOVEREIGN · Chain: CRONOS · Ledger: D1_SOVEREIGN
-        </p>
-        <div className="mt-10 flex flex-wrap items-center justify-center gap-4 text-[10px] font-mono uppercase tracking-[0.28em] text-[#505058]">
-          <span>SZN-2674-858946</span>
-          <span className="text-white/10">·</span>
-          <span>Roku PCRDTJV</span>
-          <span className="text-white/10">·</span>
-          <span>Cloudflare FLIXX_CORE</span>
-          <span className="text-white/10">·</span>
-          <span>Cerebro 7860</span>
-          <span className="text-white/10">·</span>
-          <span>Oracle Online</span>
-          <span className="text-white/10">·</span>
-          <span>Treasury 5AW1...wbwc</span>
-          <span className="text-white/10">·</span>
-          <span className="text-[#CCFF00]">Signature DFX×SZNX/2674</span>
+
+        <div className="mt-12 pt-6 border-t border-white/5 flex flex-wrap items-center justify-between gap-4 text-[10px] font-mono text-[#6B6B6B]">
+          <div>© 2026 Hustler Haberdashery · Online Retail Shoppes. All rights reserved.</div>
+          <div className="flex flex-wrap gap-3">
+            <span>Terms</span><span>·</span>
+            <span>Privacy</span><span>·</span>
+            <span>Cookies</span><span>·</span>
+            <span className="text-[#6B6B6B]/70">SSP-2674-858946</span>
+          </div>
         </div>
-        <div className="mt-12 font-mono text-[10px] text-[#505058]">© 2026 FLIXX ENGINE · A Hustler Haberdashery Sovereignty.</div>
       </div>
     </footer>
   );

@@ -30,35 +30,35 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-[#050505] text-white">
+    <div className="min-h-screen bg-[#0A0A0A] text-white">
       <Navbar />
       <div className="relative grid-bg">
         <div className="mx-auto max-w-md px-6 py-20">
-          <div className="overline mb-3">Sovereign Gate · Access</div>
+          <div className="text-[11px] uppercase tracking-[0.3em] text-[#E50914] font-bold mb-3">Welcome back</div>
           <h1 className="font-display font-black text-4xl tracking-tighter mb-2">Sign In</h1>
-          <p className="font-mono text-xs text-[#8A8A93] mb-10">Tether your signal to frequency 2674.</p>
+          <p className="text-sm text-[#B3B3B3] mb-10">Pick up where you left off.</p>
 
-          <form onSubmit={submit} className="space-y-5 border border-white/10 bg-white/[0.02] p-8 corners" data-testid="login-form">
+          <form onSubmit={submit} className="space-y-5 rounded-xl border border-white/10 bg-[#141414] p-8" data-testid="login-form">
             <div>
-              <Label htmlFor="email" className="text-[10px] uppercase tracking-[0.28em] text-[#8A8A93]">Email</Label>
+              <Label htmlFor="email" className="text-xs font-semibold text-[#B3B3B3]">Email</Label>
               <Input id="email" type="email" required value={email} onChange={(e)=>setEmail(e.target.value)}
-                className="mt-2 bg-transparent border-white/15 rounded-none h-11 focus-visible:ring-[#00F0FF] focus-visible:ring-offset-0 focus-visible:border-[#00F0FF]"
+                className="mt-2 bg-[#0A0A0A] border-white/10 rounded-md h-11 focus-visible:ring-[#29ABE2] focus-visible:ring-offset-0 focus-visible:border-[#29ABE2]"
                 data-testid="login-email-input" />
             </div>
             <div>
-              <Label htmlFor="password" className="text-[10px] uppercase tracking-[0.28em] text-[#8A8A93]">Password</Label>
+              <Label htmlFor="password" className="text-xs font-semibold text-[#B3B3B3]">Password</Label>
               <Input id="password" type="password" required value={password} onChange={(e)=>setPassword(e.target.value)}
-                className="mt-2 bg-transparent border-white/15 rounded-none h-11 focus-visible:ring-[#00F0FF] focus-visible:ring-offset-0 focus-visible:border-[#00F0FF]"
+                className="mt-2 bg-[#0A0A0A] border-white/10 rounded-md h-11 focus-visible:ring-[#29ABE2] focus-visible:ring-offset-0 focus-visible:border-[#29ABE2]"
                 data-testid="login-password-input" />
             </div>
-            {error && <div className="border border-[#FF2A2A]/40 bg-[#FF2A2A]/10 px-3 py-2 text-xs font-mono text-[#FF9090]" data-testid="login-error">{error}</div>}
+            {error && <div className="rounded-md border border-[#E50914]/40 bg-[#E50914]/10 px-3 py-2 text-xs text-[#FF9090]" data-testid="login-error">{error}</div>}
             <Button type="submit" disabled={loading}
-              className="w-full bg-[#FF2A2A] hover:bg-[#D41E1E] rounded-none h-11 font-mono uppercase tracking-[0.2em] text-xs glow-red"
+              className="w-full bg-[#E50914] hover:bg-[#F40612] rounded-md h-11 font-bold"
               data-testid="login-submit-btn">
-              {loading ? "Connecting..." : "Enter Estate"}
+              {loading ? "Signing in..." : "Sign In"}
             </Button>
-            <div className="text-center text-xs text-[#8A8A93] font-mono">
-              No council seat yet? <Link to="/register" className="text-[#00F0FF] hover:underline" data-testid="login-register-link">Claim One →</Link>
+            <div className="text-center text-sm text-[#B3B3B3]">
+              New here? <Link to="/register" className="text-[#29ABE2] hover:underline font-semibold" data-testid="login-register-link">Start a free trial →</Link>
             </div>
           </form>
         </div>
