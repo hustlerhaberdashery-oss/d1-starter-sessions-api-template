@@ -1,0 +1,393 @@
+import React, { useEffect, useRef, useState } from "react";
+import { useParams, useNavigate, Link } from "react-router-dom";
+import Navbar from "@/components/Navbar";
+import SovereignSeal from "@/components/SovereignSeal";
+import { api } from "@/lib/api";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import { Badge } from "@/components/ui/badge";
+import { Play, Pause, ArrowLeft, Radio, Signal, Zap, ShoppingCart, Users, Volume2, SkipForward, SkipBack, Disc3 } from "lucide-react";
+
+const MODULE_META = {
+  CerebroLiveNode: { title: "Cerebro Live Node", sub: "Voice-AI · Jellyfin Core · Port 7860", color: "#00F0FF" },
+  IPTVPlayer: { title: "IPTV Player", sub: "27-channel live broadcast", color: "#FF2A2A" },
+  SZNXPromoPlayer: { title: "SZNX Promo Player", sub: "Watch-to-Earn · 1 SZNX / 10 min · Cap 20/day", color: "#CCFF00" },
+  HaberdasheryShoppe: { title: "Haberdashery Shoppe", sub: "Private Membership Storefront", color: "#E0E0E0" },
+  UltronHive: { title: "Ultron Hive", sub: "Sovereign Agent Council · 6 Seats", color: "#00F0FF" },
+  ZionContentGrid: { title: "Zion Content Grid", sub: "Ordinals · BRC-20 · Ledger", color: "#FF2A2A" },
+  ShugifyPlayer: { title: "Shugify Player", sub: "Sovereign Audio Stream", color: "#CCFF00" },
+  DJSoundwaveVault: { title: "DJ Soundwave Vault", sub: "Seat 16 · Mix Vault", color: "#00F0FF" },
+};
+
+function Shell({ moduleKey, children, right }) {
+  const meta = MODULE_META[moduleKey];
+  const color = meta?.color || "#00F0FF";
+  return (
+    <div className="min-h-screen bg-[#050505] text-white">
+      <Navbar />
+      <div className="relative border-b border-white/10 overflow-hidden">
+        <div className="absolute inset-0 grid-bg opacity-30" />
+        <div className="relative mx-auto max-w-[1400px] px-4 sm:px-8 py-10 flex flex-wrap items-end justify-between gap-6">
+          <div>
+            <Link to="/dashboard" className="inline-flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.28em] text-[#8A8A93] hover:text-[#00F0FF]" data-testid="module-back-link">
+              <ArrowLeft size={12} /> Back to Modules
+            </Link>
+            <div className="mt-4 overline" style={{ color }}>{moduleKey}</div>
+            <h1 className="font-display font-black text-4xl sm:text-5xl tracking-tighter mt-2">{meta?.title}</h1>
+            <p className="font-mono text-xs text-[#8A8A93] mt-2">{meta?.sub}</p>
+          </div>
+          {right}
+        </div>
+      </div>
+      <div className="mx-auto max-w-[1400px] px-4 sm:px-8 py-12">{children}</div>
+      <SovereignSeal />
+    </div>
+  );
+}
+
+// ────────────── Individual Module Bodies ──────────────
+
+function CerebroBody() {
+  const [data, setData] = useState(null);
+  useEffect(() => { api.get("/content/cerebro").then(r => setData(r.data)); }, []);
+  if (!data) return <div className="font-mono text-xs text-[#8A8A93]">Linking to node…</div>;
+  return (
+    <div className="grid lg:grid-cols-3 gap-px bg-white/5">
+      <div className="lg:col-span-2 bg-[#0A0A0E] p-8 corners relative min-h-[420px]">
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="relative w-60 h-60">
+            <div className="absolute inset-0 rounded-full border border-[#00F0FF]/30 animate-[spin_18s_linear_infinite]" />
+            <div className="absolute inset-6 rounded-full border border-[#00F0FF]/20 animate-[spin_24s_linear_reverse_infinite]" />
+            <div className="absolute inset-12 rounded-full border border-[#00F0FF]/10" />
+            <div className="absolute inset-0 rounded-full grid place-items-center">
+              <Radio size={64} className="text-[#00F0FF]" />
+            </div>
+          </div>
+        </div>
+        <div className="relative">
+          <div className="overline">Status</div>
+          <div className="font-display font-black text-3xl mt-2 text-[#00F0FF]">{data.status}</div>
+        </div>
+      </div>
+      <div className="bg-[#0A0A0E] p-8">
+        <div className="overline">Live Telemetry</div>
+        <div className="mt-6 space-y-4 font-mono text-xs">
+          {[
+            ["host", data.host],
+            ["port", data.port],
+            ["voice_ai", data.voice_ai],
+            ["webxr", data.webxr],
+            ["frequency", data.frequency],
+            ["voice_id", data.voice_id],
+            ["uptime_pct", `${data.uptime_pct}%`],
+            ["last_beacon", new Date(data.last_beacon).toUTCString()],
+          ].map(([k, v]) => (
+            <div key={k} className="flex justify-between gap-4 border-b border-white/5 pb-2">
+              <span className="text-[#8A8A93] uppercase tracking-widest">{k}</span>
+              <span className="text-white truncate max-w-[60%]" title={String(v)}>{String(v)}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function IPTVBody() {
+  const [channels, setChannels] = useState([]);
+  const [active, setActive] = useState(null);
+  useEffect(() => { api.get("/content/iptv").then(r => { setChannels(r.data.channels); setActive(r.data.channels[0]); }); }, []);
+  return (
+    <div className="grid lg:grid-cols-3 gap-px bg-white/5">
+      <div className="lg:col-span-2 bg-[#0A0A0E] p-0 aspect-video relative overflow-hidden corners">
+        <div className="absolute inset-0 grid-bg opacity-50" />
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-5">
+          <Signal size={60} className="text-[#FF2A2A]" />
+          <div className="font-display font-black text-3xl text-white">{active?.name || "—"}</div>
+          <div className="font-mono text-xs text-[#8A8A93]">{active?.category} · {active?.viewers} viewers</div>
+          <Badge className="bg-[#FF2A2A] text-white rounded-none font-mono uppercase tracking-widest">● LIVE</Badge>
+        </div>
+      </div>
+      <div className="bg-[#0A0A0E] max-h-[480px] overflow-y-auto divide-y divide-white/5">
+        {channels.map(ch => (
+          <button key={ch.id} onClick={()=>setActive(ch)}
+            className={`w-full text-left px-5 py-4 flex items-center justify-between hover:bg-white/5 transition ${active?.id===ch.id ? "bg-[#FF2A2A]/10" : ""}`}
+            data-testid={`iptv-channel-${ch.id}`}>
+            <div>
+              <div className="font-display font-bold text-sm">{ch.name}</div>
+              <div className="font-mono text-[10px] text-[#8A8A93] uppercase tracking-widest">{ch.category}</div>
+            </div>
+            <div className="font-mono text-xs text-[#FF2A2A]">{ch.viewers}</div>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function SznxPlayerBody() {
+  const [playing, setPlaying] = useState(false);
+  const [progress, setProgress] = useState(0); // 0-100 within a 10-min cycle
+  const [balance, setBalance] = useState({ balance: 0, daily_earned: 0, daily_cap: 20, rate: "+1 SZNX / 10 min" });
+  const [toast, setToast] = useState(null);
+  const intervalRef = useRef(null);
+
+  const refresh = async () => {
+    try { const { data } = await api.get("/sznx/balance"); setBalance(data); } catch {}
+  };
+
+  useEffect(() => { refresh(); }, []);
+
+  useEffect(() => {
+    if (!playing) return;
+    intervalRef.current = setInterval(() => {
+      setProgress(p => {
+        const next = p + (100 / 30); // 30 ticks = 3 seconds per tick → full cycle = 3s × 30 = ~90s for demo. (1 min)
+        if (next >= 100) {
+          (async () => {
+            try {
+              const { data } = await api.post("/sznx/watch-ping", { content_id: "SZNX_PROMO_CRYPTO_V1", module: "SZNXPromoPlayer" });
+              if (data.credited > 0) {
+                setToast(`+${data.credited} SZNX credited`);
+                setTimeout(()=>setToast(null), 2500);
+                window.dispatchEvent(new Event("sznx:credited"));
+              } else {
+                setToast("Daily cap reached");
+                setTimeout(()=>setToast(null), 2500);
+              }
+              refresh();
+            } catch {}
+          })();
+          return 0;
+        }
+        return next;
+      });
+    }, 3000);
+    return () => clearInterval(intervalRef.current);
+  }, [playing]);
+
+  const pctDaily = Math.min(100, Math.round((balance.daily_earned / balance.daily_cap) * 100));
+
+  return (
+    <div className="grid lg:grid-cols-3 gap-px bg-white/5">
+      {/* player */}
+      <div className="lg:col-span-2 bg-[#0A0A0E] relative aspect-video overflow-hidden corners">
+        <div className="absolute inset-0 bg-gradient-to-br from-[#0A0A0E] via-[#121216] to-black grid-bg" />
+        {/* faux waveform */}
+        <div className="absolute bottom-14 left-0 right-0 flex items-end justify-center gap-[3px] h-24 opacity-70">
+          {Array.from({ length: 80 }).map((_, i) => (
+            <div key={i} className="w-[4px] bg-[#CCFF00]" style={{ height: `${20 + Math.abs(Math.sin(i + (playing ? Date.now()/600 : 0))) * 60}%`, transition: "height 0.4s" }} />
+          ))}
+        </div>
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-4">
+          <div className="overline">Content · SZNX_PROMO_CRYPTO_V1</div>
+          <div className="font-display font-black text-3xl">Watch-to-Earn Promo</div>
+          <Button onClick={()=>setPlaying(p=>!p)} className={`rounded-none h-12 px-8 font-mono uppercase tracking-[0.2em] text-xs ${playing ? "bg-white text-black" : "bg-[#CCFF00] text-black hover:bg-[#B8E800] glow-acid"}`} data-testid="sznx-player-toggle">
+            {playing ? <><Pause size={14} className="mr-2"/>Pause</> : <><Play size={14} className="mr-2"/>Play & Earn</>}
+          </Button>
+        </div>
+        <div className="absolute top-4 left-4 flex items-center gap-2 font-mono text-[10px] uppercase tracking-widest text-[#CCFF00]">
+          <span className="dot-live" style={{ background: "#CCFF00" }} />
+          {playing ? "STREAMING" : "PAUSED"}
+        </div>
+        <div className="absolute bottom-0 left-0 right-0 h-1 bg-white/5">
+          <div className="h-full bg-[#CCFF00] transition-all" style={{ width: `${progress}%` }} />
+        </div>
+        {toast && <div className="absolute top-6 right-6 border border-[#CCFF00]/50 bg-[#CCFF00]/10 px-4 py-2 font-mono text-xs text-[#CCFF00] glow-acid" data-testid="sznx-toast">{toast}</div>}
+      </div>
+
+      {/* earn stats */}
+      <div className="bg-[#0A0A0E] p-6 space-y-6">
+        <div>
+          <div className="overline !text-[#CCFF00]/80">Your Balance</div>
+          <div className="font-display font-black text-5xl text-[#CCFF00] mt-2" data-testid="sznx-player-balance">{balance.balance}</div>
+          <div className="font-mono text-xs text-[#8A8A93]">SZNX · {balance.rate}</div>
+        </div>
+        <div>
+          <div className="flex justify-between text-[10px] font-mono text-[#8A8A93] mb-2">
+            <span>Daily Earn</span>
+            <span data-testid="sznx-player-daily">{balance.daily_earned}/{balance.daily_cap}</span>
+          </div>
+          <div className="h-1.5 bg-white/5">
+            <div className="h-full bg-[#CCFF00]" style={{ width: `${pctDaily}%` }} />
+          </div>
+        </div>
+        <div className="border border-white/10 p-4 space-y-3 font-mono text-xs">
+          {[["chain", balance.chain], ["ledger", balance.ledger], ["rate", balance.rate], ["cap", `${balance.daily_cap} / day`]].map(([k,v]) => (
+            <div key={k} className="flex justify-between gap-4"><span className="text-[#8A8A93] uppercase tracking-widest">{k}</span><span>{v}</span></div>
+          ))}
+        </div>
+        <p className="font-mono text-[10px] text-[#505058] leading-relaxed">
+          * Demo loop credits +1 SZNX when the progress bar fills, simulating a 10-minute cycle.
+          Real Cronos L1 settlement can be wired post-MVP.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function ShoppeBody() {
+  const [products, setProducts] = useState([]);
+  useEffect(() => { api.get("/content/shoppe").then(r => setProducts(r.data.products)); }, []);
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-px bg-white/5">
+      {products.map(p => (
+        <div key={p.id} className="bg-[#0A0A0E] hover-lift" data-testid={`shoppe-product-${p.id}`}>
+          <div className="aspect-[4/5] overflow-hidden border-b border-white/10">
+            <img src={p.image} alt={p.title} className="w-full h-full object-cover" />
+          </div>
+          <div className="p-5">
+            <div className="font-display font-bold text-lg">{p.title}</div>
+            <div className="flex items-center justify-between mt-3">
+              <span className="font-mono text-sm text-[#CCFF00]">{p.price}</span>
+              <span className="font-mono text-[10px] text-[#8A8A93] uppercase tracking-widest">{p.currency}</span>
+            </div>
+            <Button className="mt-5 w-full bg-transparent border border-white/15 hover:border-[#FF2A2A] hover:text-[#FF2A2A] text-white rounded-none h-10 font-mono uppercase tracking-[0.2em] text-[10px]" data-testid={`shoppe-buy-${p.id}`}>
+              <ShoppingCart size={12} className="mr-2" /> Add · Coming Soon
+            </Button>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function HiveBody() {
+  const [seats, setSeats] = useState([]);
+  useEffect(() => { api.get("/content/hive").then(r => setSeats(r.data.seats)); }, []);
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px bg-white/5">
+      {seats.map(s => (
+        <div key={s.seat} className="bg-[#0A0A0E] p-7 corners hover-lift" data-testid={`hive-seat-${s.seat}`}>
+          <div className="flex items-start justify-between">
+            <Users size={20} className="text-[#00F0FF]" />
+            <span className="font-mono text-xs text-[#505058]">SEAT · {s.seat}</span>
+          </div>
+          <div className="mt-8 font-display font-black text-2xl tracking-tighter">{s.name}</div>
+          <div className="font-mono text-xs text-[#8A8A93] mt-1">{s.role}</div>
+          <div className="mt-6 flex items-center justify-between font-mono text-[10px] uppercase tracking-widest">
+            <span className={s.status === "ACTIVE" ? "text-[#CCFF00]" : "text-[#FF2A2A]"}>● {s.status}</span>
+            <span className="text-white">SIGNAL {s.signal}</span>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function ZionBody() {
+  const [posters, setPosters] = useState([]);
+  useEffect(() => { api.get("/content/zion").then(r => setPosters(r.data.posters)); }, []);
+  return (
+    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-px bg-white/5">
+      {posters.map(p => (
+        <div key={p.id} className="bg-[#0A0A0E] group relative" data-testid={`zion-poster-${p.id}`}>
+          <div className="aspect-[2/3] overflow-hidden">
+            <img src={p.image} alt={p.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+          </div>
+          <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent opacity-90" />
+          <div className="absolute bottom-0 left-0 right-0 p-4">
+            <div className="font-display font-bold text-sm">{p.title}</div>
+            <div className="font-mono text-[10px] text-[#8A8A93] mt-1">{p.genre} · {p.year}</div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function ShugifyBody() {
+  const [tracks, setTracks] = useState([]);
+  const [active, setActive] = useState(null);
+  const [playing, setPlaying] = useState(false);
+  useEffect(() => { api.get("/content/shugify").then(r => { setTracks(r.data.tracks); setActive(r.data.tracks[0]); }); }, []);
+  return (
+    <div className="grid lg:grid-cols-3 gap-px bg-white/5">
+      <div className="lg:col-span-2 bg-[#0A0A0E]">
+        <div className="divide-y divide-white/5">
+          {tracks.map((t, i) => (
+            <button key={t.id} onClick={()=>{setActive(t); setPlaying(true);}}
+              className={`w-full text-left px-5 py-4 flex items-center justify-between hover:bg-white/5 transition ${active?.id===t.id ? "bg-[#CCFF00]/5" : ""}`}
+              data-testid={`shugify-track-${t.id}`}>
+              <div className="flex items-center gap-4">
+                <span className="font-mono text-[10px] text-[#505058] w-6">0{i+1}</span>
+                <div>
+                  <div className="font-display font-bold text-sm">{t.title}</div>
+                  <div className="font-mono text-[10px] text-[#8A8A93]">{t.artist}</div>
+                </div>
+              </div>
+              <span className="font-mono text-xs text-[#8A8A93]">{t.duration}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="bg-[#0A0A0E] p-8 corners">
+        <div className="aspect-square bg-gradient-to-br from-[#CCFF00]/10 to-[#00F0FF]/10 border border-white/10 grid place-items-center">
+          <div className={`w-28 h-28 rounded-full bg-[#CCFF00]/20 border border-[#CCFF00]/60 grid place-items-center ${playing ? "animate-[spin_12s_linear_infinite]" : ""}`}>
+            <Disc3 size={56} className="text-[#CCFF00]" />
+          </div>
+        </div>
+        <div className="mt-6">
+          <div className="overline">Now Playing</div>
+          <div className="font-display font-bold text-xl mt-2">{active?.title || "—"}</div>
+          <div className="font-mono text-xs text-[#8A8A93]">{active?.artist}</div>
+        </div>
+        <div className="mt-6 flex items-center justify-between">
+          <Button variant="ghost" size="icon" className="hover:text-[#CCFF00]"><SkipBack size={16}/></Button>
+          <Button onClick={()=>setPlaying(p=>!p)} className="rounded-full w-12 h-12 bg-[#CCFF00] hover:bg-[#B8E800] text-black" data-testid="shugify-play-toggle">
+            {playing ? <Pause size={18}/> : <Play size={18}/>}
+          </Button>
+          <Button variant="ghost" size="icon" className="hover:text-[#CCFF00]"><SkipForward size={16}/></Button>
+          <Volume2 size={16} className="text-[#8A8A93]" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function DJVaultBody() {
+  const [mixes, setMixes] = useState([]);
+  useEffect(() => { api.get("/content/dj-vault").then(r => setMixes(r.data.mixes)); }, []);
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-px bg-white/5">
+      {mixes.map(m => (
+        <div key={m.id} className="bg-[#0A0A0E] group" data-testid={`dj-mix-${m.id}`}>
+          <div className="aspect-video overflow-hidden border-b border-white/10 relative">
+            <img src={m.image} alt={m.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
+            <Button size="icon" className="absolute bottom-3 right-3 rounded-full w-11 h-11 bg-[#00F0FF] hover:bg-[#00D0DF] text-black"><Play size={16}/></Button>
+          </div>
+          <div className="p-5">
+            <div className="font-display font-bold text-lg">{m.title}</div>
+            <div className="mt-3 flex items-center justify-between font-mono text-xs text-[#8A8A93]">
+              <span>{m.duration}</span>
+              <span>{m.plays.toLocaleString()} plays</span>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ────────────── Router ──────────────
+
+export default function ModulePage() {
+  const { moduleKey } = useParams();
+  const nav = useNavigate();
+  if (!MODULE_META[moduleKey]) {
+    setTimeout(()=>nav("/dashboard"), 10);
+    return null;
+  }
+  const bodies = {
+    CerebroLiveNode: <CerebroBody />,
+    IPTVPlayer: <IPTVBody />,
+    SZNXPromoPlayer: <SznxPlayerBody />,
+    HaberdasheryShoppe: <ShoppeBody />,
+    UltronHive: <HiveBody />,
+    ZionContentGrid: <ZionBody />,
+    ShugifyPlayer: <ShugifyBody />,
+    DJSoundwaveVault: <DJVaultBody />,
+  };
+  return <Shell moduleKey={moduleKey}>{bodies[moduleKey]}</Shell>;
+}
