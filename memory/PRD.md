@@ -121,3 +121,24 @@ Build a sovereign-themed media-streaming + watch-to-earn platform modeled on Wat
 - ✅ **TetrahedronSeal** — pure-CSS 3D spinning gold tetrahedron (4 faces in escalating gold tones), $15.57B War Chest label, anchor SZN-2674-858946.
 - ✅ **GoldenLinkCTA** — 1% Lifetime BTC Claim with auto-generated referral code, share URL + Copy button, **Post Decree to X** (twitter.com/intent/tweet fallback while X creds pending) + Copy Decree Text fallback. Stats grid (Lifetime Pct / Total Refs / Earned).
 - ✅ Added cinematic War Room section to dashboard with vibranium-gold theme and `data-testid="war-room-section"`.
+
+## Update · 2026-04-20 (Anorak Protocol · Gamified Sovereignty Backend)
+- ✅ 6 action-based bounties replacing the 4 riddle-only drafts from the pre-fork session:
+  1. **NINETEEN_EIGHTY_FOUR** (COPPER, +50 SZN) — Watch 3 streams (auto-tracks WATCH_TO_EARN ledger).
+  2. **LEDGER_OF_KALDUN** (COPPER, +75 SZN) — Verify 1 on-chain tx (auto-tracks chain_verifications).
+  3. **FAHRENHEIT_451** (JADE, +100 SZN) — Acquire 1 Shopify artifact (anorak_events.shopify_purchase).
+  4. **THEY_LIVE** (JADE, +150 SZN) — 7 distinct-day logins (auto-tracked via user_logins).
+  5. **MERCURY_DECREE** (JADE, +125 SZN) — Refer 1 new sovereign (auto-tracks referrals).
+  6. **DIVERGENT** (CRYSTAL, +500 SZN, requires COPPER+JADE) — Solve the Ghost Oracle.
+- ✅ Endpoints: `GET /api/anorak/bounties`, `POST /api/anorak/claim`, `POST /api/anorak/event`, `GET /api/anorak/oracle`, `GET /api/anorak/leaderboard`.
+- ✅ Login tracking: `/api/auth/login` + `/api/auth/register` upsert into `user_logins` (unique per user_id+UTC date) driving THEY_LIVE progress.
+- ✅ Ghost Oracle rotates hourly (6 riddles, deterministic from epoch_hour). Answer hidden from public response.
+- ✅ New indexes: `user_logins(user_id,date)` unique, `anorak_claims(user_id,bounty_id)` unique, `anorak_events(user_id,type)`.
+- ✅ Testing: 22/22 Anorak pytest passes (`/app/backend/tests/test_anorak_protocol.py`); 63/65 overall (2 pre-existing stale shoppe assertions unrelated).
+
+## Backlog Update
+- **P1 · Anorak Protocol FRONTEND** — Dystopian Bounty Grid on Dashboard, Key inventory (Copper/Jade/Crystal), Leaderboard widget, Ghost Oracle modal, T-1000 morph based on top-rank.
+- **P2 · "Pay with USDC on Base" checkout** on each Shopify product (wire Base L2 treasury + tx verify).
+- **P2 · Sovereign Vigil** (emergency alert), **Social Grid** (vertical video feed), **EC2 RTMP ingest**.
+- **BLOCKED · X (Twitter) Decree posting** — awaiting X_API_KEY, X_API_SECRET, X_ACCESS_TOKEN, X_ACCESS_TOKEN_SECRET.
+- **BLOCKED · M-Pesa fiat onramp** — awaiting MPESA_CONSUMER_KEY, MPESA_CONSUMER_SECRET, MPESA_SHORTCODE, MPESA_PASSKEY.

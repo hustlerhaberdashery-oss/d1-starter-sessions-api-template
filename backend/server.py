@@ -1416,7 +1416,6 @@ async def _startup():
     await db.daily_counters.create_index([("user_id", 1), ("date", 1), ("bucket", 1)], unique=True)
     await db.referrals.create_index([("referrer_id", 1), ("referee_id", 1)], unique=True)
     await db.chain_verifications.create_index("tx_hash", unique=True)
-    await db.chain_verifications.create_index("tx_hash", unique=True)
     await db.user_logins.create_index([("user_id", 1), ("date", 1)], unique=True)
     await db.anorak_claims.create_index([("user_id", 1), ("bounty_id", 1)], unique=True)
     await db.anorak_events.create_index([("user_id", 1), ("type", 1)])
