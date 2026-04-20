@@ -837,17 +837,107 @@ async def verify_tx(p: VerifyTx, user: dict = Depends(get_current_user)):
         "to": transfer["to"],
         "amount_raw": str(transfer["amount_raw"]),
         "amount_szn": amount_szn,
+        "chain": EVM_CHAIN_NAME,
+        "token": "SZN",
         "block_number": int(receipt.get("blockNumber", "0x0"), 16),
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
     await db.chain_verifications.insert_one(record)
     return {
         "verified": True,
+        "chain": EVM_CHAIN_NAME,
+        "token": "SZN",
         "tx_hash": tx,
         "from": transfer["from"],
         "to": transfer["to"],
-        "amount_szn": amount_szn,
+        "amount": amount_szn,
         "amount_raw": str(transfer["amount_raw"]),
+        "block_number": record["block_number"],
+    }
+
+# ────────────────────────── BASE L2 · USDC verify (Lower Fee Variant) ──────────────────────────
+BASE_RPC_URL = os.environ.get("BASE_RPC_URL", "https://mainnet.base.org")
+BASE_USDC = (os.environ.get("BASE_USDC_CONTRACT") or "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913").lower()
+BASE_TREASURY = SZN_TREASURY_EVM  # reuse same treasury address for Base payments
+
+async def _rpc_base(method: str, params: list):
+    async with httpx.AsyncClient(timeout=15) as c:
+        r = await c.post(BASE_RPC_URL, json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params})
+        r.raise_for_status()
+        data = r.json()
+        if "error" in data:
+            raise HTTPException(502, f"Base RPC error: {data['error']}")
+        return data.get("result")
+
+@api.get("/base/chain/info")
+async def base_info():
+    return {
+        "chain": "Base Mainnet",
+        "chain_id": 8453,
+        "rpc_url": BASE_RPC_URL,
+        "token_name": "USD Coin",
+        "token_symbol": "USDC",
+        "decimals": 6,
+        "contract": BASE_USDC,
+        "treasury_evm": BASE_TREASURY or None,
+        "explorer_token": f"https://basescan.org/token/{BASE_USDC}",
+        "explorer_tx": "https://basescan.org/tx/",
+        "verification_ready": bool(BASE_TREASURY),
+        "reason": "Lower-fee L2 payment rail — gas typically under $0.01 vs ~$2-10 on Ethereum mainnet.",
+    }
+
+@api.post("/base/verify-tx")
+async def base_verify(p: VerifyTx, user: dict = Depends(get_current_user)):
+    if not BASE_TREASURY:
+        raise HTTPException(503, "Treasury address not configured")
+    tx = p.tx_hash.strip()
+    if not (tx.startswith("0x") and len(tx) == 66):
+        raise HTTPException(400, "Invalid tx hash format")
+    existing = await db.chain_verifications.find_one({"tx_hash": tx}, {"_id": 0})
+    if existing:
+        raise HTTPException(409, "Transaction already verified")
+    receipt = await _rpc_base("eth_getTransactionReceipt", [tx])
+    if not receipt:
+        raise HTTPException(404, "Tx not found on Base yet — wait for confirmation")
+    if receipt.get("status") != "0x1":
+        raise HTTPException(400, "Transaction failed on-chain")
+    logs = receipt.get("logs", [])
+    transfer = None
+    for lg in logs:
+        if (lg.get("address", "").lower() == BASE_USDC
+            and len(lg.get("topics", [])) == 3
+            and lg["topics"][0].lower() == TRANSFER_TOPIC):
+            to_addr = "0x" + lg["topics"][2][-40:].lower()
+            if to_addr == BASE_TREASURY:
+                from_addr = "0x" + lg["topics"][1][-40:].lower()
+                amount_raw = int(lg.get("data", "0x0"), 16)
+                transfer = {"from": from_addr, "to": to_addr, "amount_raw": amount_raw}
+                break
+    if not transfer:
+        raise HTTPException(400, "No USDC→treasury transfer found on this Base tx")
+    amount_usdc = transfer["amount_raw"] / (10 ** 6)
+    record = {
+        "id": str(uuid.uuid4()),
+        "user_id": user["id"],
+        "tx_hash": tx,
+        "from": transfer["from"],
+        "to": transfer["to"],
+        "amount_raw": str(transfer["amount_raw"]),
+        "amount_usdc": amount_usdc,
+        "chain": "Base Mainnet",
+        "token": "USDC",
+        "block_number": int(receipt.get("blockNumber", "0x0"), 16),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+    }
+    await db.chain_verifications.insert_one(record)
+    return {
+        "verified": True,
+        "chain": "Base Mainnet",
+        "token": "USDC",
+        "tx_hash": tx,
+        "from": transfer["from"],
+        "to": transfer["to"],
+        "amount": amount_usdc,
         "block_number": record["block_number"],
     }
 
@@ -880,16 +970,86 @@ async def portfolio_summary():
 
 # ────────────────────────── SHOPIFY status stub ──────────────────────────
 SHOPIFY_DOMAIN = os.environ.get("SHOPIFY_DOMAIN", "")
+SHOPIFY_MYSHOPIFY = os.environ.get("SHOPIFY_MYSHOPIFY_DOMAIN", "")
 SHOPIFY_STOREFRONT_TOKEN = os.environ.get("SHOPIFY_STOREFRONT_TOKEN", "")
+
+def _shopify_endpoint() -> Optional[str]:
+    if SHOPIFY_MYSHOPIFY:
+        return f"https://{SHOPIFY_MYSHOPIFY}/api/2024-10/graphql.json"
+    if SHOPIFY_DOMAIN:
+        return f"https://{SHOPIFY_DOMAIN}/api/2024-10/graphql.json"
+    return None
 
 @api.get("/shopify/status")
 async def shopify_status():
+    endpoint = _shopify_endpoint()
+    reachable = False
+    shop_name = None
+    detail = None
+    if endpoint and SHOPIFY_STOREFRONT_TOKEN:
+        try:
+            async with httpx.AsyncClient(timeout=8) as c:
+                r = await c.post(endpoint, headers={
+                    "Content-Type": "application/json",
+                    "X-Shopify-Storefront-Access-Token": SHOPIFY_STOREFRONT_TOKEN,
+                }, json={"query": "{ shop { name } }"})
+                if r.headers.get("content-type", "").startswith("application/json"):
+                    data = r.json()
+                    reachable = "data" in data and data["data"] and data["data"].get("shop")
+                    if reachable:
+                        shop_name = data["data"]["shop"]["name"]
+                else:
+                    detail = f"Non-JSON response (status {r.status_code}) — custom domain likely not routed to Shopify."
+        except Exception as e:
+            detail = str(e)
     return {
-        "domain": SHOPIFY_DOMAIN or None,
-        "ready": bool(SHOPIFY_STOREFRONT_TOKEN),
-        "awaiting": [] if SHOPIFY_STOREFRONT_TOKEN else ["SHOPIFY_STOREFRONT_TOKEN"],
-        "note": "Provide the 32-char Storefront API access token from Shopify admin → Apps → Storefront API",
+        "custom_domain": SHOPIFY_DOMAIN or None,
+        "myshopify_domain": SHOPIFY_MYSHOPIFY or None,
+        "endpoint": endpoint,
+        "reachable": bool(reachable),
+        "shop_name": shop_name,
+        "detail": detail,
+        "awaiting": [] if reachable else (["SHOPIFY_MYSHOPIFY_DOMAIN"] if not SHOPIFY_MYSHOPIFY else []),
     }
+
+@api.get("/shopify/products")
+async def shopify_products():
+    endpoint = _shopify_endpoint()
+    if not endpoint or not SHOPIFY_STOREFRONT_TOKEN:
+        raise HTTPException(503, "Shopify not configured")
+    query = """
+    { products(first: 12) {
+        edges { node {
+          id title handle description
+          priceRange { minVariantPrice { amount currencyCode } }
+          featuredImage { url altText }
+        } } }
+    }"""
+    try:
+        async with httpx.AsyncClient(timeout=12) as c:
+            r = await c.post(endpoint, headers={
+                "Content-Type": "application/json",
+                "X-Shopify-Storefront-Access-Token": SHOPIFY_STOREFRONT_TOKEN,
+            }, json={"query": query})
+            if not r.headers.get("content-type", "").startswith("application/json"):
+                raise HTTPException(502, f"Shopify endpoint returned non-JSON — the domain {endpoint} isn't routed to Shopify. Set SHOPIFY_MYSHOPIFY_DOMAIN to your .myshopify.com host.")
+            data = r.json()
+            if "errors" in data:
+                raise HTTPException(502, f"Shopify error: {data['errors']}")
+            products = []
+            for e in data.get("data", {}).get("products", {}).get("edges", []):
+                n = e["node"]
+                products.append({
+                    "id": n["id"],
+                    "title": n["title"],
+                    "handle": n["handle"],
+                    "price": n["priceRange"]["minVariantPrice"]["amount"],
+                    "currency": n["priceRange"]["minVariantPrice"]["currencyCode"],
+                    "image": (n.get("featuredImage") or {}).get("url"),
+                })
+            return {"products": products, "count": len(products)}
+    except httpx.RequestError as e:
+        raise HTTPException(502, f"Shopify connection error: {e}")
 # ────────────────────────── HEALTH ──────────────────────────
 @api.get("/")
 async def root():

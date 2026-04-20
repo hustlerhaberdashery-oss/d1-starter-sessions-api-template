@@ -11,7 +11,7 @@ import DfxReconciliationWidget from "@/components/DfxReconciliationWidget";
 import TetrahedronSeal from "@/components/TetrahedronSeal";
 import GoldenLinkCTA from "@/components/GoldenLinkCTA";
 import SovereignPortfolio from "@/components/SovereignPortfolio";
-import CronosVerifyWidget from "@/components/CronosVerifyWidget";
+import CronosVerifyWidget from "@/components/ChainVerifyWidget";
 import { useAuth } from "@/context/AuthContext";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
