@@ -1,0 +1,37 @@
+{
+  "summary": "Iteration 5 · Anorak Protocol gamified bounty backend validated end-to-end. Created /app/backend/tests/test_anorak_protocol.py with 22 focused tests covering all requested scenarios — ALL 22 PASS. Combined suite: 63/65 pytest tests pass; the 2 failures are pre-existing stale assertions in the iteration-3 file against /api/content/shoppe (now proxies live Shopify returning 12 real products instead of 3 mocked HH items) — UNRELATED to Anorak and outside scope.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "/api/content/shoppe", "issue": "Endpoint now returns 12 live Shopify products; test_flixx_backend.py TestContent.test_shoppe (expects 3) and TestRebrand.test_shoppe_hh_products (expects 'HH Signature Hoodie' etc.) are stale. Not an Anorak regression; either update stubs to HH-branded mock OR update the old assertions."}
+    ]
+  },
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [
+    "/app/backend/tests/test_anorak_protocol.py",
+    "/app/test_reports/pytest/anorak_results.xml",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "(Optional) Reconcile test_flixx_backend.py TestContent.test_shoppe and TestRebrand.test_shoppe_hh_products against the new live-Shopify shoppe payload — either relax assertions to 'len(products) >= 1' OR restore the HH-branded mock. Pre-existing drift; not caused by Anorak changes."
+  ],
+  "critical_code_review_comments": [
+    "server.py line 1419 duplicates `db.chain_verifications.create_index('tx_hash', unique=True)` — harmless but dead code. Remove the duplicate.",
+    "anorak_claim RIDDLE path compares `p.solution.strip().lower() != current['answer'].lower()` — fine for 'beatty' / 'obey' / '5' / 'egg' / '2674' / 'divergent', but the hint for 'They Live' says 'UPPERCASE'. Since answer is case-insensitive server-side, the hint is slightly misleading UX — either document accepted-case OR add strict case for OBEY.",
+    "/api/anorak/leaderboard aggregates db.sznx_ledger and the $group uses $sum which includes negative entries if any exist — currently OK because only positive credits are written, but future refunds/debits would skew. Consider filtering reason != 'DEBIT'.",
+    "/api/anorak/claim on RIDDLE uses the hour-current answer — if a user passes the 59th-minute threshold between requesting the oracle riddle and claiming, they'll get 'Wrong answer'. Minor UX issue; oracle response already returns rotates_at so client can guard.",
+    "No rate limit on /api/anorak/event — a user can call shopify_purchase repeatedly to farm FAHRENHEIT_451 progress (the bounty only needs 1 so effect is limited, but event count grows unboundedly). Tie event insertion to real Shopify webhook signature OR require a unique `reference` (order id) that is verifiable, OR $addToSet on order_ids.",
+    "CORS remains allow_origins=['*'] with allow_credentials=True — browsers ignore cookies in this combo; only Bearer token works in cross-origin. Pre-existing, flagged in iter 3.",
+    "Leaderboard returns `user_id` in the payload — exposes raw UUIDs. Consider hashing or omitting in public response."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_anorak_protocol.py (NEW — 22 tests, 10 classes)"
+  ],
+  "success_rate": {"backend": "100% on Anorak (22/22); 97% overall (63/65) — 2 failures are pre-existing stale /api/content/shoppe assertions unrelated to this iteration", "frontend": "not tested (backend-only scope)"},
+  "test_credentials": "sovereign@flixx.engine / FLIXX2674 (auto-seeded admin, role='admin'). Fresh test users registered per test using @flixx.engine domain; pydantic EmailStr rejects @example.com / @anorak.test.",
+  "seed_data_creation": "22 ephemeral test users created (prefixes: list_/1984a_/1984b_/ledger_/fah_/fah_inv_/merc_/div_nokey_/div_full_/unk_/login_/reg_/regref_/regi2e_/regoc_/regport_). Associated rows in db.users, db.sznx_ledger, db.anorak_claims, db.anorak_events, db.user_logins, db.referrals. Safe to leave or purge by email prefix.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Backend pytest now has 2 files: test_flixx_backend.py (43 tests, iter 1-4) + test_anorak_protocol.py (22 tests, iter 5 Anorak). Run both with `pytest /app/backend/tests/`. Known failures in test_flixx_backend.py TestContent.test_shoppe + TestRebrand.test_shoppe_hh_products are stale — /api/content/shoppe proxies live Shopify (12 products) rather than 3 HH mocks. Anorak endpoints fully covered: bounties list structure, oracle answer-hiding, leaderboard sorting, all 6 bounty claim flows (200/400/403/404/409), shopify_purchase event + unknown-event-type 400, login tracking for THEY_LIVE, full 3-key progression with bounty_szn_earned=650. Oracle answer rotation: epoch_hour % 6 maps to [beatty, 5, OBEY, divergent, egg, 2674]. Admin password is auto-refreshed on boot if changed.",
+  "rca of the issue": "No Anorak bugs surfaced. The only observed failures are unrelated stale assertions against /api/content/shoppe (iteration-3 test file asserts len(products)==3 and expects HH-branded titles, but the endpoint now proxies live Shopify via Storefront API and returns 12 actual products). Recommended fix: either (a) have /api/content/shoppe fall back to a 3-item HH mock when SHOPIFY_STOREFRONT_TOKEN is unset OR the live fetch fails, or (b) relax the two old assertions to a minimum-count check. Decision is product-side, not test-side."
+}

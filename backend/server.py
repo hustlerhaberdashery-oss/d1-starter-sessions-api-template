@@ -215,6 +215,16 @@ async def register(data: UserRegister, response: Response):
     access = create_access_token(user_doc["id"], email)
     refresh = create_refresh_token(user_doc["id"])
     set_auth_cookies(response, access, refresh)
+    # Seed Day 1 login for Anorak · They Live
+    today = _today_key()
+    try:
+        await db.user_logins.update_one(
+            {"user_id": user_doc["id"], "date": today},
+            {"$setOnInsert": {"timestamp": datetime.now(timezone.utc).isoformat()}},
+            upsert=True,
+        )
+    except Exception:
+        pass
     return {"user": serialize_user(user_doc), "access_token": access}
 
 @api.post("/auth/login")
@@ -226,6 +236,16 @@ async def login(data: UserLogin, response: Response):
     access = create_access_token(user["id"], email)
     refresh = create_refresh_token(user["id"])
     set_auth_cookies(response, access, refresh)
+    # Track login day for Anorak · They Live bounty (distinct UTC dates)
+    today = _today_key()
+    try:
+        await db.user_logins.update_one(
+            {"user_id": user["id"], "date": today},
+            {"$setOnInsert": {"timestamp": datetime.now(timezone.utc).isoformat()}},
+            upsert=True,
+        )
+    except Exception:
+        pass
     return {"user": serialize_user(user), "access_token": access}
 
 @api.post("/auth/logout")
@@ -1089,6 +1109,285 @@ async def shopify_products():
             return {"products": products, "count": len(products)}
     except httpx.RequestError as e:
         raise HTTPException(502, f"Shopify connection error: {e}")
+
+# ────────────────────────── ANORAK PROTOCOL · Gamified Sovereignty ──────────────────────────
+import hashlib
+
+# Ghost Oracle riddle rotation (hourly deterministic)
+ORACLE_RIDDLES = [
+    {"riddle": "I burn what you read; I am Captain. Submit my last name (lowercase).", "channel": "Fahrenheit 451", "answer": "beatty"},
+    {"riddle": "Two plus two equals what Big Brother demands? (one digit)", "channel": "1984", "answer": "5"},
+    {"riddle": "When the glasses go on, one word fills the billboard. Type it UPPERCASE.", "channel": "They Live", "answer": "OBEY"},
+    {"riddle": "Five factions, one truth. Who refuses to choose? (one word, lowercase)", "channel": "Divergent", "answer": "divergent"},
+    {"riddle": "What's the prize at the end of the Hunt? (one word, lowercase)", "channel": "Ready Player One", "answer": "egg"},
+    {"riddle": "The SZN frequency. Four digits.", "channel": "SSP Ghost", "answer": "2674"},
+]
+
+def _current_oracle_riddle() -> dict:
+    epoch_hour = int(datetime.now(timezone.utc).timestamp() // 3600)
+    idx = epoch_hour % len(ORACLE_RIDDLES)
+    pick = ORACLE_RIDDLES[idx]
+    next_at = datetime.fromtimestamp((epoch_hour + 1) * 3600, tz=timezone.utc).isoformat()
+    return {
+        "riddle": pick["riddle"],
+        "channel": pick["channel"],
+        "answer": pick["answer"],
+        "rotates_at": next_at,
+        "epoch_hour": epoch_hour,
+    }
+
+# 6 action-based bounties with lore-heavy nomenclature
+ANORAK_BOUNTIES = [
+    {
+        "id": "NINETEEN_EIGHTY_FOUR",
+        "title": "Nineteen Eighty-Four",
+        "tagline": "Watch 3 surveillance streams — submit to the feed, decode the Golden Link.",
+        "key": "COPPER",
+        "reward_szn": 50,
+        "reward_unlock": "Decentralized Gnosis Archive",
+        "type": "PROGRESS",
+        "trigger": "WATCH_TO_EARN",
+        "target": 3,
+        "hint": "Every watch-ping counts. Go to Watch & Earn.",
+        "media": "1984",
+        "color": "#E50914",
+    },
+    {
+        "id": "LEDGER_OF_KALDUN",
+        "title": "Ledger of Kaldun",
+        "tagline": "Verify 1 on-chain settlement. The Master Ledger awaits your first witness.",
+        "key": "COPPER",
+        "reward_szn": 75,
+        "reward_unlock": "CUSIP Hardwire · FMSCX Node",
+        "type": "PROGRESS",
+        "trigger": "CHAIN_VERIFY",
+        "target": 1,
+        "hint": "Paste any SZN or Base-USDC tx hash into the Chain Verify widget.",
+        "media": "Master Ledger",
+        "color": "#29ABE2",
+    },
+    {
+        "id": "FAHRENHEIT_451",
+        "title": "Fahrenheit 451",
+        "tagline": "Acquire 1 forbidden artifact from the Haberdashery Shoppe.",
+        "key": "JADE",
+        "reward_szn": 100,
+        "reward_unlock": "Senior Preferred Lien · FIADX",
+        "type": "PROGRESS",
+        "trigger": "SHOPIFY_PURCHASE",
+        "target": 1,
+        "hint": "Buy any item in the Shop. Click the artifact to mark your claim.",
+        "media": "Fahrenheit 451",
+        "color": "#22C55E",
+    },
+    {
+        "id": "THEY_LIVE",
+        "title": "They Live · Seven Days Vigil",
+        "tagline": "Seven days of surveillance. Return to the terminal across 7 distinct sunrises.",
+        "key": "JADE",
+        "reward_szn": 150,
+        "reward_unlock": "Hoffa Lens · Metadata Scanner",
+        "type": "PROGRESS",
+        "trigger": "DAILY_LOGIN",
+        "target": 7,
+        "hint": "Log in on 7 different calendar days (UTC). Missed days don't reset the streak.",
+        "media": "They Live",
+        "color": "#F5C518",
+    },
+    {
+        "id": "MERCURY_DECREE",
+        "title": "Mercury Decree",
+        "tagline": "Dispatch 1 Hyper-Courier. Refer a single new sovereign to the grid.",
+        "key": "JADE",
+        "reward_szn": 125,
+        "reward_unlock": "1% Lifetime Golden Handshake · Sealed",
+        "type": "PROGRESS",
+        "trigger": "REFERRAL",
+        "target": 1,
+        "hint": "Share your referral code from the Mercury Courier widget.",
+        "media": "Mercury Courier",
+        "color": "#22C55E",
+    },
+    {
+        "id": "DIVERGENT",
+        "title": "Divergent · Protocol 3.0 Sync",
+        "tagline": "Solve the Ghost Oracle. Sovereign Beneficiaries inherit AUM.",
+        "key": "CRYSTAL",
+        "requires_keys": ["COPPER", "JADE"],
+        "reward_szn": 500,
+        "reward_unlock": "Sovereign Beneficiary · $15.57B AUM",
+        "type": "RIDDLE",
+        "trigger": "ORACLE",
+        "target": 1,
+        "hint": "Collect Copper + Jade keys first. Then answer the current Ghost Oracle riddle.",
+        "media": "Divergent",
+        "color": "#29ABE2",
+    },
+]
+
+ANORAK_BOUNTY_LOOKUP = {b["id"]: b for b in ANORAK_BOUNTIES}
+
+class ClaimBounty(BaseModel):
+    bounty_id: str
+    solution: Optional[str] = None  # only required for RIDDLE type
+
+class AnorakEvent(BaseModel):
+    type: str  # "shopify_purchase"
+    reference: Optional[str] = None  # product handle or order id
+
+def _public_bounty(b: dict) -> dict:
+    return {k: v for k, v in b.items() if k not in ("solution_hash",)}
+
+async def _anorak_progress(user_id: str, bounty: dict) -> int:
+    t = bounty.get("trigger")
+    if t == "WATCH_TO_EARN":
+        return await db.sznx_ledger.count_documents({"user_id": user_id, "reason": "WATCH_TO_EARN"})
+    if t == "CHAIN_VERIFY":
+        return await db.chain_verifications.count_documents({"user_id": user_id})
+    if t == "SHOPIFY_PURCHASE":
+        return await db.anorak_events.count_documents({"user_id": user_id, "type": "shopify_purchase"})
+    if t == "DAILY_LOGIN":
+        return len(await db.user_logins.distinct("date", {"user_id": user_id}))
+    if t == "REFERRAL":
+        return await db.referrals.count_documents({"referrer_id": user_id})
+    if t == "ORACLE":
+        # 0 or 1 — only "complete" once claimed
+        return 1 if await db.anorak_claims.find_one({"user_id": user_id, "bounty_id": bounty["id"]}) else 0
+    return 0
+
+@api.get("/anorak/bounties")
+async def anorak_bounties(user: dict = Depends(get_current_user)):
+    claims = [c async for c in db.anorak_claims.find({"user_id": user["id"]}, {"_id": 0})]
+    claimed_ids = {c["bounty_id"] for c in claims}
+    keys_held = sorted({c["key"] for c in claims})
+    out = []
+    total_szn_earned = 0
+    for b in ANORAK_BOUNTIES:
+        pub = _public_bounty(b)
+        progress = await _anorak_progress(user["id"], b)
+        pub["progress"] = min(progress, b["target"])
+        pub["claimed"] = b["id"] in claimed_ids
+        pub["claimable"] = (not pub["claimed"]) and progress >= b["target"]
+        pub["locked"] = False
+        if b.get("requires_keys"):
+            missing = [k for k in b["requires_keys"] if k not in keys_held]
+            pub["locked"] = bool(missing)
+            pub["missing_keys"] = missing
+            if pub["locked"]:
+                pub["claimable"] = False
+        if pub["claimed"]:
+            total_szn_earned += b["reward_szn"]
+        out.append(pub)
+    return {
+        "bounties": out,
+        "keys": keys_held,
+        "key_counts": {
+            "COPPER": sum(1 for c in claims if c["key"] == "COPPER"),
+            "JADE": sum(1 for c in claims if c["key"] == "JADE"),
+            "CRYSTAL": sum(1 for c in claims if c["key"] == "CRYSTAL"),
+        },
+        "claims": len(claims),
+        "bounty_szn_earned": total_szn_earned,
+    }
+
+@api.post("/anorak/claim")
+async def anorak_claim(p: ClaimBounty, user: dict = Depends(get_current_user)):
+    b = ANORAK_BOUNTY_LOOKUP.get(p.bounty_id)
+    if not b:
+        raise HTTPException(404, "Unknown bounty")
+    if await db.anorak_claims.find_one({"user_id": user["id"], "bounty_id": b["id"]}):
+        raise HTTPException(409, "Bounty already claimed")
+    # Key prerequisites
+    if b.get("requires_keys"):
+        held = {c["key"] async for c in db.anorak_claims.find({"user_id": user["id"]}, {"_id": 0, "key": 1})}
+        missing = [k for k in b["requires_keys"] if k not in held]
+        if missing:
+            raise HTTPException(403, f"Missing keys: {', '.join(missing)}")
+    # Validate completion
+    if b["type"] == "RIDDLE":
+        if not p.solution:
+            raise HTTPException(400, "Oracle demands a solution.")
+        current = _current_oracle_riddle()
+        if p.solution.strip().lower() != current["answer"].lower():
+            raise HTTPException(400, "Wrong answer — the Oracle falls silent. Try the next hour.")
+    else:
+        progress = await _anorak_progress(user["id"], b)
+        if progress < b["target"]:
+            raise HTTPException(400, f"Progress {progress}/{b['target']} — not yet complete.")
+    # Award
+    claim = {
+        "id": str(uuid.uuid4()),
+        "user_id": user["id"],
+        "bounty_id": b["id"],
+        "key": b["key"],
+        "reward_szn": b["reward_szn"],
+        "reward_unlock": b["reward_unlock"],
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+    }
+    await db.anorak_claims.insert_one(claim)
+    await db.sznx_ledger.insert_one({
+        "id": str(uuid.uuid4()),
+        "user_id": user["id"],
+        "amount": b["reward_szn"],
+        "reason": "ANORAK_BOUNTY",
+        "bounty_id": b["id"],
+        "key": b["key"],
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+    })
+    return {"awarded": True, "key": b["key"], "reward_szn": b["reward_szn"], "unlock": b["reward_unlock"]}
+
+@api.post("/anorak/event")
+async def anorak_event(p: AnorakEvent, user: dict = Depends(get_current_user)):
+    """Record a user-side action event (e.g. shopify_purchase) that drives bounty progress."""
+    allowed = {"shopify_purchase"}
+    if p.type not in allowed:
+        raise HTTPException(400, f"Unknown event type. Allowed: {sorted(allowed)}")
+    await db.anorak_events.insert_one({
+        "id": str(uuid.uuid4()),
+        "user_id": user["id"],
+        "type": p.type,
+        "reference": p.reference,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+    })
+    count = await db.anorak_events.count_documents({"user_id": user["id"], "type": p.type})
+    return {"recorded": True, "type": p.type, "count": count}
+
+@api.get("/anorak/leaderboard")
+async def anorak_leaderboard():
+    """Top 10 Gunters by total SZN balance."""
+    pipeline = [
+        {"$group": {"_id": "$user_id", "total": {"$sum": "$amount"}}},
+        {"$sort": {"total": -1}},
+        {"$limit": 10},
+    ]
+    rows = []
+    async for r in db.sznx_ledger.aggregate(pipeline):
+        u = await db.users.find_one({"id": r["_id"]}, {"_id": 0, "name": 1, "email": 1})
+        if u:
+            handle = u.get("name") or u.get("email", "").split("@")[0]
+            kc = await db.anorak_claims.count_documents({"user_id": r["_id"]})
+            keys = [c["key"] async for c in db.anorak_claims.find({"user_id": r["_id"]}, {"_id": 0, "key": 1})]
+            rows.append({
+                "user_id": r["_id"],
+                "handle": handle,
+                "total_szn": r["total"],
+                "anorak_keys": kc,
+                "keys": sorted(set(keys)),
+            })
+    return {"leaderboard": rows}
+
+@api.get("/anorak/oracle")
+async def anorak_oracle():
+    """Ghost Oracle riddle — rotates hourly, deterministic from epoch hour. Answer hidden."""
+    r = _current_oracle_riddle()
+    return {
+        "agent": "SSP_GHOST",
+        "frequency": "2674",
+        "riddle": r["riddle"],
+        "channel": r["channel"],
+        "rotates_at": r["rotates_at"],
+        "epoch_hour": r["epoch_hour"],
+    }
 # ────────────────────────── HEALTH ──────────────────────────
 @api.get("/")
 async def root():
@@ -1118,6 +1417,9 @@ async def _startup():
     await db.referrals.create_index([("referrer_id", 1), ("referee_id", 1)], unique=True)
     await db.chain_verifications.create_index("tx_hash", unique=True)
     await db.chain_verifications.create_index("tx_hash", unique=True)
+    await db.user_logins.create_index([("user_id", 1), ("date", 1)], unique=True)
+    await db.anorak_claims.create_index([("user_id", 1), ("bounty_id", 1)], unique=True)
+    await db.anorak_events.create_index([("user_id", 1), ("type", 1)])
     admin_email = os.environ.get("ADMIN_EMAIL", "sovereign@flixx.engine")
     admin_password = os.environ.get("ADMIN_PASSWORD", "FLIXX2674")
     existing = await db.users.find_one({"email": admin_email})
