@@ -10,6 +10,8 @@ import WarRoomHeader from "@/components/WarRoomHeader";
 import DfxReconciliationWidget from "@/components/DfxReconciliationWidget";
 import TetrahedronSeal from "@/components/TetrahedronSeal";
 import GoldenLinkCTA from "@/components/GoldenLinkCTA";
+import SovereignPortfolio from "@/components/SovereignPortfolio";
+import CronosVerifyWidget from "@/components/CronosVerifyWidget";
 import { useAuth } from "@/context/AuthContext";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
@@ -122,7 +124,26 @@ export default function Dashboard() {
           <TetrahedronSeal />
           <GoldenLinkCTA />
         </div>
+        <div className="mt-4 grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <CronosVerifyWidget />
+          <div className="rounded-xl border border-white/10 bg-[#141414] p-5">
+            <div className="text-[11px] uppercase tracking-[0.3em] text-[#22C55E] font-bold">Muur Admirals Bridge</div>
+            <div className="font-display font-bold text-base mt-1">Command · Forge · DEX</div>
+            <p className="text-xs text-[#B3B3B3] mt-3 leading-relaxed">
+              Your R3-secured bridge console. The SZN Protocol tokenizes real-world assets —
+              Real Estate, Gold, Commodities — wrapped and fractionalized.
+            </p>
+            <div className="mt-4 grid grid-cols-3 gap-2 text-[10px] font-mono uppercase tracking-widest">
+              <div className="rounded border border-white/10 bg-black/40 p-2 text-center"><div className="text-[#29ABE2]">Bridge</div><div className="text-white/60 mt-0.5">Command</div></div>
+              <div className="rounded border border-white/10 bg-black/40 p-2 text-center"><div className="text-[#F5C518]">DEX</div><div className="text-white/60 mt-0.5">AMM</div></div>
+              <div className="rounded border border-white/10 bg-black/40 p-2 text-center"><div className="text-[#22C55E]">Vault</div><div className="text-white/60 mt-0.5">Forge</div></div>
+            </div>
+          </div>
+        </div>
       </section>
+
+      {/* Sovereign Portfolio · Asset Trinity */}
+      <SovereignPortfolio />
 
       {/* Browse rows */}
       <section className="mx-auto max-w-[1440px] px-4 sm:px-10 py-8" data-testid="modules-grid">

@@ -751,8 +751,136 @@ async def mpesa_status():
 async def mpesa_stk_push(p: MpesaSTK, user: dict = Depends(get_current_user)):
     if not _mpesa_creds_ready():
         raise HTTPException(503, "M-Pesa Daraja credentials not injected yet")
-    # Stub — wire via integration playbook once keys land
     raise HTTPException(501, "M-Pesa Daraja handshake not yet wired — call integration_playbook_expert_v2 for Daraja playbook")
+
+# ────────────────────────── CRONOS · SZN On-chain Verify (read-only) ──────────────────────────
+import httpx
+
+CRONOS_RPC_URL = os.environ.get("CRONOS_RPC_URL", "https://evm.cronos.org")
+CRONOS_CHAIN_ID = int(os.environ.get("CRONOS_CHAIN_ID", "25"))
+SZN_CONTRACT = (os.environ.get("SZN_CONTRACT_ADDRESS") or "").lower()
+SZN_TREASURY_EVM = (os.environ.get("SZN_TREASURY_EVM") or "").lower()
+
+TRANSFER_TOPIC = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+
+async def _rpc(method: str, params: list):
+    async with httpx.AsyncClient(timeout=15) as c:
+        r = await c.post(CRONOS_RPC_URL, json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params})
+        r.raise_for_status()
+        data = r.json()
+        if "error" in data:
+            raise HTTPException(502, f"Cronos RPC error: {data['error']}")
+        return data.get("result")
+
+class VerifyTx(BaseModel):
+    tx_hash: str
+
+@api.get("/sznx/chain/info")
+async def chain_info():
+    ready = bool(SZN_TREASURY_EVM)
+    return {
+        "chain": "CRONOS",
+        "chain_id": CRONOS_CHAIN_ID,
+        "rpc_url": CRONOS_RPC_URL,
+        "szn_contract": SZN_CONTRACT,
+        "treasury_evm": SZN_TREASURY_EVM or None,
+        "verification_ready": ready,
+        "awaiting": [] if ready else ["SZN_TREASURY_EVM"],
+    }
+
+@api.post("/sznx/verify-tx")
+async def verify_tx(p: VerifyTx, user: dict = Depends(get_current_user)):
+    if not SZN_CONTRACT:
+        raise HTTPException(503, "SZN_CONTRACT_ADDRESS not configured")
+    if not SZN_TREASURY_EVM:
+        raise HTTPException(503, "SZN_TREASURY_EVM not configured — please provide treasury EVM address")
+    tx = p.tx_hash.strip()
+    if not (tx.startswith("0x") and len(tx) == 66):
+        raise HTTPException(400, "Invalid tx hash format")
+    existing = await db.chain_verifications.find_one({"tx_hash": tx}, {"_id": 0})
+    if existing:
+        raise HTTPException(409, "Transaction already verified")
+    receipt = await _rpc("eth_getTransactionReceipt", [tx])
+    if not receipt:
+        raise HTTPException(404, "Transaction not found yet — wait for confirmation")
+    if receipt.get("status") != "0x1":
+        raise HTTPException(400, "Transaction failed on-chain")
+    logs = receipt.get("logs", [])
+    transfer = None
+    for lg in logs:
+        if (lg.get("address", "").lower() == SZN_CONTRACT
+            and len(lg.get("topics", [])) == 3
+            and lg["topics"][0].lower() == TRANSFER_TOPIC):
+            to_addr = "0x" + lg["topics"][2][-40:].lower()
+            if to_addr == SZN_TREASURY_EVM:
+                from_addr = "0x" + lg["topics"][1][-40:].lower()
+                amount_raw = int(lg.get("data", "0x0"), 16)
+                transfer = {"from": from_addr, "to": to_addr, "amount_raw": amount_raw}
+                break
+    if not transfer:
+        raise HTTPException(400, "No SZN→treasury transfer found in this tx")
+    amount_szn = transfer["amount_raw"] / (10 ** 18)
+    record = {
+        "id": str(uuid.uuid4()),
+        "user_id": user["id"],
+        "tx_hash": tx,
+        "from": transfer["from"],
+        "to": transfer["to"],
+        "amount_raw": str(transfer["amount_raw"]),
+        "amount_szn": amount_szn,
+        "block_number": int(receipt.get("blockNumber", "0x0"), 16),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+    }
+    await db.chain_verifications.insert_one(record)
+    return {
+        "verified": True,
+        "tx_hash": tx,
+        "from": transfer["from"],
+        "to": transfer["to"],
+        "amount_szn": amount_szn,
+        "amount_raw": str(transfer["amount_raw"]),
+        "block_number": record["block_number"],
+    }
+
+# ────────────────────────── SOVEREIGN PORTFOLIO (Asset Trinity) ──────────────────────────
+SOVEREIGN_PORTFOLIO = {
+    "title": "Sovereign Portfolio · Asset Trinity",
+    "aum_usd": 877_210_000.07,
+    "jurisdiction": "Muurish Admiralty Grid · Original Jurisdiction",
+    "statutes": ["46 U.S.C. § 53705(b)", "31 U.S.C. § 5118"],
+    "discharge": {
+        "status": "ACTIVE",
+        "rule": "31 U.S.C. § 5118",
+        "policy": "Public debts accepted for value and discharged dollar-for-dollar against the Federal Offset.",
+    },
+    "trinity": [
+        {"id": "FMSCX", "class": "CUSIP · Mortgage Securities", "role": "Liquidity Engine", "issuer": "Fidelity", "status": "HARDWIRED"},
+        {"id": "FIADX", "class": "CUSIP · International Discovery", "role": "Liquidity Engine", "issuer": "Fidelity", "status": "HARDWIRED"},
+        {"id": "AU", "class": "Precious Metals", "role": "Hard Money Core", "units_oz": 72.875, "status": "VESTED"},
+    ],
+    "tenements": [
+        {"name": "River Park", "status": "GEOFENCED_SAFE_ZONE"},
+        {"name": "Ludlow St (Warehouse)", "status": "GEOFENCED_SAFE_ZONE"},
+    ],
+    "shield": {"protocol": "R3 Corda-derived", "feature": "Need-to-Know Ledger · Quantum-Resistant"},
+}
+
+@api.get("/portfolio/summary")
+async def portfolio_summary():
+    return SOVEREIGN_PORTFOLIO
+
+# ────────────────────────── SHOPIFY status stub ──────────────────────────
+SHOPIFY_DOMAIN = os.environ.get("SHOPIFY_DOMAIN", "")
+SHOPIFY_STOREFRONT_TOKEN = os.environ.get("SHOPIFY_STOREFRONT_TOKEN", "")
+
+@api.get("/shopify/status")
+async def shopify_status():
+    return {
+        "domain": SHOPIFY_DOMAIN or None,
+        "ready": bool(SHOPIFY_STOREFRONT_TOKEN),
+        "awaiting": [] if SHOPIFY_STOREFRONT_TOKEN else ["SHOPIFY_STOREFRONT_TOKEN"],
+        "note": "Provide the 32-char Storefront API access token from Shopify admin → Apps → Storefront API",
+    }
 # ────────────────────────── HEALTH ──────────────────────────
 @api.get("/")
 async def root():
@@ -780,6 +908,8 @@ async def _startup():
     await db.sznx_ledger.create_index([("user_id", 1), ("timestamp", -1)])
     await db.daily_counters.create_index([("user_id", 1), ("date", 1), ("bucket", 1)], unique=True)
     await db.referrals.create_index([("referrer_id", 1), ("referee_id", 1)], unique=True)
+    await db.chain_verifications.create_index("tx_hash", unique=True)
+    await db.chain_verifications.create_index("tx_hash", unique=True)
     admin_email = os.environ.get("ADMIN_EMAIL", "sovereign@flixx.engine")
     admin_password = os.environ.get("ADMIN_PASSWORD", "FLIXX2674")
     existing = await db.users.find_one({"email": admin_email})
