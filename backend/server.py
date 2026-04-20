@@ -262,17 +262,19 @@ def _today_key() -> str:
 @api.get("/sznx/balance")
 async def sznx_balance(user: dict = Depends(get_current_user)):
     total = 0
-    today_total = 0
-    today = _today_key()
     async for entry in db.sznx_ledger.find({"user_id": user["id"]}, {"_id": 0}):
         total += entry.get("amount", 0)
-        ts = entry.get("timestamp", "")
-        if isinstance(ts, str) and ts.startswith(today):
-            today_total += entry.get("amount", 0)
+    today = _today_key()
+    w2e_doc = await db.daily_counters.find_one({"user_id": user["id"], "date": today, "bucket": "W2E"}, {"_id": 0, "total": 1}) or {}
+    i2e_doc = await db.daily_counters.find_one({"user_id": user["id"], "date": today, "bucket": "I2E"}, {"_id": 0, "total": 1}) or {}
+    today_w2e = w2e_doc.get("total", 0)
+    today_i2e = i2e_doc.get("total", 0)
     return {
         "balance": total,
-        "daily_earned": today_total,
+        "daily_earned": today_w2e,
         "daily_cap": DAILY_EARN_CAP,
+        "i2e_today": today_i2e,
+        "i2e_cap": I2E_DAILY_CAP,
         "rate": f"+{EARN_RATE} SZNX / 10 min",
         "chain": SOVEREIGN_SEAL["chain"],
         "ledger": SOVEREIGN_SEAL["ledger"],
@@ -280,30 +282,35 @@ async def sznx_balance(user: dict = Depends(get_current_user)):
 
 @api.post("/sznx/watch-ping")
 async def watch_ping(ping: WatchPing, user: dict = Depends(get_current_user)):
-    today = _today_key()
-    today_total = 0
-    async for entry in db.sznx_ledger.find({"user_id": user["id"]}, {"_id": 0}):
-        ts = entry.get("timestamp", "")
-        if isinstance(ts, str) and ts.startswith(today):
-            today_total += entry.get("amount", 0)
-    if today_total >= DAILY_EARN_CAP:
-        return {"credited": 0, "reason": "DAILY_CAP_REACHED", "daily_earned": today_total, "daily_cap": DAILY_EARN_CAP}
-
     # Zeus Overclock multiplier
-    multiplier = 1
+    overclock_mult = 1
     user_doc = await db.users.find_one({"id": user["id"]}, {"_id": 0}) or {}
     until = user_doc.get("overclock_until")
     if until:
         try:
             if datetime.fromisoformat(until) > datetime.now(timezone.utc):
-                multiplier = 2
+                overclock_mult = 2
         except Exception:
             pass
 
-    amount = EARN_RATE * multiplier
-    # respect cap
-    if today_total + amount > DAILY_EARN_CAP:
-        amount = DAILY_EARN_CAP - today_total
+    # Sector earn_bonus (e.g., TREK = 1.2)
+    sector_id = ping.sector or "SZNX_PROMO_CRYPTO_V1"
+    sector_cfg = next((s for s in WATCH_SECTORS if s["id"] == sector_id), None)
+    sector_bonus = float(sector_cfg.get("earn_bonus", 1.0)) if sector_cfg else 1.0
+
+    import math
+    amount = max(1, math.ceil(EARN_RATE * overclock_mult * sector_bonus))
+
+    ok, total = await _reserve_daily(user["id"], "W2E", amount, DAILY_EARN_CAP)
+    if not ok:
+        # try partial credit up to remaining
+        remaining = DAILY_EARN_CAP - total
+        if remaining <= 0:
+            return {"credited": 0, "reason": "DAILY_CAP_REACHED", "daily_earned": total, "daily_cap": DAILY_EARN_CAP}
+        ok2, total = await _reserve_daily(user["id"], "W2E", remaining, DAILY_EARN_CAP)
+        if not ok2:
+            return {"credited": 0, "reason": "DAILY_CAP_REACHED", "daily_earned": total, "daily_cap": DAILY_EARN_CAP}
+        amount = remaining
 
     entry = {
         "id": str(uuid.uuid4()),
@@ -312,12 +319,21 @@ async def watch_ping(ping: WatchPing, user: dict = Depends(get_current_user)):
         "reason": "WATCH_TO_EARN",
         "content_id": ping.content_id,
         "module": ping.module,
-        "sector": ping.sector or "SZNX_PROMO_CRYPTO_V1",
-        "multiplier": multiplier,
+        "sector": sector_id,
+        "overclock_multiplier": overclock_mult,
+        "sector_bonus": sector_bonus,
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
     await db.sznx_ledger.insert_one(entry)
-    return {"credited": amount, "multiplier": multiplier, "daily_earned": today_total + amount, "daily_cap": DAILY_EARN_CAP, "entry_id": entry["id"]}
+    return {
+        "credited": amount,
+        "multiplier": overclock_mult,
+        "sector_bonus": sector_bonus,
+        "sector": sector_id,
+        "daily_earned": total,
+        "daily_cap": DAILY_EARN_CAP,
+        "entry_id": entry["id"],
+    }
 
 @api.get("/sznx/ledger")
 async def sznx_ledger(user: dict = Depends(get_current_user)):
@@ -505,20 +521,40 @@ class I2EAction(BaseModel):
 I2E_RATES = {"like": 1, "share": 2, "survey": 3}
 I2E_DAILY_CAP = 5  # extra cap on top of W2E
 
-def _is_today(ts: str) -> bool:
-    return isinstance(ts, str) and ts.startswith(_today_key())
+from pymongo.errors import DuplicateKeyError
+
+async def _reserve_daily(user_id: str, bucket: str, amount: int, cap: int) -> tuple[bool, int]:
+    """Atomic reservation against a user's daily counter. Returns (ok, new_total)."""
+    today = _today_key()
+    key = {"user_id": user_id, "date": today, "bucket": bucket}
+    # Case 1: doc exists — try conditional inc
+    res = await db.daily_counters.update_one(
+        {**key, "total": {"$lte": cap - amount}},
+        {"$inc": {"total": amount}}
+    )
+    if res.matched_count == 1:
+        doc = await db.daily_counters.find_one(key, {"_id": 0, "total": 1}) or {}
+        return True, doc.get("total", amount)
+    # Case 2: doc doesn't exist → try insert
+    try:
+        await db.daily_counters.insert_one({**key, "total": amount, "cap": cap})
+        return True, amount
+    except DuplicateKeyError:
+        # Another concurrent insert → re-read; cap already reached
+        doc = await db.daily_counters.find_one(key, {"_id": 0, "total": 1}) or {}
+        return False, doc.get("total", cap)
+    # Case 3: doc exists but over cap
+    doc = await db.daily_counters.find_one(key, {"_id": 0, "total": 1}) or {}
+    return False, doc.get("total", cap)
 
 @api.post("/i2e/credit")
 async def i2e_credit(payload: I2EAction, user: dict = Depends(get_current_user)):
     amount = I2E_RATES.get(payload.action.lower())
     if amount is None:
         raise HTTPException(400, "Invalid I2E action")
-    today_total = 0
-    async for entry in db.sznx_ledger.find({"user_id": user["id"], "reason": "I2E"}, {"_id": 0}):
-        if _is_today(entry.get("timestamp", "")):
-            today_total += entry.get("amount", 0)
-    if today_total + amount > I2E_DAILY_CAP:
-        return {"credited": 0, "reason": "I2E_DAILY_CAP_REACHED", "i2e_today": today_total, "i2e_cap": I2E_DAILY_CAP}
+    ok, total = await _reserve_daily(user["id"], "I2E", amount, I2E_DAILY_CAP)
+    if not ok:
+        return {"credited": 0, "reason": "I2E_DAILY_CAP_REACHED", "i2e_today": total, "i2e_cap": I2E_DAILY_CAP}
     entry = {
         "id": str(uuid.uuid4()),
         "user_id": user["id"],
@@ -529,7 +565,7 @@ async def i2e_credit(payload: I2EAction, user: dict = Depends(get_current_user))
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
     await db.sznx_ledger.insert_one(entry)
-    return {"credited": amount, "i2e_today": today_total + amount, "i2e_cap": I2E_DAILY_CAP, "entry_id": entry["id"]}
+    return {"credited": amount, "i2e_today": total, "i2e_cap": I2E_DAILY_CAP, "entry_id": entry["id"]}
 
 @api.post("/sznx/overclock")
 async def sznx_overclock(user: dict = Depends(get_current_user)):
@@ -660,6 +696,63 @@ async def cerebro():
     CEREBRO_STATUS["last_beacon"] = datetime.now(timezone.utc).isoformat()
     return CEREBRO_STATUS
 
+# ────────────────────────── DFX Decree Bot · M-Pesa Onramp (stubs) ──────────────────────────
+class DecreePost(BaseModel):
+    text: Optional[str] = None
+
+def _x_creds_ready() -> bool:
+    return all(os.environ.get(k) for k in ("X_API_KEY", "X_API_SECRET", "X_ACCESS_TOKEN", "X_ACCESS_TOKEN_SECRET"))
+
+def _mpesa_creds_ready() -> bool:
+    return all(os.environ.get(k) for k in ("MPESA_CONSUMER_KEY", "MPESA_CONSUMER_SECRET", "MPESA_SHORTCODE", "MPESA_PASSKEY"))
+
+@api.get("/decree/status")
+async def decree_status():
+    return {
+        "service": "DFX_DECREE_BOT",
+        "x_creds_ready": _x_creds_ready(),
+        "mpesa_creds_ready": _mpesa_creds_ready(),
+        "awaiting": [k for k in ("X_API_KEY", "X_API_SECRET", "X_ACCESS_TOKEN", "X_ACCESS_TOKEN_SECRET") if not os.environ.get(k)],
+    }
+
+@api.post("/decree/post")
+async def decree_post(p: DecreePost, user: dict = Depends(get_current_user)):
+    """Post the strategic decree to X. Falls back to a composable tweet intent URL if X creds aren't injected."""
+    text = (p.text or DECREE_TEXT).strip()
+    if not _x_creds_ready():
+        # Fallback: return the intent URL the client can open
+        from urllib.parse import quote
+        return {
+            "posted": False,
+            "status": "AWAITING_CREDENTIALS",
+            "awaiting": [k for k in ("X_API_KEY", "X_API_SECRET", "X_ACCESS_TOKEN", "X_ACCESS_TOKEN_SECRET") if not os.environ.get(k)],
+            "intent_url": f"https://twitter.com/intent/tweet?text={quote(text)}",
+            "text": text,
+        }
+    # When creds are present, main agent should wire via integration playbook.
+    # Not silently mocking a successful post.
+    raise HTTPException(501, "Server-side X poster not wired — call integration_playbook_expert_v2 for X/Twitter playbook")
+
+class MpesaSTK(BaseModel):
+    amount: int
+    phone: str  # 2547XXXXXXXX
+    reference: str = "WATU"
+
+@api.get("/mpesa/status")
+async def mpesa_status():
+    return {
+        "service": "MPESA_ONRAMP",
+        "ready": _mpesa_creds_ready(),
+        "env": os.environ.get("MPESA_ENV", "sandbox"),
+        "awaiting": [k for k in ("MPESA_CONSUMER_KEY", "MPESA_CONSUMER_SECRET", "MPESA_SHORTCODE", "MPESA_PASSKEY") if not os.environ.get(k)],
+    }
+
+@api.post("/mpesa/stk-push")
+async def mpesa_stk_push(p: MpesaSTK, user: dict = Depends(get_current_user)):
+    if not _mpesa_creds_ready():
+        raise HTTPException(503, "M-Pesa Daraja credentials not injected yet")
+    # Stub — wire via integration playbook once keys land
+    raise HTTPException(501, "M-Pesa Daraja handshake not yet wired — call integration_playbook_expert_v2 for Daraja playbook")
 # ────────────────────────── HEALTH ──────────────────────────
 @api.get("/")
 async def root():
@@ -685,6 +778,8 @@ logger = logging.getLogger(__name__)
 async def _startup():
     await db.users.create_index("email", unique=True)
     await db.sznx_ledger.create_index([("user_id", 1), ("timestamp", -1)])
+    await db.daily_counters.create_index([("user_id", 1), ("date", 1), ("bucket", 1)], unique=True)
+    await db.referrals.create_index([("referrer_id", 1), ("referee_id", 1)], unique=True)
     admin_email = os.environ.get("ADMIN_EMAIL", "sovereign@flixx.engine")
     admin_password = os.environ.get("ADMIN_PASSWORD", "FLIXX2674")
     existing = await db.users.find_one({"email": admin_email})
