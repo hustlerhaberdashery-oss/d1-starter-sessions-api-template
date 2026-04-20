@@ -31,6 +31,8 @@ export default function CronosVerifyWidget() {
   };
 
   const shortAddr = (a) => a ? `${a.slice(0,6)}…${a.slice(-4)}` : "—";
+  const explorerTok = info.explorer_token || `https://etherscan.io/token/${info.szn_contract}`;
+  const explorerTxBase = info.explorer_tx || "https://etherscan.io/tx/";
 
   return (
     <div className="rounded-xl border border-[#29ABE2]/30 bg-gradient-to-br from-[#001018] via-[#0A0A0A] to-black p-5" data-testid="cronos-verify-widget">
@@ -52,8 +54,9 @@ export default function CronosVerifyWidget() {
       </div>
 
       <div className="mt-4 text-[11px] font-mono text-[#B3B3B3] space-y-1">
+        <div>Token: <span className="text-white">{info.token_name || 'SZN'} ({info.token_symbol || 'SZN'})</span></div>
         <div>Chain: <span className="text-white">{info.chain} · id {info.chain_id}</span></div>
-        <div>Contract: <a href={`https://cronoscan.com/token/${info.szn_contract}`} target="_blank" rel="noreferrer" className="text-[#29ABE2] hover:underline">{shortAddr(info.szn_contract)} <ExternalLink size={10} className="inline"/></a></div>
+        <div>Contract: <a href={explorerTok} target="_blank" rel="noreferrer" className="text-[#29ABE2] hover:underline">{shortAddr(info.szn_contract)} <ExternalLink size={10} className="inline"/></a></div>
         <div>Treasury: <span className="text-white">{info.treasury_evm ? shortAddr(info.treasury_evm) : "—"}</span></div>
       </div>
 

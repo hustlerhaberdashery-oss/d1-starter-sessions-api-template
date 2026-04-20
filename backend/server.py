@@ -753,11 +753,14 @@ async def mpesa_stk_push(p: MpesaSTK, user: dict = Depends(get_current_user)):
         raise HTTPException(503, "M-Pesa Daraja credentials not injected yet")
     raise HTTPException(501, "M-Pesa Daraja handshake not yet wired — call integration_playbook_expert_v2 for Daraja playbook")
 
-# ────────────────────────── CRONOS · SZN On-chain Verify (read-only) ──────────────────────────
+# ────────────────────────── ETHEREUM · SZN On-chain Verify (read-only) ──────────────────────────
+# Note: despite env vars named CRONOS_*, the SZN token (Sovereign Beneficial Interest)
+# is actually deployed on Ethereum mainnet (chain 1) at 0x53082F…7d97.
 import httpx
 
-CRONOS_RPC_URL = os.environ.get("CRONOS_RPC_URL", "https://evm.cronos.org")
-CRONOS_CHAIN_ID = int(os.environ.get("CRONOS_CHAIN_ID", "25"))
+EVM_RPC_URL = os.environ.get("CRONOS_RPC_URL", "https://ethereum.publicnode.com")
+EVM_CHAIN_ID = int(os.environ.get("CRONOS_CHAIN_ID", "1"))
+EVM_CHAIN_NAME = "Ethereum Mainnet" if EVM_CHAIN_ID == 1 else ("Cronos" if EVM_CHAIN_ID == 25 else f"Chain {EVM_CHAIN_ID}")
 SZN_CONTRACT = (os.environ.get("SZN_CONTRACT_ADDRESS") or "").lower()
 SZN_TREASURY_EVM = (os.environ.get("SZN_TREASURY_EVM") or "").lower()
 
@@ -765,11 +768,11 @@ TRANSFER_TOPIC = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523
 
 async def _rpc(method: str, params: list):
     async with httpx.AsyncClient(timeout=15) as c:
-        r = await c.post(CRONOS_RPC_URL, json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params})
+        r = await c.post(EVM_RPC_URL, json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params})
         r.raise_for_status()
         data = r.json()
         if "error" in data:
-            raise HTTPException(502, f"Cronos RPC error: {data['error']}")
+            raise HTTPException(502, f"RPC error: {data['error']}")
         return data.get("result")
 
 class VerifyTx(BaseModel):
@@ -779,12 +782,18 @@ class VerifyTx(BaseModel):
 async def chain_info():
     ready = bool(SZN_TREASURY_EVM)
     return {
-        "chain": "CRONOS",
-        "chain_id": CRONOS_CHAIN_ID,
-        "rpc_url": CRONOS_RPC_URL,
+        "chain": EVM_CHAIN_NAME,
+        "chain_id": EVM_CHAIN_ID,
+        "rpc_url": EVM_RPC_URL,
         "szn_contract": SZN_CONTRACT,
         "treasury_evm": SZN_TREASURY_EVM or None,
+        "token_name": "Sovereign Beneficial Interest",
+        "token_symbol": "SZN",
+        "decimals": 18,
+        "total_supply": "1,200,000,000 SZN",
         "verification_ready": ready,
+        "explorer_token": f"https://etherscan.io/token/{SZN_CONTRACT}" if EVM_CHAIN_ID == 1 else f"https://cronoscan.com/token/{SZN_CONTRACT}",
+        "explorer_tx": "https://etherscan.io/tx/" if EVM_CHAIN_ID == 1 else "https://cronoscan.com/tx/",
         "awaiting": [] if ready else ["SZN_TREASURY_EVM"],
     }
 
