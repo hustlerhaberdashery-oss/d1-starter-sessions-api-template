@@ -172,19 +172,28 @@ export default function Landing() {
 
       {/* ──────────────── SHOPPING ──────────────── */}
       <Section id="shop" eyebrow="Hustler Haberdashery" title="Online Retail Shoppes" subtitle="Streetwear, hats, essentials. Pay in USDT, SZN or mobile money.">
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-5" data-testid="shop-grid">
-          {products.map(p => (
-            <div key={p.id} className="group cursor-pointer" data-testid={`shop-product-${p.id}`}>
-              <div className="relative aspect-[4/5] rounded-md overflow-hidden bg-[#141414]">
-                <img src={p.image} alt={p.title} className="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
-                <div className="absolute top-3 right-3 bg-black/70 backdrop-blur rounded px-2 py-1 text-[10px] font-bold">{p.price}</div>
-              </div>
-              <div className="mt-3">
-                <div className="font-display font-bold text-base">{p.title}</div>
-                <div className="text-xs text-[#B3B3B3] mt-0.5">{p.currency}</div>
-              </div>
-            </div>
-          ))}
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5" data-testid="shop-grid">
+          {products.map(p => {
+            const Inner = (
+              <>
+                <div className="relative aspect-[4/5] rounded-md overflow-hidden bg-[#141414]">
+                  {p.image ? <img src={p.image} alt={p.title} className="w-full h-full object-cover group-hover:scale-105 transition duration-500" /> : <div className="w-full h-full grid place-items-center text-[#6B6B6B] text-xs">No image</div>}
+                  <div className="absolute top-3 right-3 bg-black/70 backdrop-blur rounded px-2 py-1 text-[10px] font-bold">{p.price}</div>
+                </div>
+                <div className="mt-3">
+                  <div className="font-display font-bold text-sm line-clamp-2 min-h-[40px]">{p.title}</div>
+                  <div className="text-[10px] text-[#B3B3B3] mt-1">{p.currency}</div>
+                </div>
+              </>
+            );
+            return p.url ? (
+              <a key={p.id} href={p.url} target="_blank" rel="noreferrer" className="group cursor-pointer block" data-testid={`shop-product-${p.id}`}>
+                {Inner}
+              </a>
+            ) : (
+              <div key={p.id} className="group cursor-pointer" data-testid={`shop-product-${p.id}`}>{Inner}</div>
+            );
+          })}
         </div>
       </Section>
 

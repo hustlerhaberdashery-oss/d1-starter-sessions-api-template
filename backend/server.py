@@ -402,7 +402,46 @@ SHOPPE_PRODUCTS = [
 
 @api.get("/content/shoppe")
 async def shoppe():
-    return {"products": SHOPPE_PRODUCTS}
+    """Returns Shopify live products when reachable, else the placeholder catalog."""
+    endpoint = _shopify_endpoint()
+    if endpoint and SHOPIFY_STOREFRONT_TOKEN:
+        query = """
+        { products(first: 12) {
+            edges { node {
+              id title handle description
+              priceRange { minVariantPrice { amount currencyCode } }
+              featuredImage { url altText }
+            } } }
+        }"""
+        try:
+            async with httpx.AsyncClient(timeout=8) as c:
+                r = await c.post(endpoint, headers={
+                    "Content-Type": "application/json",
+                    "X-Shopify-Storefront-Access-Token": SHOPIFY_STOREFRONT_TOKEN,
+                }, json={"query": query})
+                if r.headers.get("content-type", "").startswith("application/json"):
+                    data = r.json()
+                    edges = data.get("data", {}).get("products", {}).get("edges", [])
+                    if edges:
+                        products = []
+                        for e in edges:
+                            n = e["node"]
+                            amt = float(n["priceRange"]["minVariantPrice"]["amount"])
+                            cur = n["priceRange"]["minVariantPrice"]["currencyCode"]
+                            products.append({
+                                "id": n["handle"],
+                                "title": n["title"],
+                                "handle": n["handle"],
+                                "price": f"${amt:.2f}",
+                                "currency": f"{cur} · USDT · SZN",
+                                "image": (n.get("featuredImage") or {}).get("url") or "",
+                                "url": f"https://{SHOPIFY_DOMAIN}/products/{n['handle']}",
+                            })
+                        return {"products": products, "source": "shopify"}
+        except Exception:
+            pass
+    # Fallback
+    return {"products": SHOPPE_PRODUCTS, "source": "placeholder"}
 
 HIVE_SEATS = [
     {"seat": 11, "name": "Shug White", "role": "Founder · Creator", "status": "ACTIVE", "signal": "100%"},
