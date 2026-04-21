@@ -6,6 +6,7 @@ load_dotenv(ROOT_DIR / '.env')
 
 import os
 import uuid
+import random
 import logging
 import bcrypt
 import jwt
@@ -914,6 +915,119 @@ async def i2e_credit(payload: I2EAction, user: dict = Depends(get_current_user))
     await db.sznx_ledger.insert_one(entry)
     return {"credited": amount, "i2e_today": total, "i2e_cap": I2E_DAILY_CAP, "entry_id": entry["id"]}
 
+# ────────────────────────── SOCIAL GRID (Ghost-Writer · Internal TikTok) ──────────────────────────
+# Vertical video feed. Each LIKE is an I2E mining event (1 SZN, 5/day bucket shared with like/share/survey).
+SOCIAL_FEED = [
+    {
+        "id": "feed_001",
+        "url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4",
+        "poster": "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=600&q=60",
+        "creator": "@ShugWhite",
+        "caption": "The Traitors are gone. The Signal is pure. #Purge #GodzGun",
+        "mined_sznx": 50.5,
+    },
+    {
+        "id": "feed_002",
+        "url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+        "poster": "https://images.unsplash.com/photo-1555617117-08d2c86acbc1?w=600&q=60",
+        "creator": "@ZionMainframe",
+        "caption": "Sovereign Vigil is Active. We are watching. #Security",
+        "mined_sznx": 4.4,
+    },
+    {
+        "id": "feed_003",
+        "url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
+        "poster": "https://images.unsplash.com/photo-1598550480917-1c485268676e?w=600&q=60",
+        "creator": "@GodzGunVault",
+        "caption": "Old Guard (Redacted Version) — Now Streaming. Asset #004.",
+        "mined_sznx": 15.0,
+    },
+    {
+        "id": "feed_004",
+        "url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4",
+        "poster": "https://images.unsplash.com/photo-1571974599782-87624638275e?w=600&q=60",
+        "creator": "@HustlerHaberdashery",
+        "caption": "Brong Ahafo to Philly — Empire broadcasting at 2674 Hz.",
+        "mined_sznx": 27.0,
+    },
+    {
+        "id": "feed_005",
+        "url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4",
+        "poster": "https://images.unsplash.com/photo-1583241800698-e8ab01830a07?w=600&q=60",
+        "creator": "@ManPJSparta",
+        "caption": "Street Gospel Vol. 1 · live cut from the Haberdashery floor.",
+        "mined_sznx": 9.2,
+    },
+]
+
+
+class SocialLikePayload(BaseModel):
+    content_id: str
+
+
+@api.get("/social/feed")
+async def social_feed():
+    """Shuffled vertical video feed. Public — no auth required to browse."""
+    feed = list(SOCIAL_FEED)
+    random.shuffle(feed)
+    ids = [v["id"] for v in feed]
+    agg = await db.social_likes.aggregate([
+        {"$match": {"content_id": {"$in": ids}}},
+        {"$group": {"_id": "$content_id", "count": {"$sum": 1}}},
+    ]).to_list(length=None)
+    counts = {a["_id"]: a["count"] for a in agg}
+    for v in feed:
+        v["likes"] = counts.get(v["id"], 0)
+    return {"feed": feed, "meta": {"count": len(feed), "status": "SIGNAL_STRONG"}}
+
+
+@api.post("/social/like")
+async def social_like(payload: SocialLikePayload, user: dict = Depends(get_current_user)):
+    """Mine 1 SZN per like. Shares the I2E 5/day bucket. Idempotent per (user, content)."""
+    content = next((v for v in SOCIAL_FEED if v["id"] == payload.content_id), None)
+    if not content:
+        raise HTTPException(404, "Unknown content_id")
+    existing = await db.social_likes.find_one(
+        {"user_id": user["id"], "content_id": payload.content_id}, {"_id": 0}
+    )
+    if existing:
+        return {"status": "ALREADY_MINED", "credited": 0, "content_id": payload.content_id}
+    await db.social_likes.insert_one({
+        "id": str(uuid.uuid4()),
+        "user_id": user["id"],
+        "content_id": payload.content_id,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+    })
+    ok, total = await _reserve_daily(user["id"], "I2E", 1, I2E_DAILY_CAP)
+    if not ok:
+        return {
+            "status": "CAP_REACHED",
+            "credited": 0,
+            "i2e_today": total,
+            "i2e_cap": I2E_DAILY_CAP,
+            "content_id": payload.content_id,
+        }
+    entry = {
+        "id": str(uuid.uuid4()),
+        "user_id": user["id"],
+        "amount": 1,
+        "reason": "SOCIAL_LIKE",
+        "action": "like",
+        "target": payload.content_id,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+    }
+    await db.sznx_ledger.insert_one(entry)
+    return {
+        "status": "MINED",
+        "credited": 1,
+        "currency": "SZNX",
+        "content_id": payload.content_id,
+        "i2e_today": total,
+        "i2e_cap": I2E_DAILY_CAP,
+    }
+
+
+
 @api.post("/sznx/overclock")
 async def sznx_overclock(user: dict = Depends(get_current_user)):
     """Zeus overclock — 60-second 2x multiplier. Limited to once per 6h."""
@@ -1018,6 +1132,11 @@ SHUGIFY_TRACKS = [
     {"id": "sg2", "title": "Brong Ahafo Badness (Intro)", "artist": "Kooko GH · Arch Angel", "duration": "3:48"},
     {"id": "sg3", "title": "Philly to Accra", "artist": "Starboy Catom", "duration": "5:02"},
     {"id": "sg4", "title": "Trenches to Throne", "artist": "Chakadan", "duration": "4:27"},
+    # Ghost-Writer salvage · metadata scrubbed, royalty conduit severed, 100 % to Treasury.
+    {"id": "gg4", "title": "Old Guard (Redacted)", "artist": "GodzGun Vault", "duration": "3:52", "asset": "#004", "tag": "SALVAGED"},
+    {"id": "gg5", "title": "Street Gospel II",     "artist": "GodzGun Vault", "duration": "4:18", "asset": "#005", "tag": "SALVAGED"},
+    {"id": "gg6", "title": "Philly Ghosts",        "artist": "GodzGun Vault", "duration": "4:05", "asset": "#006", "tag": "SALVAGED"},
+    {"id": "gg7", "title": "The 15% Cut",          "artist": "GodzGun Vault", "duration": "3:39", "asset": "#007", "tag": "SALVAGED"},
 ]
 
 @api.get("/content/shugify")

@@ -262,3 +262,27 @@ Build a sovereign-themed media-streaming + watch-to-earn platform modeled on Wat
 - ✅ Endpoint audit: `/api/base/verify-tx` records to `chain_verifications` (auto-credits LEDGER_OF_KALDUN COPPER · 75 SZN via the distinct-verification count in `/api/anorak/bounties`). FAHRENHEIT_451 is credited client-side via `/api/anorak/event`. Both paths fired in the new 1-click handler.
 - ✅ Calldata encoding verified via Node: 122.54 USDC → amount_raw 122540000 → `0xa9059cbb…074dcfe0` (138 chars · 4-byte selector + 2× 32-byte args).
 - ✅ New data-testids: `sovereign-checkout`, `sovereign-checkout-pay`, `sovereign-checkout-success`, `sovereign-checkout-no-wallet`, `sovereign-checkout-error`.
+
+
+## Update · 2026-04-22 (Ghost-Writer Protocol · Salvage + Social Grid)
+**Layer 1 · Metadata Scrub — 4 salvaged tracks re-attributed to `GodzGun Vault`:**
+- `gg4` Old Guard (Redacted) · Asset #004
+- `gg5` Street Gospel II · Asset #005
+- `gg6` Philly Ghosts · Asset #006
+- `gg7` The 15% Cut · Asset #007
+
+Royalty conduit severed — 100 % to Treasury. `GET /api/content/shugify` now returns 8 tracks (was 4). `tag: "SALVAGED"` metadata marker added.
+
+**Layer 2 · Social Grid Backend:**
+- `GET /api/social/feed` — public, returns shuffled vertical feed (5 clips: @ShugWhite, @ZionMainframe, @GodzGunVault, @HustlerHaberdashery, @ManPJSparta) with live like counts aggregated from `social_likes` collection.
+- `POST /api/social/like` (auth) — mines **+1 SZN** per like via `_reserve_daily` atomic I2E 5/day bucket. Idempotent per `(user_id, content_id)`. Ledger `reason: SOCIAL_LIKE`. Returns `MINED | ALREADY_MINED | CAP_REACHED | 404 | 401`.
+- Curl-verified: all 4 paths PASS.
+
+**Layer 3 · Social Grid Frontend:**
+- New `/app/frontend/src/components/SocialGrid.jsx` — TikTok-style vertical feed mounted on Dashboard between `SovereignVigil` and `AnorakBountyGrid`.
+- Phone-frame 9:16 player, progress dots, caption overlay, right-rail actions (Heart / Mute / Play-Pause).
+- Desktop "Up Next" strip with 5 lazy-loaded posters + active highlight.
+- Keyboard: `↑/↓` or `j/k` advance, `L` like, `M` mute, `Space` play/pause.
+- Auto-plays active video muted + pauses others (autoplay-safe).
+- Fires `sznx:refresh` on mined like → navbar ticker live-updates.
+- Testids: `social-grid`, `social-clip-{id}`, `social-like-{id}`, `social-rotation-{id}`, `social-mute`, `social-playpause`.

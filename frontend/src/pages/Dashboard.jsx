@@ -16,6 +16,7 @@ import AnorakBountyGrid from "@/components/AnorakBountyGrid";
 import AnorakLeaderboard from "@/components/AnorakLeaderboard";
 import ShugConstitutionWidget from "@/components/ShugConstitutionWidget";
 import SovereignVigil from "@/components/SovereignVigil";
+import SocialGrid from "@/components/SocialGrid";
 import { useAuth } from "@/context/AuthContext";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
@@ -154,6 +155,9 @@ export default function Dashboard() {
 
       {/* Sovereign Vigil · Dead Man's Switch */}
       <SovereignVigil />
+
+      {/* Social Grid · Ghost-Writer vertical feed */}
+      <SocialGrid />
 
       {/* Anorak Protocol · Dystopian Bounty Grid */}
       <AnorakBountyGrid />
