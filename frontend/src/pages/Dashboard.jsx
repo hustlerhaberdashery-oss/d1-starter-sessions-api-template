@@ -15,6 +15,7 @@ import CronosVerifyWidget from "@/components/ChainVerifyWidget";
 import AnorakBountyGrid from "@/components/AnorakBountyGrid";
 import AnorakLeaderboard from "@/components/AnorakLeaderboard";
 import ShugConstitutionWidget from "@/components/ShugConstitutionWidget";
+import SovereignVigil from "@/components/SovereignVigil";
 import { useAuth } from "@/context/AuthContext";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
@@ -150,6 +151,9 @@ export default function Dashboard() {
 
       {/* S.H.U.G. Constitution · Ultron Prime */}
       <ShugConstitutionWidget />
+
+      {/* Sovereign Vigil · Dead Man's Switch */}
+      <SovereignVigil />
 
       {/* Anorak Protocol · Dystopian Bounty Grid */}
       <AnorakBountyGrid />
