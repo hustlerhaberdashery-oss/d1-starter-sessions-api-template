@@ -251,3 +251,14 @@ Build a sovereign-themed media-streaming + watch-to-earn platform modeled on Wat
 - **~~P1 · USDC Base on Landing Shop~~** ✅ SHIPPED.
 - **P2 remaining**: Social Grid (internal TikTok), Bluesky auto-post, Constitution WebSocket, Decree-scrubber cron, server.py modularization (2038 lines).
 - **Blocked**: M-Pesa Daraja Go-Live keys (user), X API Basic $100/mo upgrade (user).
+
+
+## Update · 2026-04-22 (SovereignCheckout · 1-Click Injected Wallet)
+- ✅ New component `/app/frontend/src/components/checkout/SovereignCheckout.jsx` — one-click USDC checkout via injected wallet (Coinbase Wallet / MetaMask / Rainbow-browser).
+- ✅ Flow: detect `window.ethereum` → `eth_requestAccounts` → `wallet_switchEthereumChain`→Base (0x2105) with add-chain fallback → builds raw ERC-20 `transfer(address,uint256)` calldata (selector `0xa9059cbb` + 32-byte padded treasury + 32-byte padded amount in 6-decimal USDC units using BigInt, no float drift) → `eth_sendTransaction` to USDC contract `0x8335…2913` → polls `/api/base/verify-tx` up to 10× at 2.5s → on success auto-fires `/api/anorak/event { type: shopify_purchase }` (credits FAHRENHEIT_451 JADE) + dispatches `anorak:refresh`.
+- ✅ Injected as the **Sovereign Rail · 1-Click Wallet** block at the top of `UsdcBaseCheckoutModal`, above the manual copy-address/paste-tx fallback. Users with wallets get one click; users without get the existing fallback — no regression.
+- ✅ Auto chain-switch to Base Mainnet; graceful "no wallet detected" state with Coinbase Wallet + MetaMask install links.
+- ✅ Auth/ARIA: aria-label, disabled-while-busy, BaseScan link on success, toast on sign + confirm.
+- ✅ Endpoint audit: `/api/base/verify-tx` records to `chain_verifications` (auto-credits LEDGER_OF_KALDUN COPPER · 75 SZN via the distinct-verification count in `/api/anorak/bounties`). FAHRENHEIT_451 is credited client-side via `/api/anorak/event`. Both paths fired in the new 1-click handler.
+- ✅ Calldata encoding verified via Node: 122.54 USDC → amount_raw 122540000 → `0xa9059cbb…074dcfe0` (138 chars · 4-byte selector + 2× 32-byte args).
+- ✅ New data-testids: `sovereign-checkout`, `sovereign-checkout-pay`, `sovereign-checkout-success`, `sovereign-checkout-no-wallet`, `sovereign-checkout-error`.

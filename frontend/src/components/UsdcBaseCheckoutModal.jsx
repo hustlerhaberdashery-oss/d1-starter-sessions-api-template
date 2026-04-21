@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { X, Copy, Check, ExternalLink, Zap } from "lucide-react";
 import { toast } from "sonner";
+import SovereignCheckout from "@/components/checkout/SovereignCheckout";
 
 /**
  * UsdcBaseCheckoutModal
@@ -133,6 +134,35 @@ export default function UsdcBaseCheckoutModal({ product, onClose, onVerified }) 
           </div>
         ) : info?.treasury_evm ? (
           <>
+            {/* Sovereign Rail · 1-click injected wallet */}
+            <div className="mt-5 rounded-md border border-[#0052FF]/40 bg-gradient-to-br from-[#0052FF]/10 to-transparent p-4">
+              <div className="text-[10px] uppercase tracking-[0.3em] text-[#4D8BFF] font-bold mb-3 flex items-center justify-between">
+                <span>Sovereign Rail · 1-Click Wallet</span>
+                <span className="text-[9px] text-white/40 font-mono normal-case tracking-normal">gas &lt;$0.01</span>
+              </div>
+              <SovereignCheckout
+                product={product}
+                treasury={info.treasury_evm}
+                onSuccess={(hash) => {
+                  // Surface the successful tx inside the parent result state so
+                  // BaseScan link appears in the main modal as well.
+                  setResult({
+                    verified: true,
+                    chain: "Base Mainnet",
+                    token: "USDC",
+                    tx_hash: hash,
+                    amount: (product?.price || "").replace(/[^\d.]/g, "") || "—",
+                    block_number: "—",
+                    from: "",
+                    to: info.treasury_evm,
+                  });
+                }}
+              />
+              <div className="mt-3 text-center text-[9px] uppercase tracking-[0.3em] text-white/30 font-mono">
+                or paste a tx hash manually ↓
+              </div>
+            </div>
+
             {/* Step 1 — send USDC */}
             <div className="mt-5 rounded-md border border-white/10 bg-black/40 p-4">
               <div className="text-[10px] uppercase tracking-[0.3em] text-[#9CC2D8] font-bold mb-2">
