@@ -30,6 +30,7 @@ export default function SznxRadioPlayer() {
   const [idx, setIdx] = useState(0);
   const [listeners, setListeners] = useState(2674);
   const [startedAt, setStartedAt] = useState(null);
+  const [activeMs, setActiveMs] = useState(0); // cumulative ACTIVE listening time
   const [sznxMeter, setSznxMeter] = useState(0);
   const timeoutRef = useRef(null);
 
