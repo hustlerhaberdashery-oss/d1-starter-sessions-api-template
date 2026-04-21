@@ -192,9 +192,16 @@ Build a sovereign-themed media-streaming + watch-to-earn platform modeled on Wat
 - ✅ Verified live: Oracle returns *"Man PJ Sparta leads. Kooko GH rides co-lead. Arch Angel, Chakadan, Starboy Catom — the cast locked in by Hustler Haberdashery LLC."*
 
 ## Backlog Update
+- **~~P1 · Cast Grid~~** ✅ SHIPPED 2026-04-21 (iter 10).
 - **~~P1 · SZNX Radio Jammer + L2E~~** ✅ SHIPPED 2026-04-21 (iter 9).
-- **On-platform choices**: Sovereign Vigil · Social Grid · Bluesky auto-post · WebSocket live push for Constitution · more hidden Oracle frequencies · Cast Grid landing section · Decree-scrubber cron.
+- **On-platform choices**: Sovereign Vigil · Social Grid · Bluesky auto-post · WebSocket live push for Constitution · more hidden Oracle frequencies · Tier-aware jammer (Basic hit wall / Sovereign + Elite uncapped) · Decree-scrubber cron.
 - **Off-platform**: expose EC2 Vassal /status JSON · M-Pesa Go-Live · post Decree via intent URL · X API Basic upgrade.
+
+## Update · 2026-04-21 (Cast Grid · Landing Roster Surface)
+- ✅ **Backend** `GET /api/content/cast` (public) — returns `{production: "Hustler Haberdashery LLC", cast: [...5 items]}` with id, name, role, seat, origin, bio, signature_track, image, accent hex.
+- ✅ **Frontend** `CastGrid` — new landing section mounted BEFORE `#shugify`. Eyebrow "The Roster · Active Signal" + H2 "The Cast". Responsive grid (2/3/5 cols mobile/md/lg). Each card: lazy-loaded unsplash poster with hover scale-105, gradient-to-t overlay, accent stripe (left edge in brand color), seat badge (top-right), name + role eyebrow, origin line with MapPin, 4-line clamped bio, "Tune In" CTA that smooth-scrolls to `#shugify`.
+- ✅ Testids wired: `cast-grid-section`, `cast-card-{id}`, `cast-tune-in-{id}` for pj-sparta, kooko-gh, arch-angel, chakadan, starboy-catom.
+- ✅ Testing: iter 10 · backend 11/11 + frontend 11/11 PASS. One image URL swap applied post-review (chakadan poster → stable unsplash asset). No regressions.
 
 ## Update · 2026-04-21 (SZNX Radio · 15-min Jammer + Listen-to-Earn L2E)
 - ✅ **Backend** `POST /api/sznx/radio-ping` — credits 1 SZN per ping into `sznx_ledger` as `LISTEN_TO_EARN` with full track metadata. Shares the atomic W2E daily-cap bucket (20 SZN/day total across W2E + L2E). Server-side 9-min cooldown (429) hardening prevents client bypass.

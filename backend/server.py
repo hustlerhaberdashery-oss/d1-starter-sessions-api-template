@@ -515,7 +515,7 @@ CAST_ROSTER = [
         "origin": "Accra",
         "bio": "Trench poet. Chakadan's verses are receipts from the block — the Accra Chapter's ledger, spoken aloud.",
         "signature_track": "sg4",
-        "image": "https://images.unsplash.com/photo-1530512621080-b3ba2a48b7e4?w=900",
+        "image": "https://images.unsplash.com/photo-1488161628813-04466f872be2?w=900",
         "accent": "#29ABE2",
     },
     {
