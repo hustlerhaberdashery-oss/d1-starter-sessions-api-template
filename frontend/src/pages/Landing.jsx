@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import Navbar from "@/components/Navbar";
 import SovereignSeal from "@/components/SovereignSeal";
 import LandingT1000Ribbon from "@/components/LandingT1000Ribbon";
+import CastGrid from "@/components/CastGrid";
 import { api } from "@/lib/api";
 import {
   Play, Info, Plus, Radio, Tv, ShoppingBag, Music, Headphones, ShieldCheck, Ban,
@@ -198,6 +199,9 @@ export default function Landing() {
           })}
         </div>
       </Section>
+
+      {/* ──────────────── THE CAST ──────────────── */}
+      <CastGrid />
 
       {/* ──────────────── SHUGIFY ──────────────── */}
       <Section id="shugify" eyebrow="Shugify" title="Sound from the Stack" subtitle="Brong Ahafo originals, DJ mixes, and street gospel radio — produced by Hustler Haberdashery LLC.">

@@ -473,6 +473,68 @@ ZION_POSTERS = [
 async def zion():
     return {"posters": ZION_POSTERS}
 
+CAST_ROSTER = [
+    {
+        "id": "pj-sparta",
+        "name": "Man PJ Sparta",
+        "role": "Lead · Brong Ahafo Badness",
+        "seat": 12,
+        "origin": "Accra · Brong-Ahafo",
+        "bio": "The blade of the empire. PJ Sparta writes the streets into scripture — first-chair lead on Brong Ahafo Badness, broadcasting from the frontline to the throne.",
+        "signature_track": "sg2",
+        "image": "https://images.unsplash.com/photo-1603415526960-f7e0328c63b1?w=900",
+        "accent": "#E50914",
+    },
+    {
+        "id": "kooko-gh",
+        "name": "Kooko GH",
+        "role": "Co-Lead · GodzGun Records",
+        "seat": 13,
+        "origin": "Kumasi",
+        "bio": "Sound architect. Kooko GH rides the co-lead chair, pressing every syllable through the GodzGun Records arsenal. The rotation doesn't spin without his co-sign.",
+        "signature_track": "sg2",
+        "image": "https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?w=900",
+        "accent": "#F5C518",
+    },
+    {
+        "id": "arch-angel",
+        "name": "Arch Angel",
+        "role": "Cast · Ghana Theatre",
+        "seat": 18,
+        "origin": "Takoradi",
+        "bio": "High-frequency presence. Arch Angel holds the air — half preacher, half predator. Every scene he walks into recalibrates to his cadence.",
+        "signature_track": "sg4",
+        "image": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=900",
+        "accent": "#22C55E",
+    },
+    {
+        "id": "chakadan",
+        "name": "Chakadan",
+        "role": "Cast · Accra Chapter",
+        "seat": 19,
+        "origin": "Accra",
+        "bio": "Trench poet. Chakadan's verses are receipts from the block — the Accra Chapter's ledger, spoken aloud.",
+        "signature_track": "sg4",
+        "image": "https://images.unsplash.com/photo-1530512621080-b3ba2a48b7e4?w=900",
+        "accent": "#29ABE2",
+    },
+    {
+        "id": "starboy-catom",
+        "name": "Starboy Catom",
+        "role": "Cast · Philly Node",
+        "seat": 20,
+        "origin": "Philadelphia",
+        "bio": "The transatlantic bridge. Catom carries the Philly Node signal across the Atlantic — the feedback loop between Ghana trenches and American boulevards.",
+        "signature_track": "sg3",
+        "image": "https://images.unsplash.com/photo-1524666041070-9d87656c25bb?w=900",
+        "accent": "#B87333",
+    },
+]
+
+@api.get("/content/cast")
+async def cast_roster():
+    return {"production": "Hustler Haberdashery LLC", "cast": CAST_ROSTER}
+
 SHOPPE_PRODUCTS = [
     {"id": "s1", "title": "HH Signature Hoodie", "price": "$89", "currency": "USDT / M-Pesa / SZN", "image": "https://images.unsplash.com/photo-1711387718409-a05f62a3dc39"},
     {"id": "s2", "title": "Haberdashery Crewneck", "price": "$74", "currency": "USDT / M-Pesa / SZN", "image": "https://images.unsplash.com/photo-1773848091749-c7a0c4c4b851"},
