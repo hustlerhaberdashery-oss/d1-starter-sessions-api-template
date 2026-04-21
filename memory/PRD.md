@@ -136,9 +136,17 @@ Build a sovereign-themed media-streaming + watch-to-earn platform modeled on Wat
 - ✅ New indexes: `user_logins(user_id,date)` unique, `anorak_claims(user_id,bounty_id)` unique, `anorak_events(user_id,type)`.
 - ✅ Testing: 22/22 Anorak pytest passes (`/app/backend/tests/test_anorak_protocol.py`); 63/65 overall (2 pre-existing stale shoppe assertions unrelated).
 
+## Update · 2026-04-21 (Anorak Protocol · Dystopian Bounty Grid UI)
+- ✅ **AnorakBountyGrid** — Dashboard section rendering all 6 bounty cards with key-colored borders (Copper/Jade/Crystal), per-bounty progress bar, Claim / Consult-Oracle / Hint states, lock overlay when key prerequisites are missing.
+- ✅ **Key Inventory Chips** — Copper/Jade/Crystal + total Bounty SZN counter in the bounty grid header (`data-testid=anorak-key-chip-{copper|jade|crystal}`).
+- ✅ **GhostOracleModal** — glassmorphic modal with hourly countdown (MM:SS), channel-tagged riddle, answer input, auto-refetch when countdown rolls over to 00:00.
+- ✅ **AnorakLeaderboard** — Top 10 Gunters widget with gold-highlight on the current user's row, 30s auto-poll, listens to anorak:refresh event.
+- ✅ **T-1000 Rank Morph** — phase-2 status line dynamically reads the viewer's leaderboard position: `SOVEREIGN RANK #1 · THRONE HELD`, `HIGH COUNCIL · RANK #x`, `GUNTER · RANK #x OF 10`, or `THRONE HELD BY {handle} · HUNT OPEN` when the viewer is off-board. Phase-2 duration extended to ~2.1s for readability.
+- ✅ **Acquire Artifact** action wired into the Shopify module — clicking on a product logs an `anorak_events.shopify_purchase` event which drives FAHRENHEIT_451 progress and opens the live Shopify product page.
+- ✅ Testing: frontend testing agent · 12/12 acceptance criteria pass (iter 5). Full happy-path COPPER → JADE → CRYSTAL (+653 SZN) traced end-to-end on the public preview URL.
+
 ## Backlog Update
-- **P1 · Anorak Protocol FRONTEND** — Dystopian Bounty Grid on Dashboard, Key inventory (Copper/Jade/Crystal), Leaderboard widget, Ghost Oracle modal, T-1000 morph based on top-rank.
-- **P2 · "Pay with USDC on Base" checkout** on each Shopify product (wire Base L2 treasury + tx verify).
+- **P2 · "Pay with USDC on Base" checkout** on each Shopify product (wire Base L2 treasury + tx verify into the Acquire Artifact button).
 - **P2 · Sovereign Vigil** (emergency alert), **Social Grid** (vertical video feed), **EC2 RTMP ingest**.
 - **BLOCKED · X (Twitter) Decree posting** — awaiting X_API_KEY, X_API_SECRET, X_ACCESS_TOKEN, X_ACCESS_TOKEN_SECRET.
 - **BLOCKED · M-Pesa fiat onramp** — awaiting MPESA_CONSUMER_KEY, MPESA_CONSUMER_SECRET, MPESA_SHORTCODE, MPESA_PASSKEY.

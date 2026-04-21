@@ -11,14 +11,20 @@ export default function GhostOracleModal({ onClose, onSolved }) {
   const [busy, setBusy] = useState(false);
   const [countdown, setCountdown] = useState(null);
 
-  useEffect(() => {
-    api.get("/anorak/oracle").then((r) => setOracle(r.data)).catch(() => {});
-  }, []);
+  const loadOracle = () => api.get("/anorak/oracle").then((r) => setOracle(r.data)).catch(() => {});
+
+  useEffect(() => { loadOracle(); }, []);
 
   useEffect(() => {
     if (!oracle?.rotates_at) return;
     const tick = () => {
       const left = Math.max(0, Math.floor((new Date(oracle.rotates_at).getTime() - Date.now()) / 1000));
+      if (left === 0) {
+        setCountdown("ROTATING…");
+        loadOracle();
+        setAnswer("");
+        return;
+      }
       const mm = String(Math.floor(left / 60)).padStart(2, "0");
       const ss = String(left % 60).padStart(2, "0");
       setCountdown(`${mm}:${ss}`);

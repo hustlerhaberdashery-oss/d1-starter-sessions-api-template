@@ -29,7 +29,7 @@ export default function T1000Intro({ onDone }) {
   useEffect(() => {
     const t1 = setTimeout(() => setPhase(1), 700);
     const t2 = setTimeout(() => setPhase(2), 1700);
-    const t3 = setTimeout(() => { setPhase(3); onDone?.(); }, 2800);
+    const t3 = setTimeout(() => { setPhase(3); onDone?.(); }, 3800);
     return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); };
   }, [onDone]);
 
