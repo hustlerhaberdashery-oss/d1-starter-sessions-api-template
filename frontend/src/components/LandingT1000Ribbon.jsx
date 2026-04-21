@@ -69,7 +69,7 @@ export default function LandingT1000Ribbon() {
           {leader ? (
             <span className="text-white truncate" data-testid="ribbon-leader-handle">
               THRONE · <span className="text-[#F5C518]">{leader.handle}</span>
-              <span className="text-white/50 ml-2">· {leader.total_szn} SZN · {leader.anorak_keys} KEYS</span>
+              <span className="text-white/50"> &nbsp;·&nbsp; {leader.total_szn} SZN &nbsp;·&nbsp; {leader.anorak_keys} KEYS</span>
             </span>
           ) : (
             <span className="text-white/60">HUNT OPEN · NO HOLDER</span>

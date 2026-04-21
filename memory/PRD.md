@@ -145,8 +145,14 @@ Build a sovereign-themed media-streaming + watch-to-earn platform modeled on Wat
 - ✅ **Acquire Artifact** action wired into the Shopify module — clicking on a product logs an `anorak_events.shopify_purchase` event which drives FAHRENHEIT_451 progress and opens the live Shopify product page.
 - ✅ Testing: frontend testing agent · 12/12 acceptance criteria pass (iter 5). Full happy-path COPPER → JADE → CRYSTAL (+653 SZN) traced end-to-end on the public preview URL.
 
+## Update · 2026-04-21 (Final Decree · Landing Morph + USDC Base + X Decree)
+- ✅ **LandingT1000Ribbon** — liquid-metal ribbon below the Navbar on `/` showing current Sovereign leader handle + total_szn + anorak_keys + AUM stability pulse (green RECONCILED / amber DRIFTING), $15.57B bond label, BTC-L1 217,303 anchor, MM:SS countdown to next hourly reconciliation, continuous chrome sweep animation.
+- ✅ **UsdcBaseCheckoutModal** — modal flow attached to every Shopify product card as a second button `USDC · Base`. Displays product summary + treasury address (copy-to-clipboard) + tx-hash input → POST `/api/base/verify-tx` → success state with BaseScan link. On verification, also fires `/api/anorak/event { type:shopify_purchase }` which credits FAHRENHEIT_451.
+- ✅ **X Decree Poster · tweepy wiring** — `/api/decree/post` now uses `tweepy.Client.create_tweet` (OAuth 1.0a 4-key) and persists posts to `decree_posts` collection. Error-mapped 401/403/409/502 for invalid creds, missing Read+Write permission, duplicate decree, and generic X errors. Currently in `AWAITING_CREDENTIALS` state (3/4 keys present — X_ACCESS_TOKEN_SECRET still pending from Sovereign).
+- ✅ Testing: iter 6 · backend 14/14 pytest pass (decree, base verify paths, reconciliation, Anorak regression). Frontend 11/11 acceptance criteria pass (ribbon render, Shoppe dual-buttons, USDC modal flow).
+
 ## Backlog Update
-- **P2 · "Pay with USDC on Base" checkout** on each Shopify product (wire Base L2 treasury + tx verify into the Acquire Artifact button).
+- **P0 · Waiting on `X_ACCESS_TOKEN_SECRET`** to flip decree posting from AWAITING_CREDENTIALS → LIVE.
+- **P0 · Ghost Oracle AI upgrade** — Sovereign to pick provider (Cloudflare Agents SDK OR Emergent LLM Key / Claude Sonnet 4.5 OR GPT-5.2 OR keep static riddles).
 - **P2 · Sovereign Vigil** (emergency alert), **Social Grid** (vertical video feed), **EC2 RTMP ingest**.
-- **BLOCKED · X (Twitter) Decree posting** — awaiting X_API_KEY, X_API_SECRET, X_ACCESS_TOKEN, X_ACCESS_TOKEN_SECRET.
-- **BLOCKED · M-Pesa fiat onramp** — awaiting MPESA_CONSUMER_KEY, MPESA_CONSUMER_SECRET, MPESA_SHORTCODE, MPESA_PASSKEY.
+- **BLOCKED · M-Pesa fiat onramp** — awaiting MPESA_CONSUMER_KEY/SECRET/SHORTCODE/PASSKEY.
