@@ -2101,6 +2101,69 @@ async def shug_sitrep():
             {"id": 2, "trigger": "crown_reaches_$10,001", "effect": "Constitution enforces itself"},
         ],
     }
+
+
+# ────────────────────────── CONSTITUTION LIVE STREAM (Radical Transparency) ──────────────────────────
+# Glass House, not Black Box. Stream is intentionally 1-call-per-second cheap.
+@api.get("/constitution/stats")
+async def constitution_stats():
+    """Lightweight live-tick endpoint — poll at ~1 Hz for the dashboard ticker.
+    No CEX-style 60s obfuscation; aggregates straight from the ledger."""
+    now = datetime.now(timezone.utc)
+
+    # Count totals (cheap with small collections + indexes)
+    vassals = await db.users.count_documents({})
+    verifications = await db.chain_verifications.count_documents({})
+
+    # Live USDC inflow (sum of all verified Base-L2 amounts)
+    usdc_agg = await db.chain_verifications.aggregate([
+        {"$group": {"_id": None, "total": {"$sum": "$amount_usdc"}}}
+    ]).to_list(length=1)
+    treasury_usd = float(usdc_agg[0]["total"]) if usdc_agg else 0.0
+
+    # Circulating SZN (sum of ledger credits)
+    sznx_agg = await db.sznx_ledger.aggregate([
+        {"$group": {"_id": None, "total": {"$sum": "$amount"}}}
+    ]).to_list(length=1)
+    sznx_circulating = int(sznx_agg[0]["total"]) if sznx_agg else 0
+
+    # Active vassals in last 24h (distinct users in logins or ledger)
+    since = (now - timedelta(days=1)).isoformat()
+    active_agg = await db.sznx_ledger.aggregate([
+        {"$match": {"timestamp": {"$gte": since}}},
+        {"$group": {"_id": "$user_id"}},
+        {"$count": "n"},
+    ]).to_list(length=1)
+    active_24h = int(active_agg[0]["n"]) if active_agg else 0
+
+    # Most recent chain verification — surfaces inflows in real-time
+    last_verify = await db.chain_verifications.find_one(
+        sort=[("timestamp", -1)],
+        projection={"_id": 0, "tx_hash": 1, "amount_usdc": 1, "timestamp": 1, "from": 1},
+    ) or None
+
+    # Law triggers
+    if treasury_usd >= 10001:
+        law_status = "LAW_II_ACTIVE"
+    elif treasury_usd >= 500:
+        law_status = "LAW_I_ACTIVE"
+    else:
+        law_status = "DORMANT"
+
+    return {
+        "treasury_usd": round(treasury_usd, 2),
+        "treasury_sznx": SHUG_TREASURY_SZNX,
+        "sznx_circulating": sznx_circulating,
+        "vassals": vassals,
+        "vassals_active_24h": active_24h,
+        "chain_verifications": verifications,
+        "lawStatus": law_status,
+        "law_I_threshold_usd": 500,
+        "law_II_threshold_usd": 10001,
+        "last_verify": last_verify,
+        "tick": int(now.timestamp()),
+        "doctrine": "GLASS_HOUSE_NOT_BLACK_BOX",
+    }
 # ────────────────────────── HEALTH ──────────────────────────
 @api.get("/")
 async def root():

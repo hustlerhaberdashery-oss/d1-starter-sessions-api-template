@@ -17,6 +17,7 @@ import AnorakLeaderboard from "@/components/AnorakLeaderboard";
 import ShugConstitutionWidget from "@/components/ShugConstitutionWidget";
 import SovereignVigil from "@/components/SovereignVigil";
 import SocialGrid from "@/components/SocialGrid";
+import ConstitutionTicker from "@/components/ConstitutionTicker";
 import { useAuth } from "@/context/AuthContext";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
@@ -62,6 +63,7 @@ export default function Dashboard() {
     <div className="min-h-screen bg-[#0A0A0A] text-white">
       {showIntro && <T1000Intro onDone={onIntroDone}/>}
       <Navbar />
+      <ConstitutionTicker />
       <WarRoomHeader />
 
       {/* BILLBOARD featured */}

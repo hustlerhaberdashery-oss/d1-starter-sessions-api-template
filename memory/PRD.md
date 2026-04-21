@@ -286,3 +286,17 @@ Royalty conduit severed — 100 % to Treasury. `GET /api/content/shugify` now re
 - Auto-plays active video muted + pauses others (autoplay-safe).
 - Fires `sznx:refresh` on mined like → navbar ticker live-updates.
 - Testids: `social-grid`, `social-clip-{id}`, `social-like-{id}`, `social-rotation-{id}`, `social-mute`, `social-playpause`.
+
+
+## Update · 2026-04-22 (Constitution Live Stream · Glass House Doctrine)
+**Radical Transparency — CEX 60s-delay obfuscation replaced with ~1.5s polling tape.**
+
+- ✅ **Backend** `GET /api/constitution/stats` (public, cheap): `treasury_usd` (sum of verified `chain_verifications.amount_usdc`), `treasury_sznx`, `sznx_circulating` (ledger sum), `vassals` (user count), `vassals_active_24h` (distinct ledger users 24h), `chain_verifications`, `lawStatus` (DORMANT / LAW_I_ACTIVE ≥$500 / LAW_II_ACTIVE ≥$10,001), `last_verify` (BaseScan-linkable), `tick`, `doctrine: "GLASS_HOUSE_NOT_BLACK_BOX"`.
+- ✅ **Frontend hook** `/app/frontend/src/hooks/useConstitutionStream.js` — zero-dep polling (no SWR), 1.5s interval, pauses when `document.hidden`, exposes `changed.*` diff flags for flash animation.
+- ✅ **Frontend component** `/app/frontend/src/components/ConstitutionTicker.jsx` mounted atop Dashboard between `Navbar` and `WarRoomHeader`:
+  - Emerald "GLASS HOUSE · LIVE FEED" pulse (left)
+  - 4 live metrics: Treasury / Vassals+24h-active / SZN Circ. / Verifies (center) — flash via `scale-[1.04]` on diff
+  - Law-status pill (right): gold+pulse for LAW II, red+pulse for LAW I, neutral for dormant; container tint shifts accordingly
+  - "Last Inflow" line with BaseScan link auto-surfaces when a verify exists
+- ✅ Zero sockets/servers, zero new npm deps. Testids: `constitution-ticker`, `constitution-ticker-tape`, `ticker-treasury`, `ticker-vassals`, `ticker-sznx`, `ticker-verifies`, `ticker-law-status`, `ticker-last-verify`.
+- ✅ Verified live: all 4 metrics populate, law pill reads `SYSTEM NORMAL` (treasury $0 < $500).
