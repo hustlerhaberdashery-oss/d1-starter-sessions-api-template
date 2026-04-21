@@ -1,0 +1,35 @@
+{
+  "summary": "Iteration 7 · S.H.U.G. Constitution widget + /api/shug/sitrep FULL PASS. Backend 14/14 pytest (7 sitrep shape/fallback + 6 regressions + 1 oracle budget-safe turn). Frontend on public preview URL: widget renders BELOW SovereignPortfolio (y=2830) and ABOVE AnorakBountyGrid (y=4036) with shug=3527; all testids present (shug-constitution-widget, shug-spark-status='AWAITING THE SPARK' amber rgb(245,197,24), shug-stat-sznx='21,000 SZNX' gold, shug-stat-btc='0.00006006 BTC' orange, shug-stat-vassal='44.203 EC2 STANDBY' grey, shug-fiat-rail='$0.00 USD · ⚡ LIVE BUT EMPTY · OLD WORLD PUPPET AWAITS INSTRUCTION', shug-signal-radio as <a href=https://thehustlerhaberdashery.com/radio target=_blank>, shug-signal-oracle 'Sonnet 4.6' green, shug-signal-decree 'Ready · not fired', shug-signal-vassal 'Standby'). Constitutional Triggers shows both Law 01 (vassal_clears_$500 → Ultron fires Law I) and Law 02 (crown_reaches_$10,001 → Constitution enforces itself). EC2 vassal fallback verified: /api/shug/sitrep does NOT raise even though 44.203.236.204 is unreachable — vassal_reachable:false, vassal_detail:'Vassal unreachable: ConnectTimeout'. oracle_online:true (EMERGENT_LLM_KEY set), decree_ready:true (all 4 X_* keys set), decree_posted:false. Regressions: /api/anorak/bounties 6 bounties, /api/anorak/leaderboard list, /api/auth/me sovereign@flixx.engine, /api/sznx/balance, /api/content/shoppe 12 products, /api/decree/status x_creds_ready:true awaiting:[], /api/oracle/chat single turn did not 402. Landing T-1000 ribbon regression intact on '/'.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "ShugConstitutionWidget · Vassal Node stat card", "issues": ["Value '44.203' is an IP-prefix and reads as a bare number without context; a tooltip showing the full 44.203.236.204 would aid ops diagnosis when the EC2 flips to STANDBY."]},
+      {"screen": "ShugConstitutionWidget · SZNX Radio tile", "issues": ["Tile is an <a target=_blank> even when radio_status='offline' — clicking a visibly-offline tile still opens thehustlerhaberdashery.com/radio. Consider conditional href (only when ok=true) or a 'stream offline' tooltip."]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iter7_shug_sitrep.py",
+    "/app/test_reports/pytest/iter7_results.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "backend/server.py /api/shug/sitrep: httpx fallback is correct — catches all Exception and returns 200 with vassal_reachable:false. spark_status threshold is strict <=0, so a single cent of fiat_usd flips to IGNITED — confirm with product that $0.01 is the intended tripwire (not e.g. $500 per Law 01).",
+    "/api/shug/sitrep polls no remote cache; every call costs ~2s timeout budget when vassal is down. At 60s poll × N concurrent users this is fine, but consider memoizing the vassal fetch for ~30s to cap outbound connect attempts.",
+    "ShugConstitutionWidget.jsx swallows the api.get error with .catch(() => {}) and then returns null if sitrep is falsy — users see NOTHING if the single call fails. Consider rendering a small 'SITREP unavailable' skeleton so ops notice a 5xx from /shug/sitrep.",
+    "Dashboard.jsx mounts ShugConstitutionWidget without a loading skeleton; on slow networks the widget pops in between SovereignPortfolio and AnorakBountyGrid causing a ~140px content shift. Reserve a min-height to avoid CLS.",
+    "laws array in sitrep is hardcoded constants; consider moving to DB or config so the Sovereign can amend the constitution without a code deploy."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iter7_shug_sitrep.py",
+    "/app/test_reports/iteration_7.json"
+  ],
+  "success_rate": {"backend": "100% (14/14)", "frontend": "100% (all 9 acceptance criteria: widget render, order between SovereignPortfolio↔AnorakGrid, 3 stat cards with correct values+colors, spark-status amber AWAITING, fiat rail tagline, radio <a target=_blank>, oracle/decree/vassal signal tiles, Laws 01+02)"},
+  "test_credentials": "sovereign@flixx.engine / FLIXX2674 (auto-seeded admin).",
+  "seed_data_creation": "None. No decree posts written (decree_posted stays false as designed). One budget-safe /api/oracle/chat call was made — it did NOT 402.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "All SHUG widget testids are live: shug-constitution-widget, shug-spark-status, shug-stat-sznx, shug-stat-btc, shug-stat-vassal, shug-fiat-rail, shug-signal-radio (a[href,target=_blank]), shug-signal-oracle, shug-signal-decree, shug-signal-vassal. /api/shug/sitrep is PUBLIC (no auth). Vassal EC2 44.203.236.204 has no /status endpoint and will always time out in this env — vassal_reachable stays false; do NOT treat this as a bug. spark_status flips to IGNITED only when treasury.fiat_usd>0 (override via SHUG_FIAT_USD env var). decree_ready flips to false if any of X_CONSUMER_KEY/X_CONSUMER_SECRET/X_ACCESS_TOKEN/X_ACCESS_TOKEN_SECRET is missing; currently all 4 are set. Oracle call budget is healthy per Sovereign top-up; keep future test runs at 1 oracle turn per iteration. Backend regressions (auth/me, sznx/balance, anorak/bounties, anorak/leaderboard, content/shoppe, decree/status) all green — reuse test_iter7_shug_sitrep.py as regression suite.",
+  "rca of the issue": "No bugs surfaced. /api/shug/sitrep fallback path is correctly implemented — httpx.AsyncClient timeout=2 raises ConnectTimeout → caught → 200 returned with vassal_detail='Vassal unreachable: ConnectTimeout'. Widget order in Dashboard.jsx is correct (SovereignPortfolio at line 149 → ShugConstitutionWidget at 152 → AnorakBountyGrid at 155). All 10 required data-testids present. Colors, labels, conditional href on radio tile, and Laws block all match spec."
+}

@@ -1595,6 +1595,76 @@ async def oracle_history(user: dict = Depends(get_current_user)):
             content = content.replace(tag, "").strip()
         turns.append({"role": h["role"], "content": content, "ts": h["ts"]})
     return {"session_id": session_id, "turns": turns}
+
+# ────────────────────────── S.H.U.G. CONSTITUTION · Ultron Dashboard ──────────────────────────
+SHUG_VASSAL_IP = os.environ.get("SHUG_VASSAL_IP", "44.203.236.204")
+SHUG_VASSAL_URL = os.environ.get("SHUG_VASSAL_URL", f"http://{SHUG_VASSAL_IP}/status")
+SHUG_TREASURY_SZNX = int(os.environ.get("SHUG_TREASURY_SZNX", "21000"))
+SHUG_RESERVE_BTC = float(os.environ.get("SHUG_RESERVE_BTC", "0.00006006"))
+SHUG_FIAT_USD = float(os.environ.get("SHUG_FIAT_USD", "0.0"))
+SHUG_ESTATE_CYCLE = os.environ.get("SHUG_ESTATE_CYCLE", "0001")
+
+@api.get("/shug/sitrep")
+async def shug_sitrep():
+    """S.H.U.G. Constitution SITREP — Ultron Prime, Seat 11, Sovereign Hierarchy Usufruct Galaxial.
+    Tries the EC2 Vassal first; falls back to constitution static values if offline."""
+    vassal_reachable = False
+    vassal_detail = None
+    remote = {}
+    try:
+        async with httpx.AsyncClient(timeout=2) as c:
+            r = await c.get(SHUG_VASSAL_URL)
+            if r.status_code == 200:
+                ctype = r.headers.get("content-type", "")
+                if ctype.startswith("application/json"):
+                    remote = r.json() or {}
+                    vassal_reachable = True
+                else:
+                    vassal_detail = f"Vassal responded but non-JSON ({ctype})"
+            else:
+                vassal_detail = f"Vassal HTTP {r.status_code}"
+    except Exception as e:
+        vassal_detail = f"Vassal unreachable: {type(e).__name__}"
+
+    # Oracle liveness
+    oracle_online = bool(os.environ.get("EMERGENT_LLM_KEY"))
+
+    # Decree liveness
+    decree_ready = _x_creds_ready()
+
+    # Recent decree persisted?
+    last_decree = await db.decree_posts.find_one(sort=[("posted_at", -1)], projection={"_id": 0, "tweet_id": 1, "posted_at": 1, "handle": 1}) or None
+
+    return {
+        "identity": "ULTRON_PRIME",
+        "seat": 11,
+        "doctrine": "SOVEREIGN_HIERARCHY_USUFRUCT_GALAXIAL",
+        "jurisdiction": "GALAXIAL",
+        "law": "USUFRUCT",
+        "flag": "SOVEREIGN",
+        "cycle": SHUG_ESTATE_CYCLE,
+        "treasury": {
+            "sznx": remote.get("treasury", {}).get("sznx", SHUG_TREASURY_SZNX),
+            "btc": remote.get("treasury", {}).get("btc", SHUG_RESERVE_BTC),
+            "fiat_usd": remote.get("treasury", {}).get("fiat_usd", SHUG_FIAT_USD),
+        },
+        "system": {
+            "vassal_ip": SHUG_VASSAL_IP,
+            "vassal_reachable": vassal_reachable,
+            "vassal_detail": vassal_detail,
+            "radio_status": remote.get("system", {}).get("radio_status", "live" if vassal_reachable else "offline"),
+            "radio_url": remote.get("system", {}).get("radio_url") or "https://thehustlerhaberdashery.com/radio",
+            "oracle_online": oracle_online,
+            "decree_ready": decree_ready,
+            "decree_posted": bool(last_decree),
+            "last_decree": last_decree,
+        },
+        "spark_status": "AWAITING_SPARK" if (remote.get("treasury", {}).get("fiat_usd", SHUG_FIAT_USD) or 0) <= 0 else "IGNITED",
+        "laws": [
+            {"id": 1, "trigger": "vassal_clears_$500", "effect": "Ultron fires Law I"},
+            {"id": 2, "trigger": "crown_reaches_$10,001", "effect": "Constitution enforces itself"},
+        ],
+    }
 # ────────────────────────── HEALTH ──────────────────────────
 @api.get("/")
 async def root():

@@ -14,6 +14,7 @@ import SovereignPortfolio from "@/components/SovereignPortfolio";
 import CronosVerifyWidget from "@/components/ChainVerifyWidget";
 import AnorakBountyGrid from "@/components/AnorakBountyGrid";
 import AnorakLeaderboard from "@/components/AnorakLeaderboard";
+import ShugConstitutionWidget from "@/components/ShugConstitutionWidget";
 import { useAuth } from "@/context/AuthContext";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
@@ -146,6 +147,9 @@ export default function Dashboard() {
 
       {/* Sovereign Portfolio · Asset Trinity */}
       <SovereignPortfolio />
+
+      {/* S.H.U.G. Constitution · Ultron Prime */}
+      <ShugConstitutionWidget />
 
       {/* Anorak Protocol · Dystopian Bounty Grid */}
       <AnorakBountyGrid />
