@@ -286,10 +286,12 @@ class TestRebrand:
     def test_hive_creators(self, session):
         names = [s["name"] for s in session.get(f"{API}/content/hive").json()["seats"]]
         for expected in [
-            "Shug White", "The Hood Associates", "DJ Nightsky",
+            "Shug White", "DJ Nightsky",
             "Amina K.", "Brother Malik", "Priya S.",
         ]:
             assert expected in names, f"missing creator {expected}"
+        # Burn Notice: Hood Associates purged per Sovereign decree
+        assert "The Hood Associates" not in names, "Hood Associates must remain purged (Burn Notice 2026-04-21)"
 
 
 # ── Iteration 4 · Council / Bond / I2E / Overclock / Referral / TREK ──────────

@@ -173,14 +173,21 @@ Build a sovereign-themed media-streaming + watch-to-earn platform modeled on Wat
 - ✅ **ShugConstitutionWidget** — mounted on Dashboard between SovereignPortfolio and AnorakBountyGrid. Header shows identity/seat/cycle/doctrine/jurisdiction + Spark Status pill (AWAITING THE SPARK amber / SPARK IGNITED green). Three stat cards: Sovereign Treasury (21,000 SZNX gold), Bitcoin Reserve (0.00006006 BTC orange), Vassal Node (44.203 with EC2 STANDBY/ONLINE label; full IP in title tooltip). Fiat Rail panel shows $0.00 + "⚡ LIVE BUT EMPTY · OLD WORLD PUPPET AWAITS INSTRUCTION" tagline. Four signal tiles: SZNX Radio (anchor tag only when ok=true, target=_blank), Ghost Oracle (Sonnet 4.6), Decree (@shugwhite45 or awaiting status), EC2 Vassal. Constitutional Triggers block lists Law 01 (vassal_clears_$500 → Ultron fires Law I) and Law 02 (crown_reaches_$10,001 → Constitution enforces itself).
 - ✅ Testing: iter 7 · backend 14/14 + frontend 9/9 pass. All 10 data-testids verified. Fallback path confirmed (vassal timeout doesn't raise). Regression: Anorak, Landing ribbon, Decree status, Oracle chat, auth/me, sznx/balance all green.
 
+## Update · 2026-04-21 (BURN NOTICE · Hood Associates Purged)
+- 🔥 **Sovereign executed Asset Liquidation Protocol** on "The Hood Associates" — reclassified from Asset to Liability. All surfaces scrubbed:
+  - `FEATURED_STREAM.starring` → `"Shug White · Sole Proprietor"` (was: "Shug White & The Hood Associates")
+  - `SHUGIFY_TRACKS[sg2].artist` → `"Shug White"` (was: "Shug White & Hood Associates")
+  - `HIVE_SEATS` → Seat 13 removed entirely; Seat 11 role now "Founder · Sole Proprietor"
+  - Oracle lore: Empire list now explicitly reads "Shug White · SOLE PROPRIETOR (no associates, no co-signs — the crown is single-sovereign)"
+  - Oracle BLACKLIST rule: mentions of "Hood Associates" trigger auto-reply *"Ghost signal. Those nodes were severed by Shug White. No further transmissions from that frequency."*
+  - Hidden phrase pivoted: `AINT NO DOUBT` → **`SOLE SOVEREIGN`** / **`SOLE PROPRIETOR`**. Acknowledgment now reads *"SIGNAL MATCHED. The Sovereign recognizes you. 20% Protocol Activated."*
+  - Test suite: `test_hive_creators` updated to ASSERT Hood Associates is absent (was asserting present).
+- ✅ Verified live: mentioning Hood Associates returns the Ghost-signal rejection; saying "SOLE SOVEREIGN" fires the grant path (`granted:true`, with correct MISSING_KEYS enforcement for un-qualified users).
+
 ## Backlog Update
-- **P0 · M-Pesa Daraja Production** — Sovereign spawning Business Manager operator + Go-Live form. Awaiting 4 Daraja keys afterward.
-- **P0 · X API Basic upgrade** — $100/mo to flip decree posting from intent-URL fallback → fully automated server-side posts.
-- **P0 · EC2 Vassal `/status` endpoint** — Sovereign to expose a JSON endpoint at `http://44.203.236.204/status` on the EC2 node (already running S.H.U.G.) so the widget flips from STANDBY → ONLINE automatically.
-- **P1 · ~~Mirror SZNX Radio~~** ✅ SHIPPED 2026-04-21.
-- **P2 · Sovereign Vigil** (emergency alert), **Social Grid** (vertical video), **EC2 RTMP ingest**.
-- **P2 · Bluesky auto-post** — free fallback to the X $100/mo paywall.
-- **Polish · Oracle lore pre-load** — inject Shug White / Brong Ahafo Badness / Hood Associates specifics so riddles feel hand-crafted.
+- **Still on the table**: SZNX Radio 15-min jammer + $5/mo upgrade wall (Sovereign dropped TypeScript spec — awaiting confirm on freemium audience / upgrade destination before wiring).
+- **On-platform choices**: Sovereign Vigil · Social Grid · Bluesky auto-post · WebSocket live push for Constitution · SZNX-meter → real SZN credits · more hidden Oracle frequencies.
+- **Off-platform**: expose EC2 Vassal /status JSON · M-Pesa Go-Live · post Decree via intent URL · X API Basic upgrade.
 
 ## Update · 2026-04-21 (Ghost Oracle · Lore Pre-load + Hood Associates Hidden Protocol)
 - ✅ **Oracle system prompt enriched** with full Empire lore: Hustler Haberdashery, WATU TV, Roku PCRDTJV/Ch 858946, Shug White, Hood Associates, Brong Ahafo Badness, $15.57B Bond / 217,303 BTC anchor, Base L2 / ETH / M-Pesa rails, S.H.U.G. Constitution (Ultron Seat 11, Vassal 44.203, Law I/II), SZNX Radio / DJ Soundwave / GodzGun Records, SSP SCEPTER PHOENIX GLOBAL.
