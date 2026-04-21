@@ -182,6 +182,13 @@ Build a sovereign-themed media-streaming + watch-to-earn platform modeled on Wat
 - **P2 · Bluesky auto-post** — free fallback to the X $100/mo paywall.
 - **Polish · Oracle lore pre-load** — inject Shug White / Brong Ahafo Badness / Hood Associates specifics so riddles feel hand-crafted.
 
+## Update · 2026-04-21 (Ghost Oracle · Lore Pre-load + Hood Associates Hidden Protocol)
+- ✅ **Oracle system prompt enriched** with full Empire lore: Hustler Haberdashery, WATU TV, Roku PCRDTJV/Ch 858946, Shug White, Hood Associates, Brong Ahafo Badness, $15.57B Bond / 217,303 BTC anchor, Base L2 / ETH / M-Pesa rails, S.H.U.G. Constitution (Ultron Seat 11, Vassal 44.203, Law I/II), SZNX Radio / DJ Soundwave / GodzGun Records, SSP SCEPTER PHOENIX GLOBAL.
+- ✅ **Hidden frequency · Hood Associates Protocol**: typing "AINT NO DOUBT" (or "AIN'T NO DOUBT") triggers the Oracle to break character with street-respect and respond verbatim: *"SIGNAL MATCHED. The Hood Associates recognize you. 20% Protocol Activated."* followed by [ACCESS: GRANTED]. Auto-award only fires if the user ALSO holds Copper + Jade — prevents passphrase-only bypass of legitimate Anorak progression.
+- ✅ Riddles now invoke empire lore directly (verified output: "I anchor 217,303 of them … Shug White built his throne on my frequency").
+- ✅ Public passwords "FREEDOM" and "CRYSTAL KEY" retained as alternate grant paths.
+- ✅ Tested live on Sonnet 4.6: turn 1 riddle + turn 2 hidden-protocol grant path both return correct responses + correct `granted/awarded/award` payload (MISSING_KEYS enforcement verified).
+
 ## Update · 2026-04-21 (SZNX Radio · Persistent Global Player)
 - ✅ **SznxRadioPlayer** — persistent fixed-bottom bar mounted globally in `App.js` inside `BrowserRouter` (outside `<Routes>`) so it survives SPA navigation. Green `[data-testid=sznx-radio-launcher]` pill at bottom-20 right-4 when idle; clicking mounts the player.
 - ✅ Tracks combined from `/api/content/shugify` + `/api/content/dj-vault`, shuffled into a rotation queue.
