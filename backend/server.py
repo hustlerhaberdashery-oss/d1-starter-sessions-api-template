@@ -549,7 +549,7 @@ async def cast_detail(cast_id: str):
     filmography = [{
         "id": FEATURED_STREAM["id"],
         "title": FEATURED_STREAM["title"],
-        "year": FEATURED_STREAM.get("year", "2026"),
+        "year": str(FEATURED_STREAM.get("year", "2026")),
         "genre": FEATURED_STREAM.get("genre", "Drama · Street Gospel"),
         "image": FEATURED_STREAM["image"],
         "role": member["role"],
@@ -563,7 +563,7 @@ async def cast_detail(cast_id: str):
             filmography.append({
                 "id": z["id"],
                 "title": z.get("title", ""),
-                "year": z.get("year", ""),
+                "year": str(z.get("year", "")),
                 "genre": z.get("genre", ""),
                 "image": z.get("image", ""),
                 "role": "Ensemble",

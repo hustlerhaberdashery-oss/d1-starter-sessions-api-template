@@ -192,10 +192,17 @@ Build a sovereign-themed media-streaming + watch-to-earn platform modeled on Wat
 - ✅ Verified live: Oracle returns *"Man PJ Sparta leads. Kooko GH rides co-lead. Arch Angel, Chakadan, Starboy Catom — the cast locked in by Hustler Haberdashery LLC."*
 
 ## Backlog Update
+- **~~P1 · Cast Detail Pages~~** ✅ SHIPPED 2026-04-21 (iter 11).
 - **~~P1 · Cast Grid~~** ✅ SHIPPED 2026-04-21 (iter 10).
 - **~~P1 · SZNX Radio Jammer + L2E~~** ✅ SHIPPED 2026-04-21 (iter 9).
-- **On-platform choices**: Sovereign Vigil · Social Grid · Bluesky auto-post · WebSocket live push for Constitution · more hidden Oracle frequencies · Tier-aware jammer (Basic hit wall / Sovereign + Elite uncapped) · Decree-scrubber cron.
+- **On-platform choices**: Sovereign Vigil · Social Grid · Bluesky auto-post · WebSocket live push for Constitution · more hidden Oracle frequencies · Tier-aware jammer · Decree-scrubber cron.
 - **Off-platform**: expose EC2 Vassal /status JSON · M-Pesa Go-Live · post Decree via intent URL · X API Basic upgrade.
+
+## Update · 2026-04-21 (Cast Detail Pages · /cast/:id)
+- ✅ **Backend** `GET /api/content/cast/{id}` — returns member + signature_track + discography (artist-name substring match) + 4-item filmography (FEATURED_STREAM + 3 curated ZION_POSTERS, deduped, year coerced to string). 404 on unknown id.
+- ✅ **Frontend** `pages/CastDetail.jsx` — cinematic hero with poster backdrop + accent gradient, 160×213 portrait, name/role/seat/origin/bio, Signature Track glass card with spinning Disc3 icon + "Play in Shugify" CTA, Discography list, Filmography 4-up grid, 404 + loading states.
+- ✅ Public route `/cast/:id` in App.js. `CastGrid.tuneIn()` rewired to navigate instead of scroll.
+- ✅ Testing: iter 11 · backend 16/16 PASS (after year-type fix) + frontend 11/11 PASS.
 
 ## Update · 2026-04-21 (Cast Grid · Landing Roster Surface)
 - ✅ **Backend** `GET /api/content/cast` (public) — returns `{production: "Hustler Haberdashery LLC", cast: [...5 items]}` with id, name, role, seat, origin, bio, signature_track, image, accent hex.
