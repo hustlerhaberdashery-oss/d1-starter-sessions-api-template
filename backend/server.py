@@ -825,6 +825,9 @@ async def decree_post(p: DecreePost, user: dict = Depends(get_current_user)):
     except tweepy.TweepyException as e:
         msg = str(e)
         # Surface common failures with actionable messages
+        if "402" in msg or "payment required" in msg.lower() or "does not have any credits" in msg.lower():
+            from urllib.parse import quote
+            raise HTTPException(402, f"X API Free tier cannot post. Upgrade to X API Basic ($100/mo for 100 posts) at developer.x.com → Products → Upgrade. OR use intent_url fallback: https://twitter.com/intent/tweet?text={quote(text)}")
         if "403" in msg or "oauth1 app permissions" in msg.lower():
             raise HTTPException(403, "X app missing Read+Write permission. In developer.x.com → Settings → User authentication → set Read+Write → regenerate Access Token & Secret.")
         if "401" in msg:
