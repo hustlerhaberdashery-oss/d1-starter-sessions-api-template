@@ -100,7 +100,13 @@ export default function SznxRadioPlayer() {
           } else if (data.reason === "DAILY_CAP_REACHED") {
             toast("Daily cap reached · come back tomorrow, mzito", { icon: "✓" });
           }
-        } catch {}
+        } catch (e) {
+          // 429 cooldown is expected on race conditions — stay silent
+          const status = e?.response?.status;
+          if (status && status !== 429) {
+            // swallow; radio-ping failures shouldn't interrupt playback
+          }
+        }
       }
     }, 1000);
     return () => clearInterval(t);

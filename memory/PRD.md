@@ -192,9 +192,17 @@ Build a sovereign-themed media-streaming + watch-to-earn platform modeled on Wat
 - ✅ Verified live: Oracle returns *"Man PJ Sparta leads. Kooko GH rides co-lead. Arch Angel, Chakadan, Starboy Catom — the cast locked in by Hustler Haberdashery LLC."*
 
 ## Backlog Update
-- **Still on the table**: SZNX Radio 15-min jammer + $5/mo upgrade wall (Sovereign dropped TypeScript spec — awaiting confirm on freemium audience / upgrade destination before wiring).
-- **On-platform choices**: Sovereign Vigil · Social Grid · Bluesky auto-post · WebSocket live push for Constitution · SZNX-meter → real SZN credits · more hidden Oracle frequencies.
+- **~~P1 · SZNX Radio Jammer + L2E~~** ✅ SHIPPED 2026-04-21 (iter 9).
+- **On-platform choices**: Sovereign Vigil · Social Grid · Bluesky auto-post · WebSocket live push for Constitution · more hidden Oracle frequencies · Cast Grid landing section · Decree-scrubber cron.
 - **Off-platform**: expose EC2 Vassal /status JSON · M-Pesa Go-Live · post Decree via intent URL · X API Basic upgrade.
+
+## Update · 2026-04-21 (SZNX Radio · 15-min Jammer + Listen-to-Earn L2E)
+- ✅ **Backend** `POST /api/sznx/radio-ping` — credits 1 SZN per ping into `sznx_ledger` as `LISTEN_TO_EARN` with full track metadata. Shares the atomic W2E daily-cap bucket (20 SZN/day total across W2E + L2E). Server-side 9-min cooldown (429) hardening prevents client bypass.
+- ✅ **Frontend** `SznxRadioPlayer`:
+  - Anon users: 15-min free window (`FREE_TIER_MS`), `[data-testid=sznx-radio-free-timer]` countdown, `[data-testid=sznx-signal-lock]` overlay on expiry with upgrade CTA to `/register`.
+  - Authed users: unlimited listening + debounced `/sznx/radio-ping` every 10 min → toast success + Navbar balance refresh + `[data-testid=sznx-radio-credited]` lifetime chip.
+- ✅ Paused time correctly does not accrue to meter or jammer trigger.
+- ✅ Testing: iter 9 · backend 4/4 + frontend 11/11 PASS. New pytest suite `/app/backend/tests/test_iter9_sznx_radio.py`.
 
 ## Update · 2026-04-21 (Ghost Oracle · Lore Pre-load + Hood Associates Hidden Protocol)
 - ✅ **Oracle system prompt enriched** with full Empire lore: Hustler Haberdashery, WATU TV, Roku PCRDTJV/Ch 858946, Shug White, Hood Associates, Brong Ahafo Badness, $15.57B Bond / 217,303 BTC anchor, Base L2 / ETH / M-Pesa rails, S.H.U.G. Constitution (Ultron Seat 11, Vassal 44.203, Law I/II), SZNX Radio / DJ Soundwave / GodzGun Records, SSP SCEPTER PHOENIX GLOBAL.

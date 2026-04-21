@@ -365,8 +365,27 @@ class RadioPing(BaseModel):
 async def radio_ping(p: RadioPing, user: dict = Depends(get_current_user)):
     """Listen-to-Earn (L2E). Credits 1 SZN / 10 min of active listening.
     Shares the W2E daily cap bucket atomically (20 SZN/day total between W2E + L2E)
-    so Gunters can't stack both buckets beyond the cap. Ledger reason = LISTEN_TO_EARN."""
-    amount = EARN_RATE  # 1 SZN per ping; frontend debounces to every 10 min active
+    so Gunters can't stack both buckets beyond the cap. Ledger reason = LISTEN_TO_EARN.
+    Server enforces a 9-minute minimum between pings — a malicious client cannot bypass
+    the 10-min client debounce."""
+    # Rate-limit: latest LISTEN_TO_EARN entry must be ≥ 9 min old
+    MIN_GAP_SECONDS = 9 * 60
+    latest = await db.sznx_ledger.find_one(
+        {"user_id": user["id"], "reason": "LISTEN_TO_EARN"},
+        sort=[("timestamp", -1)],
+        projection={"_id": 0, "timestamp": 1},
+    )
+    if latest:
+        try:
+            last_ts = datetime.fromisoformat(latest["timestamp"])
+            now = datetime.now(timezone.utc)
+            elapsed = (now - last_ts).total_seconds()
+            if elapsed < MIN_GAP_SECONDS:
+                wait = int(MIN_GAP_SECONDS - elapsed)
+                raise HTTPException(429, f"L2E cooldown — wait {wait}s before next credit")
+        except (ValueError, TypeError):
+            pass
+    amount = EARN_RATE  # 1 SZN per ping
     ok, total = await _reserve_daily(user["id"], "W2E", amount, DAILY_EARN_CAP)
     if not ok:
         remaining = DAILY_EARN_CAP - total
