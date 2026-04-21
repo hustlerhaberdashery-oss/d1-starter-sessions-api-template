@@ -184,6 +184,13 @@ Build a sovereign-themed media-streaming + watch-to-earn platform modeled on Wat
   - Test suite: `test_hive_creators` updated to ASSERT Hood Associates is absent (was asserting present).
 - ✅ Verified live: mentioning Hood Associates returns the Ghost-signal rejection; saying "SOLE SOVEREIGN" fires the grant path (`granted:true`, with correct MISSING_KEYS enforcement for un-qualified users).
 
+## Update · 2026-04-21 (Rebrand · Hustler Haberdashery LLC + Real Cast Roster)
+- 🏛️ Attribution migrated from "Shug White · Sole Proprietor" → **Hustler Haberdashery LLC** (corporate rights holder).
+- 🎬 Real cast surfaced everywhere: **Man PJ Sparta** (Lead · Seat 12), **Kooko GH** (Co-Lead · Seat 13), **Arch Angel** (Seat 18), **Chakadan** (Seat 19), **Starboy Catom** (Seat 20).
+- Updates: `FEATURED_STREAM.starring` + new `production` field, 4 `SHUGIFY_TRACKS` reassigned to cast artists, `HIVE_SEATS` rebuilt with LLC + 5 cast seats, Oracle lore prompt name-drops the roster, BURN NOTICE rewritten to "severed by Hustler Haberdashery LLC".
+- Tests updated: `test_hive_creators` asserts LLC + all 5 cast members present + Shug White absent.
+- ✅ Verified live: Oracle returns *"Man PJ Sparta leads. Kooko GH rides co-lead. Arch Angel, Chakadan, Starboy Catom — the cast locked in by Hustler Haberdashery LLC."*
+
 ## Backlog Update
 - **Still on the table**: SZNX Radio 15-min jammer + $5/mo upgrade wall (Sovereign dropped TypeScript spec — awaiting confirm on freemium audience / upgrade destination before wiring).
 - **On-platform choices**: Sovereign Vigil · Social Grid · Bluesky auto-post · WebSocket live push for Constitution · SZNX-meter → real SZN credits · more hidden Oracle frequencies.

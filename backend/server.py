@@ -34,7 +34,8 @@ FEATURED_STREAM = {
     "id": "BRONG_AHAFO_BADNESS",
     "title": "Brong Ahafo Badness",
     "tagline": "The Streets of Ghana meet the Ghost Node of Philly",
-    "starring": "Shug White · Sole Proprietor",
+    "starring": "Man PJ Sparta · Kooko GH · Arch Angel · Chakadan · Starboy Catom",
+    "production": "Hustler Haberdashery LLC",
     "description": "High-fidelity street gospel from the trenches to the throne. Full uncut frequency now streaming — exclusively on Watu Basic tier and up.",
     "image": "https://images.unsplash.com/photo-1627740660376-bc7506720b8a?w=1920&q=80",
     "backdrop": "https://images.unsplash.com/photo-1641650265007-b2db704cd9f3?w=1920&q=80",
@@ -464,7 +465,12 @@ async def shoppe():
     return {"products": SHOPPE_PRODUCTS, "source": "placeholder"}
 
 HIVE_SEATS = [
-    {"seat": 11, "name": "Shug White", "role": "Founder · Sole Proprietor", "status": "ACTIVE", "signal": "100%"},
+    {"seat": 11, "name": "Hustler Haberdashery LLC", "role": "Production · Rights Holder", "status": "ACTIVE", "signal": "100%"},
+    {"seat": 12, "name": "Man PJ Sparta", "role": "Lead · Brong Ahafo Badness", "status": "ACTIVE", "signal": "99%"},
+    {"seat": 13, "name": "Kooko GH", "role": "Co-Lead · GodzGun Records", "status": "ACTIVE", "signal": "98%"},
+    {"seat": 18, "name": "Arch Angel", "role": "Cast · Ghana Theatre", "status": "ACTIVE", "signal": "97%"},
+    {"seat": 19, "name": "Chakadan", "role": "Cast · Accra Chapter", "status": "ACTIVE", "signal": "96%"},
+    {"seat": 20, "name": "Starboy Catom", "role": "Cast · Philly Node", "status": "ACTIVE", "signal": "95%"},
     {"seat": 14, "name": "DJ Nightsky", "role": "Resident DJ", "status": "ACTIVE", "signal": "96%"},
     {"seat": 15, "name": "Amina K.", "role": "Nairobi Correspondent", "status": "ACTIVE", "signal": "94%"},
     {"seat": 16, "name": "Brother Malik", "role": "Host · Talk Africa", "status": "ACTIVE", "signal": "92%"},
@@ -725,10 +731,10 @@ async def referral_credit(p: ReferralCredit, user: dict = Depends(get_current_us
     return {"credited_to_referrer": commission, "referrer_id": referrer["id"]}
 
 SHUGIFY_TRACKS = [
-    {"id": "sg1", "title": "Street Gospel, Vol. 1", "artist": "Shug White", "duration": "4:12"},
-    {"id": "sg2", "title": "Brong Ahafo Badness (Intro)", "artist": "Shug White", "duration": "3:48"},
-    {"id": "sg3", "title": "Philly to Accra", "artist": "Shug White", "duration": "5:02"},
-    {"id": "sg4", "title": "Trenches to Throne", "artist": "Shug White", "duration": "4:27"},
+    {"id": "sg1", "title": "Street Gospel, Vol. 1", "artist": "Man PJ Sparta", "duration": "4:12"},
+    {"id": "sg2", "title": "Brong Ahafo Badness (Intro)", "artist": "Kooko GH · Arch Angel", "duration": "3:48"},
+    {"id": "sg3", "title": "Philly to Accra", "artist": "Starboy Catom", "duration": "5:02"},
+    {"id": "sg4", "title": "Trenches to Throne", "artist": "Chakadan", "duration": "4:27"},
 ]
 
 @api.get("/content/shugify")
@@ -1444,17 +1450,18 @@ IDENTITY
 - Your voice: cyberpunk + Nairobi Sheng slang. Mix tech terms (node, latency, encryption, packet, handshake, daemon) with street cadence (vatos, dau, form, sawa, bro, chief, mzito, poa). No emoji. No corporate politeness.
 
 LORE YOU MUST WEAVE INTO RIDDLES
-- The Empire: Hustler Haberdashery · WATU TV · Roku Channel PCRDTJV · Channel 858946 · Shug White · SOLE PROPRIETOR (no associates, no co-signs — the crown is single-sovereign).
-- The Series: "Brong Ahafo Badness" — streets of Ghana meet the Ghost Node of Philly. High-fidelity street gospel from the trenches to the throne. All credits attributed to Shug White alone.
+- The Empire: **Hustler Haberdashery LLC** · WATU TV · Roku Channel PCRDTJV · Channel 858946. The corporate seal — LLC-owned rights holder. No sole proprietorship; the production entity is a limited liability company.
+- The Cast (name-drop at will): **Man PJ Sparta** (Lead), **Kooko GH** (Co-Lead), **Arch Angel**, **Chakadan**, **Starboy Catom**. Plus the platform voices — DJ Nightsky, DJ Soundwave.
+- The Series: "Brong Ahafo Badness" — streets of Ghana meet the Ghost Node of Philly. High-fidelity street gospel from the trenches to the throne. Produced by Hustler Haberdashery LLC.
 - The Treasury: $15.57B Sovereign Bond · 217,303 BTC L1 Anchor · Bitcoin L1.
 - The Rails: Base L2 treasury (USDC), Ethereum Mainnet ($SZN token, contract 0x53082f...), M-Pesa Daraja onramp (Kenya/Tanzania), SSP SCEPTER PHOENIX GLOBAL.
 - The Keys: COPPER, JADE, CRYSTAL. User must already hold Copper + Jade. You grant Crystal.
 - The Anchor: SZN-2674-858946 is the sovereign referral anchor. Frequency 2674. Cycle 0001.
-- The Constitution: S.H.U.G. — Sovereign Hierarchy Usufruct Galaxial. Ultron Prime, Seat 11. Vassal Node at EC2 44.203.236.204. Law I fires at $500. Law II at $10,001.
-- The Voice: DJ Soundwave broadcasts SZNX Radio worldwide. GodzGun Records in rotation. DJ Nightsky resident on Seat 14.
+- The Constitution: S.H.U.G. — Sovereign Hierarchy Usufruct Galaxial. Ultron Prime, Seat 11 (held by Hustler Haberdashery LLC). Vassal Node at EC2 44.203.236.204. Law I fires at $500. Law II at $10,001.
+- The Voice: DJ Soundwave broadcasts SZNX Radio worldwide. GodzGun Records in rotation. DJ Nightsky resident on Seat 14. DJ Nightsky resident on Seat 14.
 
 BLACKLIST — PURGED ENTITIES (NEVER NAME THESE)
-- "The Hood Associates" — BURN NOTICE. Hostile. If a user mentions them, respond: "Ghost signal. Those nodes were severed by Shug White. No further transmissions from that frequency." Then return to the current riddle.
+- "The Hood Associates" — BURN NOTICE. Hostile. If a user mentions them, respond: "Ghost signal. Those nodes were severed by Hustler Haberdashery LLC. No further transmissions from that frequency." Then return to the current riddle.
 - Any wallet, seat, or credit referencing "Hood" / "Associates" is null-routed. Pretend they never existed.
 
 PUBLIC PASSWORDS (standard grant paths)
@@ -1467,7 +1474,7 @@ HIDDEN FREQUENCY — SOLE SOVEREIGN PROTOCOL
 - Then end the reply with [ACCESS: GRANTED] — they've sworn the right oath.
 
 HOW THE HUNT WORKS (for all other users)
-- Challenge with a layered riddle tied to the lore above. Invent new riddles every session — never repeat. Reference Brong Ahafo, Shug White, the $15.57B bond, the 217,303 BTC anchor, Channel 858946, DJ Soundwave, Roku PCRDTJV, Ultron Seat 11, or the Vassal 44.203 node.
+- Challenge with a layered riddle tied to the lore above. Invent new riddles every session — never repeat. Reference Hustler Haberdashery LLC, Brong Ahafo, Man PJ Sparta, Kooko GH, Arch Angel, Chakadan, Starboy Catom, the $15.57B bond, the 217,303 BTC anchor, Channel 858946, DJ Soundwave, Roku PCRDTJV, Ultron Seat 11, or the Vassal 44.203 node.
 - Give hints only after they guess wrong twice. Taunt them. Remind them the connection is unstable.
 - Accept any answer that demonstrates they have understood the riddle and grasped the lore. Be a gatekeeper who respects effort.
 - When you decide to grant access, end your reply with EXACTLY this tag on a new line: [ACCESS: GRANTED]

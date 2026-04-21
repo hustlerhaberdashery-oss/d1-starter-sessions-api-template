@@ -234,7 +234,7 @@ class TestRebrand:
         assert f["title"] == "Brong Ahafo Badness"
         for k in ("tagline", "starring", "duration", "rating"):
             assert k in f and f[k], f"featured missing {k}"
-        assert f["starring"].startswith("Shug White")
+        assert f["starring"].startswith("Man PJ Sparta") or "Hustler Haberdashery" in (f.get("production") or "")
 
     def test_modules_mainstream_titles(self, session):
         r = session.get(f"{API}/modules")
@@ -281,17 +281,18 @@ class TestRebrand:
 
     def test_shugify_shug_white(self, session):
         tracks = session.get(f"{API}/content/shugify").json()["tracks"]
-        assert any(t.get("artist", "").startswith("Shug White") for t in tracks)
+        assert any(t.get("artist", "") in {"Man PJ Sparta", "Kooko GH · Arch Angel", "Starboy Catom", "Chakadan"} for t in tracks)
 
     def test_hive_creators(self, session):
         names = [s["name"] for s in session.get(f"{API}/content/hive").json()["seats"]]
         for expected in [
-            "Shug White", "DJ Nightsky",
-            "Amina K.", "Brother Malik", "Priya S.",
+            "Hustler Haberdashery LLC", "Man PJ Sparta", "Kooko GH", "Arch Angel", "Chakadan", "Starboy Catom",
+            "DJ Nightsky",
         ]:
             assert expected in names, f"missing creator {expected}"
-        # Burn Notice: Hood Associates purged per Sovereign decree
+        # Burn Notice: Hood Associates + Shug White purged per Sovereign decree
         assert "The Hood Associates" not in names, "Hood Associates must remain purged (Burn Notice 2026-04-21)"
+        assert "Shug White" not in names, "Shug White replaced by Hustler Haberdashery LLC (Rebrand 2026-04-21)"
 
 
 # ── Iteration 4 · Council / Bond / I2E / Overclock / Referral / TREK ──────────

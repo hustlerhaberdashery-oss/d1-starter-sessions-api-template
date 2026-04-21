@@ -200,7 +200,7 @@ export default function Landing() {
       </Section>
 
       {/* ──────────────── SHUGIFY ──────────────── */}
-      <Section id="shugify" eyebrow="Shugify" title="Sound from the Stack" subtitle="Shug White originals, DJ mixes, and street gospel radio.">
+      <Section id="shugify" eyebrow="Shugify" title="Sound from the Stack" subtitle="Brong Ahafo originals, DJ mixes, and street gospel radio — produced by Hustler Haberdashery LLC.">
         <div className="grid lg:grid-cols-2 gap-px bg-white/5" data-testid="shugify-grid">
           {/* Tracks */}
           <div className="bg-[#0A0A0A] p-6 divide-y divide-white/5">
