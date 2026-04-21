@@ -1506,7 +1506,7 @@ async def oracle_chat(p: OracleChatIn, user: dict = Depends(get_current_user)):
         api_key=key,
         session_id=session_id,
         system_message=GHOST_ORACLE_SYSTEM,
-    ).with_model("anthropic", "claude-sonnet-4-5-20250929")
+    ).with_model("anthropic", "claude-sonnet-4-6")
 
     try:
         reply_text = await chat.send_message(UserMessage(text=full_prompt))
