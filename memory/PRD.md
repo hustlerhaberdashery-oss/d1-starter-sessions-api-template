@@ -177,7 +177,16 @@ Build a sovereign-themed media-streaming + watch-to-earn platform modeled on Wat
 - **P0 · M-Pesa Daraja Production** — Sovereign spawning Business Manager operator + Go-Live form. Awaiting 4 Daraja keys afterward.
 - **P0 · X API Basic upgrade** — $100/mo to flip decree posting from intent-URL fallback → fully automated server-side posts.
 - **P0 · EC2 Vassal `/status` endpoint** — Sovereign to expose a JSON endpoint at `http://44.203.236.204/status` on the EC2 node (already running S.H.U.G.) so the widget flips from STANDBY → ONLINE automatically.
-- **P1 · Mirror SZNX Radio** into this preview app (currently only on thehustlerhaberdashery.com/radio).
+- **P1 · ~~Mirror SZNX Radio~~** ✅ SHIPPED 2026-04-21.
 - **P2 · Sovereign Vigil** (emergency alert), **Social Grid** (vertical video), **EC2 RTMP ingest**.
 - **P2 · Bluesky auto-post** — free fallback to the X $100/mo paywall.
 - **Polish · Oracle lore pre-load** — inject Shug White / Brong Ahafo Badness / Hood Associates specifics so riddles feel hand-crafted.
+
+## Update · 2026-04-21 (SZNX Radio · Persistent Global Player)
+- ✅ **SznxRadioPlayer** — persistent fixed-bottom bar mounted globally in `App.js` inside `BrowserRouter` (outside `<Routes>`) so it survives SPA navigation. Green `[data-testid=sznx-radio-launcher]` pill at bottom-20 right-4 when idle; clicking mounts the player.
+- ✅ Tracks combined from `/api/content/shugify` + `/api/content/dj-vault`, shuffled into a rotation queue.
+- ✅ **Soundwave DJ** via Web Speech API (`SpeechSynthesisUtterance` pitch 0.1 / rate 0.85 / volume 0.9, prefers 'Google US English' voice, graceful fallback when voices list is empty). 5 randomised in-character DJ lines announce each track.
+- ✅ Controls: Play/Pause (flips eyebrow LIVE↔PAUSED), Skip (advances queue), Shuffle (reshuffles + toast), Mute (toggles DJ voice only), Share (navigator.share + clipboard fallback), Collapse (hides rotation strip), Close (unmounts → launcher returns).
+- ✅ Live meters: **Listener counter** starts at 2,674, ticks every 3–6s with RNG clamped to ≥2,600 (no negative drift). **SZNX pay meter** accrues 1 SZN / 10 min of ACTIVE listening time (pausing doesn't accrue — cumulative `activeMs` folded in on each pause).
+- ✅ Rotation strip shows next 5 tracks horizontally (`sznx-radio-rotation`).
+- ✅ Testing: iter 8 · frontend 13/13 pass. SPA persistence across /→/login verified (same track preserved). All 12 data-testids live. 0 console errors. Dashboard regression intact (Anorak + Leaderboard + Constitution all green).

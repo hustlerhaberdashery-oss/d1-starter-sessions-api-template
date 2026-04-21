@@ -45,24 +45,25 @@ export default function SznxRadioPlayer() {
       }).catch(() => {});
   }, []);
 
-  // Listener ticker
+  // Listener ticker (clamped ≥ 2600 so we never undershoot the launch number)
   useEffect(() => {
     if (!playing) return;
     const t = setInterval(() => {
-      setListeners((n) => n + Math.floor(Math.random() * 5) - 1);
+      setListeners((n) => Math.max(2600, n + Math.floor(Math.random() * 5) - 1));
     }, 3000 + Math.random() * 3000);
     return () => clearInterval(t);
   }, [playing]);
 
-  // SZNX pay meter (1 SZN / 10 min, same rate as W2E)
+  // SZNX pay meter (1 SZN / 10 min of ACTIVE listening — paused time doesn't accrue)
   useEffect(() => {
     if (!playing || !startedAt) return;
     const t = setInterval(() => {
-      const mins = (Date.now() - startedAt) / 60_000;
+      const delta = Date.now() - startedAt;
+      const mins = (activeMs + delta) / 60_000;
       setSznxMeter(mins / 10);
     }, 1000);
     return () => clearInterval(t);
-  }, [playing, startedAt]);
+  }, [playing, startedAt, activeMs]);
 
   const speak = useCallback((text) => {
     if (muted) return;
@@ -119,9 +120,13 @@ export default function SznxRadioPlayer() {
 
   const togglePlay = () => {
     if (!playing) {
+      // resume: reset the current window's clock
+      setStartedAt(Date.now());
       setPlaying(true);
-      if (!startedAt) setStartedAt(Date.now());
     } else {
+      // pause: fold this window into cumulative active time
+      if (startedAt) setActiveMs((ms) => ms + (Date.now() - startedAt));
+      setStartedAt(null);
       setPlaying(false);
       if (typeof window !== "undefined" && window.speechSynthesis) window.speechSynthesis.cancel();
       clearTimeout(timeoutRef.current);
@@ -158,6 +163,7 @@ export default function SznxRadioPlayer() {
     setPlaying(false);
     setVisible(false);
     setStartedAt(null);
+    setActiveMs(0);
     setSznxMeter(0);
     if (typeof window !== "undefined" && window.speechSynthesis) window.speechSynthesis.cancel();
     clearTimeout(timeoutRef.current);
@@ -167,7 +173,7 @@ export default function SznxRadioPlayer() {
     return (
       <button
         onClick={broadcast}
-        className="fixed bottom-4 right-4 z-[80] flex items-center gap-2 rounded-full bg-[#22C55E] hover:bg-[#22C55E]/90 text-black px-4 py-2.5 font-mono text-[10px] uppercase tracking-widest shadow-xl shadow-[#22C55E]/30"
+        className="fixed bottom-20 right-4 z-[80] flex items-center gap-2 rounded-full bg-[#22C55E] hover:bg-[#22C55E]/90 text-black px-4 py-2.5 font-mono text-[10px] uppercase tracking-widest shadow-xl shadow-[#22C55E]/30"
         data-testid="sznx-radio-launcher"
       >
         <Radio size={14} />
