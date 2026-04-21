@@ -8,6 +8,7 @@ import Register from "@/pages/Register";
 import Dashboard from "@/pages/Dashboard";
 import ModulePage from "@/pages/ModulePage";
 import ProtectedRoute from "@/components/ProtectedRoute";
+import SznxRadioPlayer from "@/components/SznxRadioPlayer";
 import { Toaster } from "@/components/ui/sonner";
 
 export default function App() {
@@ -24,6 +25,7 @@ export default function App() {
               <Route path="/module/:moduleKey" element={<ModulePage />} />
             </Route>
           </Routes>
+          <SznxRadioPlayer />
           <Toaster />
         </BrowserRouter>
       </AuthProvider>
