@@ -39,6 +39,17 @@ export default function SovereignVigil() {
     } catch {}
   }, []);
 
+  // Zombie-timer guard · clear any pending hold interval if component unmounts
+  // while the beacon is being armed (e.g. route change mid-press).
+  useEffect(() => {
+    return () => {
+      if (holdTimer.current) {
+        clearInterval(holdTimer.current);
+        holdTimer.current = null;
+      }
+    };
+  }, []);
+
   const clearHold = () => {
     if (holdTimer.current) {
       clearInterval(holdTimer.current);
@@ -132,6 +143,12 @@ export default function SovereignVigil() {
         onTouchCancel={cancelArming}
         onContextMenu={(e) => e.preventDefault()}
         disabled={status === "FIRING" || status === "SENT"}
+        aria-label="Sovereign Vigil panic beacon · long-press two seconds to broadcast an emergency SOS with your coordinates"
+        aria-pressed={status === "SENT"}
+        aria-busy={status === "FIRING"}
+        aria-valuenow={status === "ARMING" ? progress : undefined}
+        aria-valuemin={status === "ARMING" ? 0 : undefined}
+        aria-valuemax={status === "ARMING" ? 100 : undefined}
         className={`relative w-full h-24 sm:h-28 rounded-xl border transition-all overflow-hidden group select-none ${
           status === "SENT"
             ? "bg-emerald-900/20 border-emerald-500/50"

@@ -233,3 +233,21 @@ Build a sovereign-themed media-streaming + watch-to-earn platform modeled on Wat
 - ✅ Live meters: **Listener counter** starts at 2,674, ticks every 3–6s with RNG clamped to ≥2,600 (no negative drift). **SZNX pay meter** accrues 1 SZN / 10 min of ACTIVE listening time (pausing doesn't accrue — cumulative `activeMs` folded in on each pause).
 - ✅ Rotation strip shows next 5 tracks horizontally (`sznx-radio-rotation`).
 - ✅ Testing: iter 8 · frontend 13/13 pass. SPA persistence across /→/login verified (same track preserved). All 12 data-testids live. 0 console errors. Dashboard regression intact (Anorak + Leaderboard + Constitution all green).
+
+
+## Update · 2026-04-22 (Sovereign Vigil · Iter 12 GREEN + Hardening)
+- ✅ **Iter 12 test report**: 8/8 backend pytest PASS, 8/8 frontend spec items PASS, 0 blocking bugs.
+- ✅ **Zombie-timer guard** — added unmount `useEffect(() => () => clearInterval(...))` cleanup to `SovereignVigil.jsx` so an in-flight hold interval is torn down on route change mid-press.
+- ✅ **Accessibility** — beacon button now carries `aria-label`, `aria-pressed`, `aria-busy`, and `aria-valuenow/min/max` during ARMING so screen-reader users get full long-press semantics.
+
+## Update · 2026-04-22 (USDC · Base Checkout on Landing Shopping Grid)
+- ✅ Landing `/#shop` grid refactored from single-link card → dual-button card: **VIEW** (Shopify product URL, new tab) + **USDC · BASE** (opens `UsdcBaseCheckoutModal`).
+- ✅ Modal wired to `/api/base/verify-tx` (existing) → on successful verify, also fires `/api/anorak/event { type: shopify_purchase }` which credits FAHRENHEIT_451 JADE progress.
+- ✅ 12/12 products render both buttons (verified live); modal opens, shows product summary + treasury address + tx-hash verify step.
+- ✅ New data-testids: `shop-view-{id}`, `shop-usdc-{id}`.
+
+## Backlog Update (2026-04-22)
+- **~~P1 · Vigil hardening (ARIA + cleanup)~~** ✅ SHIPPED.
+- **~~P1 · USDC Base on Landing Shop~~** ✅ SHIPPED.
+- **P2 remaining**: Social Grid (internal TikTok), Bluesky auto-post, Constitution WebSocket, Decree-scrubber cron, server.py modularization (2038 lines).
+- **Blocked**: M-Pesa Daraja Go-Live keys (user), X API Basic $100/mo upgrade (user).

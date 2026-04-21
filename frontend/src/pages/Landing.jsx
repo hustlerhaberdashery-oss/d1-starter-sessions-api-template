@@ -5,10 +5,11 @@ import Navbar from "@/components/Navbar";
 import SovereignSeal from "@/components/SovereignSeal";
 import LandingT1000Ribbon from "@/components/LandingT1000Ribbon";
 import CastGrid from "@/components/CastGrid";
+import UsdcBaseCheckoutModal from "@/components/UsdcBaseCheckoutModal";
 import { api } from "@/lib/api";
 import {
   Play, Info, Plus, Radio, Tv, ShoppingBag, Music, Headphones, ShieldCheck, Ban,
-  Coins, Check, ChevronRight, Star, Clock
+  Coins, Check, ChevronRight, Star, Clock, Zap, ExternalLink
 } from "lucide-react";
 
 export default function Landing() {
@@ -19,6 +20,7 @@ export default function Landing() {
   const [tracks, setTracks] = useState([]);
   const [mixes, setMixes] = useState([]);
   const [tiers, setTiers] = useState(null);
+  const [usdcProduct, setUsdcProduct] = useState(null);
 
   useEffect(() => {
     Promise.all([
@@ -174,30 +176,57 @@ export default function Landing() {
       </section>
 
       {/* ──────────────── SHOPPING ──────────────── */}
-      <Section id="shop" eyebrow="Hustler Haberdashery" title="Online Retail Shoppes" subtitle="Streetwear, hats, essentials. Pay in USDT, SZN or mobile money.">
+      <Section id="shop" eyebrow="Hustler Haberdashery" title="Online Retail Shoppes" subtitle="Streetwear, hats, essentials. Pay in USDC on Base L2, USDT, SZN or mobile money.">
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5" data-testid="shop-grid">
-          {products.map(p => {
-            const Inner = (
-              <>
-                <div className="relative aspect-[4/5] rounded-md overflow-hidden bg-[#141414]">
-                  {p.image ? <img src={p.image} alt={p.title} className="w-full h-full object-cover group-hover:scale-105 transition duration-500" /> : <div className="w-full h-full grid place-items-center text-[#6B6B6B] text-xs">No image</div>}
-                  <div className="absolute top-3 right-3 bg-black/70 backdrop-blur rounded px-2 py-1 text-[10px] font-bold">{p.price}</div>
-                </div>
-                <div className="mt-3">
-                  <div className="font-display font-bold text-sm line-clamp-2 min-h-[40px]">{p.title}</div>
-                  <div className="text-[10px] text-[#B3B3B3] mt-1">{p.currency}</div>
-                </div>
-              </>
-            );
-            return p.url ? (
-              <a key={p.id} href={p.url} target="_blank" rel="noreferrer" className="group cursor-pointer block" data-testid={`shop-product-${p.id}`}>
-                {Inner}
-              </a>
-            ) : (
-              <div key={p.id} className="group cursor-pointer" data-testid={`shop-product-${p.id}`}>{Inner}</div>
-            );
-          })}
+          {products.map(p => (
+            <div key={p.id} className="group" data-testid={`shop-product-${p.id}`}>
+              <div className="relative aspect-[4/5] rounded-md overflow-hidden bg-[#141414]">
+                {p.image ? (
+                  <img src={p.image} alt={p.title} className="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+                ) : (
+                  <div className="w-full h-full grid place-items-center text-[#6B6B6B] text-xs">No image</div>
+                )}
+                <div className="absolute top-3 right-3 bg-black/70 backdrop-blur rounded px-2 py-1 text-[10px] font-bold">{p.price}</div>
+              </div>
+              <div className="mt-3">
+                <div className="font-display font-bold text-sm line-clamp-2 min-h-[40px]">{p.title}</div>
+                <div className="text-[10px] text-[#B3B3B3] mt-1">{p.currency}</div>
+              </div>
+              <div className="mt-3 grid grid-cols-2 gap-px bg-white/10 rounded overflow-hidden">
+                {p.url ? (
+                  <a
+                    href={p.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex items-center justify-center gap-1.5 bg-[#0A0A0A] hover:bg-[#E50914]/10 hover:text-[#E50914] text-white h-9 font-mono uppercase tracking-[0.15em] text-[10px] transition"
+                    data-testid={`shop-view-${p.id}`}
+                  >
+                    <ExternalLink size={11} /> View
+                  </a>
+                ) : (
+                  <div className="flex items-center justify-center bg-[#0A0A0A] text-[#6B6B6B] h-9 font-mono uppercase tracking-[0.15em] text-[10px]">
+                    Soon
+                  </div>
+                )}
+                <button
+                  onClick={() => setUsdcProduct(p)}
+                  className="flex items-center justify-center gap-1.5 bg-[#0A0A0A] hover:bg-[#0052FF]/15 hover:text-[#4D8BFF] text-white h-9 font-mono uppercase tracking-[0.15em] text-[10px] transition"
+                  data-testid={`shop-usdc-${p.id}`}
+                  aria-label={`Pay with USDC on Base for ${p.title}`}
+                >
+                  <Zap size={11} /> USDC · Base
+                </button>
+              </div>
+            </div>
+          ))}
         </div>
+        {usdcProduct && (
+          <UsdcBaseCheckoutModal
+            product={usdcProduct}
+            onClose={() => setUsdcProduct(null)}
+            onVerified={() => { /* modal handles its own success + anorak event */ }}
+          />
+        )}
       </Section>
 
       {/* ──────────────── THE CAST ──────────────── */}
