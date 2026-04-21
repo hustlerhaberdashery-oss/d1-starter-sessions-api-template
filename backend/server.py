@@ -776,10 +776,13 @@ async def decree_status():
 
 @api.post("/decree/post")
 async def decree_post(p: DecreePost, user: dict = Depends(get_current_user)):
-    """Post the strategic decree to X. Falls back to a composable tweet intent URL if X creds aren't injected."""
+    """Post the strategic decree to X via tweepy (OAuth 1.0a user context).
+    Falls back to twitter.com/intent/tweet URL if credentials are incomplete."""
     text = (p.text or DECREE_TEXT).strip()
+    # X requires ≤280 chars
+    if len(text) > 280:
+        text = text[:277] + "…"
     if not _x_creds_ready():
-        # Fallback: return the intent URL the client can open
         from urllib.parse import quote
         return {
             "posted": False,
@@ -788,9 +791,47 @@ async def decree_post(p: DecreePost, user: dict = Depends(get_current_user)):
             "intent_url": f"https://twitter.com/intent/tweet?text={quote(text)}",
             "text": text,
         }
-    # When creds are present, main agent should wire via integration playbook.
-    # Not silently mocking a successful post.
-    raise HTTPException(501, "Server-side X poster not wired — call integration_playbook_expert_v2 for X/Twitter playbook")
+    try:
+        import tweepy
+    except ImportError:
+        raise HTTPException(500, "tweepy not installed on server")
+    try:
+        client = tweepy.Client(
+            consumer_key=os.environ["X_API_KEY"],
+            consumer_secret=os.environ["X_API_SECRET"],
+            access_token=os.environ["X_ACCESS_TOKEN"],
+            access_token_secret=os.environ["X_ACCESS_TOKEN_SECRET"],
+        )
+        resp = client.create_tweet(text=text)
+        tweet_id = (resp.data or {}).get("id")
+        if not tweet_id:
+            raise HTTPException(502, f"X returned no tweet id: {resp}")
+        # Persist the decree for audit
+        record = {
+            "id": str(uuid.uuid4()),
+            "user_id": user["id"],
+            "tweet_id": str(tweet_id),
+            "text": text,
+            "posted_at": datetime.now(timezone.utc).isoformat(),
+            "handle": os.environ.get("X_HANDLE", "shugwhite45"),
+        }
+        await db.decree_posts.insert_one(record)
+        return {
+            "posted": True,
+            "tweet_id": str(tweet_id),
+            "permalink": f"https://x.com/i/web/status/{tweet_id}",
+            "text": text,
+        }
+    except tweepy.TweepyException as e:
+        msg = str(e)
+        # Surface common failures with actionable messages
+        if "403" in msg or "oauth1 app permissions" in msg.lower():
+            raise HTTPException(403, "X app missing Read+Write permission. In developer.x.com → Settings → User authentication → set Read+Write → regenerate Access Token & Secret.")
+        if "401" in msg:
+            raise HTTPException(401, "X credentials invalid — regenerate Access Token & Secret.")
+        if "duplicate" in msg.lower() or "187" in msg:
+            raise HTTPException(409, "Duplicate decree — X blocks identical text posted twice.")
+        raise HTTPException(502, f"X error: {msg}")
 
 class MpesaSTK(BaseModel):
     amount: int

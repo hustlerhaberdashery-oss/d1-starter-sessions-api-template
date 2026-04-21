@@ -8,6 +8,7 @@ import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { Play, Pause, ArrowLeft, Radio, Signal, Zap, ShoppingCart, Users, Volume2, SkipForward, SkipBack, Disc3 } from "lucide-react";
 import { toast } from "sonner";
+import UsdcBaseCheckoutModal from "@/components/UsdcBaseCheckoutModal";
 
 const MODULE_META = {
   CerebroLiveNode: { title: "Live Stream", sub: "Your home stream node · Cloudflare Warp Tunnel · 10.0.0.92", color: "#29ABE2" },
@@ -266,6 +267,7 @@ function SznxPlayerBody() {
 function ShoppeBody() {
   const [products, setProducts] = useState([]);
   const [claiming, setClaiming] = useState(null);
+  const [usdcProduct, setUsdcProduct] = useState(null);
   useEffect(() => { api.get("/content/shoppe").then(r => setProducts(r.data.products)); }, []);
 
   const acquire = async (p) => {
@@ -283,30 +285,48 @@ function ShoppeBody() {
   };
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-px bg-white/5">
-      {products.map(p => (
-        <div key={p.id} className="bg-[#0A0A0E] hover-lift" data-testid={`shoppe-product-${p.id}`}>
-          <div className="aspect-[4/5] overflow-hidden border-b border-white/10">
-            <img src={p.image} alt={p.title} className="w-full h-full object-cover" />
-          </div>
-          <div className="p-5">
-            <div className="font-display font-bold text-lg">{p.title}</div>
-            <div className="flex items-center justify-between mt-3">
-              <span className="font-mono text-sm text-[#CCFF00]">{p.price}</span>
-              <span className="font-mono text-[10px] text-[#8A8A93] uppercase tracking-widest">{p.currency}</span>
+    <>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-px bg-white/5">
+        {products.map(p => (
+          <div key={p.id} className="bg-[#0A0A0E] hover-lift" data-testid={`shoppe-product-${p.id}`}>
+            <div className="aspect-[4/5] overflow-hidden border-b border-white/10">
+              <img src={p.image} alt={p.title} className="w-full h-full object-cover" />
             </div>
-            <Button
-              onClick={() => acquire(p)}
-              disabled={claiming === p.id}
-              className="mt-5 w-full bg-transparent border border-white/15 hover:border-[#22C55E] hover:text-[#22C55E] text-white rounded-none h-10 font-mono uppercase tracking-[0.2em] text-[10px]"
-              data-testid={`shoppe-buy-${p.id}`}
-            >
-              <ShoppingCart size={12} className="mr-2" /> {claiming === p.id ? "Logging…" : "Acquire Artifact"}
-            </Button>
+            <div className="p-5">
+              <div className="font-display font-bold text-lg">{p.title}</div>
+              <div className="flex items-center justify-between mt-3">
+                <span className="font-mono text-sm text-[#CCFF00]">{p.price}</span>
+                <span className="font-mono text-[10px] text-[#8A8A93] uppercase tracking-widest">{p.currency}</span>
+              </div>
+              <div className="mt-5 grid grid-cols-2 gap-px bg-white/10">
+                <Button
+                  onClick={() => acquire(p)}
+                  disabled={claiming === p.id}
+                  className="bg-transparent border-0 hover:bg-[#22C55E]/10 hover:text-[#22C55E] text-white rounded-none h-10 font-mono uppercase tracking-[0.15em] text-[10px]"
+                  data-testid={`shoppe-buy-${p.id}`}
+                >
+                  <ShoppingCart size={12} className="mr-1.5" /> {claiming === p.id ? "…" : "Acquire"}
+                </Button>
+                <Button
+                  onClick={() => setUsdcProduct(p)}
+                  className="bg-transparent border-0 hover:bg-[#0052FF]/10 hover:text-[#0052FF] text-white rounded-none h-10 font-mono uppercase tracking-[0.15em] text-[10px]"
+                  data-testid={`shoppe-usdc-${p.id}`}
+                >
+                  <Zap size={12} className="mr-1.5" /> USDC · Base
+                </Button>
+              </div>
+            </div>
           </div>
-        </div>
-      ))}
-    </div>
+        ))}
+      </div>
+      {usdcProduct && (
+        <UsdcBaseCheckoutModal
+          product={usdcProduct}
+          onClose={() => setUsdcProduct(null)}
+          onVerified={() => { /* modal shows its own success state */ }}
+        />
+      )}
+    </>
   );
 }
 

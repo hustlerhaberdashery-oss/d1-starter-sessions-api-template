@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import Navbar from "@/components/Navbar";
 import SovereignSeal from "@/components/SovereignSeal";
+import LandingT1000Ribbon from "@/components/LandingT1000Ribbon";
 import { api } from "@/lib/api";
 import {
   Play, Info, Plus, Radio, Tv, ShoppingBag, Music, Headphones, ShieldCheck, Ban,
@@ -41,6 +42,7 @@ export default function Landing() {
   return (
     <div className="min-h-screen bg-[#0A0A0A] text-white">
       <Navbar />
+      <LandingT1000Ribbon />
 
       {/* ──────────────── HERO — FEATURED STREAM ──────────────── */}
       <section id="featured" className="relative min-h-[85vh] flex items-end pb-20" data-testid="hero-featured">
