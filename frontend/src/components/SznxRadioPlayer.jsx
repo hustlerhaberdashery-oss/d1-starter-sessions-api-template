@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "@/lib/api";
-import { Play, Pause, SkipForward, Shuffle, Radio, Volume2, VolumeX, Share2, X, ChevronUp, ChevronDown } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
+import { useNavigate } from "react-router-dom";
+import { Play, Pause, SkipForward, Shuffle, Radio, Volume2, VolumeX, Share2, X, ChevronUp, ChevronDown, Lock, Zap } from "lucide-react";
 import { toast } from "sonner";
 
 /**
@@ -12,6 +14,8 @@ import { toast } from "sonner";
 
 const ANNOUNCE_DURATION = 10_000; // 10s DJ dialog window
 const TRACK_DURATION = 55_000; // 55s between DJ drops (simulated track length)
+const FREE_TIER_MS = 15 * 60 * 1000; // 15 min free listening for anon users
+const RADIO_PING_MS = 10 * 60 * 1000; // credit 1 SZN every 10 min of active listening (authed only)
 const DJ_LINES = [
   (track, artist) => `You are locked in to S.Z.N.X. Radio. Frequency 2674. Now spinning: ${track} by ${artist}. Stay dangerous.`,
   (track, artist) => `Soundwave superior. ${track}. ${artist}. The mainframe approves.`,
@@ -21,6 +25,9 @@ const DJ_LINES = [
 ];
 
 export default function SznxRadioPlayer() {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const isAuthed = !!user && user !== false;
   const [visible, setVisible] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -32,7 +39,10 @@ export default function SznxRadioPlayer() {
   const [startedAt, setStartedAt] = useState(null);
   const [activeMs, setActiveMs] = useState(0); // cumulative ACTIVE listening time
   const [sznxMeter, setSznxMeter] = useState(0);
+  const [jammed, setJammed] = useState(false);
+  const [sznCreditedTotal, setSznCreditedTotal] = useState(0);
   const timeoutRef = useRef(null);
+  const lastPingAtRef = useRef(0);
 
   // Load tracks
   useEffect(() => {
@@ -56,15 +66,45 @@ export default function SznxRadioPlayer() {
   }, [playing]);
 
   // SZNX pay meter (1 SZN / 10 min of ACTIVE listening — paused time doesn't accrue)
+  // For authed users, also credit real SZN via /sznx/radio-ping every RADIO_PING_MS.
+  // For anon users, trigger the 15-min Jammer.
   useEffect(() => {
     if (!playing || !startedAt) return;
-    const t = setInterval(() => {
+    const t = setInterval(async () => {
       const delta = Date.now() - startedAt;
-      const mins = (activeMs + delta) / 60_000;
+      const totalMs = activeMs + delta;
+      const mins = totalMs / 60_000;
       setSznxMeter(mins / 10);
+      // Jammer check — anon users only
+      if (!isAuthed && totalMs >= FREE_TIER_MS && !jammed) {
+        setJammed(true);
+        setPlaying(false);
+        if (typeof window !== "undefined" && window.speechSynthesis) window.speechSynthesis.cancel();
+        clearTimeout(timeoutRef.current);
+        return;
+      }
+      // Credit check — authed only, debounced
+      if (isAuthed && totalMs - lastPingAtRef.current >= RADIO_PING_MS) {
+        lastPingAtRef.current = totalMs;
+        const track = queue[idx % Math.max(1, queue.length)];
+        try {
+          const { data } = await api.post("/sznx/radio-ping", {
+            track_id: track?.id,
+            track_title: track?.title,
+            track_artist: track?.artist,
+          });
+          if (data.credited > 0) {
+            setSznCreditedTotal((n) => n + data.credited);
+            window.dispatchEvent(new Event("sznx:ticker"));
+            toast.success(`+${data.credited} SZN credited · Listen-to-Earn`);
+          } else if (data.reason === "DAILY_CAP_REACHED") {
+            toast("Daily cap reached · come back tomorrow, mzito", { icon: "✓" });
+          }
+        } catch {}
+      }
     }, 1000);
     return () => clearInterval(t);
-  }, [playing, startedAt, activeMs]);
+  }, [playing, startedAt, activeMs, isAuthed, jammed, queue, idx]);
 
   const speak = useCallback((text) => {
     if (muted) return;
@@ -166,8 +206,15 @@ export default function SznxRadioPlayer() {
     setStartedAt(null);
     setActiveMs(0);
     setSznxMeter(0);
+    setJammed(false);
+    setSznCreditedTotal(0);
+    lastPingAtRef.current = 0;
     if (typeof window !== "undefined" && window.speechSynthesis) window.speechSynthesis.cancel();
     clearTimeout(timeoutRef.current);
+  };
+
+  const upgradeCta = () => {
+    navigate(isAuthed ? "/plans" : "/register");
   };
 
   if (!visible) {
@@ -185,7 +232,7 @@ export default function SznxRadioPlayer() {
 
   return (
     <div
-      className="fixed bottom-0 left-0 right-0 z-[80] border-t border-[#22C55E]/25 bg-black/95 backdrop-blur-md"
+      className="fixed bottom-0 left-0 right-0 z-[80] border-t border-[#22C55E]/25 bg-black/95 backdrop-blur-md overflow-hidden"
       data-testid="sznx-radio-player"
     >
       {/* Collapsed shoulder */}
@@ -248,6 +295,20 @@ export default function SznxRadioPlayer() {
             <span className="text-[#B3B3B3]">SZNX Meter</span>
             <span className="text-[#22C55E] tabular-nums">+{sznxMeter.toFixed(4)}</span>
           </div>
+          {isAuthed && sznCreditedTotal > 0 && (
+            <div className="flex flex-col items-end" data-testid="sznx-radio-credited">
+              <span className="text-[#B3B3B3]">Credited</span>
+              <span className="text-[#F5C518] tabular-nums">+{sznCreditedTotal} SZN</span>
+            </div>
+          )}
+          {!isAuthed && (
+            <div className="flex flex-col items-end" data-testid="sznx-radio-free-timer">
+              <span className="text-[#B3B3B3]">Free Window</span>
+              <span className="text-[#E50914] tabular-nums">
+                {Math.max(0, Math.floor((FREE_TIER_MS - (activeMs + (startedAt ? Date.now() - startedAt : 0))) / 1000))}s
+              </span>
+            </div>
+          )}
         </div>
       </div>
 
@@ -263,6 +324,47 @@ export default function SznxRadioPlayer() {
                 <span className="text-white/40"> · {t.artist}</span>
               </div>
             ))}
+          </div>
+        </div>
+      )}
+
+      {/* Signal Jammer — anon users after 15 min */}
+      {jammed && (
+        <div
+          className="absolute inset-0 bg-black/92 backdrop-blur-sm grid place-items-center p-4"
+          data-testid="sznx-signal-lock"
+        >
+          <div className="rounded-xl border border-[#E50914]/50 bg-gradient-to-b from-[#2a0708] to-[#050505] p-8 max-w-md w-full text-center">
+            <Lock className="w-10 h-10 text-[#E50914] mx-auto mb-4 animate-pulse" />
+            <div className="text-[10px] uppercase tracking-[0.3em] text-[#E50914] font-bold">SIGNAL SEVERED</div>
+            <h3 className="font-display font-black text-xl tracking-tighter mt-2">Free Window · Expired</h3>
+            <p className="text-xs text-[#B3B3B3] mt-3 leading-relaxed font-mono">
+              15:00 of unencrypted broadcast consumed. The full frequency requires clearance — and pays you SZN while you listen.
+            </p>
+            <div className="mt-5 grid grid-cols-2 gap-2 text-[10px] font-mono">
+              <div className="rounded border border-white/10 bg-black/40 p-2">
+                <span className="text-white/50 block">Free Tier</span>
+                <span className="text-white">15 min · no credits</span>
+              </div>
+              <div className="rounded border border-[#22C55E]/40 bg-[#22C55E]/10 p-2">
+                <span className="text-[#22C55E] block">Sovereign</span>
+                <span className="text-white">Unlimited · +SZN</span>
+              </div>
+            </div>
+            <button
+              onClick={upgradeCta}
+              className="mt-5 w-full h-11 rounded-md bg-[#E50914] hover:bg-[#E50914]/90 text-white font-mono uppercase tracking-widest text-[11px] flex items-center justify-center gap-2"
+              data-testid="sznx-signal-upgrade"
+            >
+              <Zap size={14} /> {isAuthed ? "Upgrade Tier" : "Sign Up · Restore Signal"}
+            </button>
+            <button
+              onClick={close}
+              className="mt-2 w-full h-9 rounded-md hover:bg-white/5 text-white/50 text-[10px] font-mono uppercase tracking-widest"
+              data-testid="sznx-signal-dismiss"
+            >
+              Close Broadcast
+            </button>
           </div>
         </div>
       )}

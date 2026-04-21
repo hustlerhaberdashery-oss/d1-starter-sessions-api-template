@@ -356,6 +356,45 @@ async def watch_ping(ping: WatchPing, user: dict = Depends(get_current_user)):
         "entry_id": entry["id"],
     }
 
+class RadioPing(BaseModel):
+    track_id: Optional[str] = None
+    track_title: Optional[str] = None
+    track_artist: Optional[str] = None
+
+@api.post("/sznx/radio-ping")
+async def radio_ping(p: RadioPing, user: dict = Depends(get_current_user)):
+    """Listen-to-Earn (L2E). Credits 1 SZN / 10 min of active listening.
+    Shares the W2E daily cap bucket atomically (20 SZN/day total between W2E + L2E)
+    so Gunters can't stack both buckets beyond the cap. Ledger reason = LISTEN_TO_EARN."""
+    amount = EARN_RATE  # 1 SZN per ping; frontend debounces to every 10 min active
+    ok, total = await _reserve_daily(user["id"], "W2E", amount, DAILY_EARN_CAP)
+    if not ok:
+        remaining = DAILY_EARN_CAP - total
+        if remaining <= 0:
+            return {"credited": 0, "reason": "DAILY_CAP_REACHED", "daily_earned": total, "daily_cap": DAILY_EARN_CAP}
+        ok2, total = await _reserve_daily(user["id"], "W2E", remaining, DAILY_EARN_CAP)
+        if not ok2:
+            return {"credited": 0, "reason": "DAILY_CAP_REACHED", "daily_earned": total, "daily_cap": DAILY_EARN_CAP}
+        amount = remaining
+    entry = {
+        "id": str(uuid.uuid4()),
+        "user_id": user["id"],
+        "amount": amount,
+        "reason": "LISTEN_TO_EARN",
+        "track_id": p.track_id,
+        "track_title": p.track_title,
+        "track_artist": p.track_artist,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+    }
+    await db.sznx_ledger.insert_one(entry)
+    return {
+        "credited": amount,
+        "daily_earned": total,
+        "daily_cap": DAILY_EARN_CAP,
+        "entry_id": entry["id"],
+        "reason": "LISTEN_TO_EARN",
+    }
+
 @api.get("/sznx/ledger")
 async def sznx_ledger(user: dict = Depends(get_current_user)):
     entries = []
