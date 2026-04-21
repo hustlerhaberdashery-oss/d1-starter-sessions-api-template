@@ -1,0 +1,36 @@
+{
+  "summary": "Iter 11 — Cast Detail Pages (backend + frontend). Backend: 11/16 pytest pass. 1 real bug: filmography year field is int for ZION_POSTERS (z1/z5/z6) but string for FEATURED_STREAM; review spec requires year as string. All other backend requirements (shape, 404, discography matches for each cast member, 4-item filmography with correct ids, dedupe) PASS. Frontend: /cast/pj-sparta fully renders with all required testids; name='Man PJ Sparta', role eyebrow='Lead · Brong Ahafo Badness · Seat 12', back button, signature track with /#shugify link, discography incl cast-track-sg1, filmography incl cast-film-BRONG_AHAFO_BADNESS + z1 + z5 + z6; /cast/unknown-slug shows 'Cast Member Not Found' + 'Back to The Roster'; Cast Grid Tune-In for pj-sparta navigates to /cast/pj-sparta. SZNX Radio launcher persists on /cast/:id (regression OK).",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "/api/content/cast/{id}", "issue": "filmography[].year inconsistency — ZION_POSTERS entries (z1/z5/z6) return year as int (2026), but FEATURED_STREAM returns year as string ('2026'). Review spec requires year as string. Fix: coerce to str(year) in the dict-building loop in server.py around line 566."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iter11_cast_detail.py",
+    "/app/test_reports/pytest/iter11_results.xml"
+  ],
+  "action_items": [
+    "Backend: cast_detail() — cast year to string when emitting ZION_POSTER filmography entries: 'year': str(z.get('year', '')). This aligns response with the documented contract (year as string)."
+  ],
+  "critical_code_review_comments": [
+    "server.py cast_detail() lines 549-570: Field type mismatch for 'year' between FEATURED_STREAM ('2026' string) and ZION_POSTERS (2026 int) — unify via str().",
+    "server.py is 1915 lines — well over the 700-line guideline. Refactor content endpoints into dedicated routers (content_router.py) for maintainability. Non-blocking for this iteration.",
+    "Frontend CastDetail.jsx is clean, uses data-testid consistently, handles loading + 404 + success states. No issues."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iter11_cast_detail.py (new)"
+  ],
+  "success_rate": {"backend": "69% (11/16 — 5 failures all same root cause: year type)", "frontend": "100% (all 11 listed frontend checks passed)"},
+  "test_credentials": "N/A — endpoints and route public",
+  "seed_data_creation": "None — used in-memory CAST_ROSTER / ZION_POSTERS",
+  "retest_needed": true,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Iter 11 covered Cast Detail. Only outstanding bug is the filmography year type (int vs string) for ZION_POSTER entries. Once fixed in server.py cast_detail(), re-run /app/backend/tests/test_iter11_cast_detail.py — the 5 parameterized test_detail_filmography_4_items_and_ids tests should flip to green. Frontend renders year as '· 2026' regardless of int/string so no UI retest needed after fix. SZNX radio launcher, Cast Grid Tune-In navigation, and 404 state all verified working.",
+  "rca of the issue": "RCA — FEATURED_STREAM dict in server.py has no 'year' key, so server.py:552 falls back to the literal string '2026'. ZION_POSTERS list stores year as native int 2026; server.py:566 passes z.get('year','') through as-is, yielding an int in the response. Reproduction: GET /api/content/cast/pj-sparta → filmography[1].year is 2026 (int). Mitigation: wrap with str() at server.py:552 and server.py:566, or normalize the source data in ZION_POSTERS to strings."
+}

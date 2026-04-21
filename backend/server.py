@@ -535,6 +535,46 @@ CAST_ROSTER = [
 async def cast_roster():
     return {"production": "Hustler Haberdashery LLC", "cast": CAST_ROSTER}
 
+@api.get("/content/cast/{cast_id}")
+async def cast_detail(cast_id: str):
+    member = next((c for c in CAST_ROSTER if c["id"] == cast_id), None)
+    if not member:
+        raise HTTPException(404, "Cast member not found")
+    name = member["name"]
+    # Find tracks where the artist string contains this cast member's name
+    related_tracks = [t for t in SHUGIFY_TRACKS if name.lower() in (t.get("artist") or "").lower()]
+    # Signature track lookup
+    signature = next((t for t in SHUGIFY_TRACKS if t["id"] == member.get("signature_track")), None)
+    # Filmography: Brong Ahafo Badness is the flagship for all 5
+    filmography = [{
+        "id": FEATURED_STREAM["id"],
+        "title": FEATURED_STREAM["title"],
+        "year": FEATURED_STREAM.get("year", "2026"),
+        "genre": FEATURED_STREAM.get("genre", "Drama · Street Gospel"),
+        "image": FEATURED_STREAM["image"],
+        "role": member["role"],
+    }]
+    # Also include ZION_POSTERS that match Ghana / Africa themes (dedupe by id)
+    thematic_ids = {"z1", "z5", "z6"}  # Watu Africa OTT, Nairobi Nights, Hustle Diaries
+    seen_ids = {FEATURED_STREAM["id"]}
+    for z in ZION_POSTERS:
+        if z["id"] in thematic_ids and z["id"] not in seen_ids:
+            seen_ids.add(z["id"])
+            filmography.append({
+                "id": z["id"],
+                "title": z.get("title", ""),
+                "year": z.get("year", ""),
+                "genre": z.get("genre", ""),
+                "image": z.get("image", ""),
+                "role": "Ensemble",
+            })
+    return {
+        "member": member,
+        "signature_track": signature,
+        "discography": related_tracks,
+        "filmography": filmography,
+    }
+
 SHOPPE_PRODUCTS = [
     {"id": "s1", "title": "HH Signature Hoodie", "price": "$89", "currency": "USDT / M-Pesa / SZN", "image": "https://images.unsplash.com/photo-1711387718409-a05f62a3dc39"},
     {"id": "s2", "title": "Haberdashery Crewneck", "price": "$74", "currency": "USDT / M-Pesa / SZN", "image": "https://images.unsplash.com/photo-1773848091749-c7a0c4c4b851"},

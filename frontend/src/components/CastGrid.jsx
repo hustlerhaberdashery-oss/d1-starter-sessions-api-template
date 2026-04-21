@@ -23,13 +23,7 @@ export default function CastGrid() {
   if (!roster.length) return null;
 
   const tuneIn = (c) => {
-    // Try in-page Shugify section first (landing) — otherwise go to module
-    const el = document.getElementById("shugify");
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
-    } else {
-      navigate("/module/ShugifyPlayer");
-    }
+    navigate(`/cast/${c.id}`);
   };
 
   return (
