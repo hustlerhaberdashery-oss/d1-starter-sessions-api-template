@@ -151,8 +151,23 @@ Build a sovereign-themed media-streaming + watch-to-earn platform modeled on Wat
 - ✅ **X Decree Poster · tweepy wiring** — `/api/decree/post` now uses `tweepy.Client.create_tweet` (OAuth 1.0a 4-key) and persists posts to `decree_posts` collection. Error-mapped 401/403/409/502 for invalid creds, missing Read+Write permission, duplicate decree, and generic X errors. Currently in `AWAITING_CREDENTIALS` state (3/4 keys present — X_ACCESS_TOKEN_SECRET still pending from Sovereign).
 - ✅ Testing: iter 6 · backend 14/14 pytest pass (decree, base verify paths, reconciliation, Anorak regression). Frontend 11/11 acceptance criteria pass (ribbon render, Shoppe dual-buttons, USDC modal flow).
 
+## Update · 2026-04-21 (X Decree · Auth Handshake Complete)
+- ✅ All 4 X OAuth 1.0a keys validated — `tweepy.Client.get_me()` returned `shugwhite45`.
+- ⚠️ **X API Free Tier blocks POST** — server gets 402 "account does not have any credits" on `create_tweet`. The only fix is upgrading to X API Basic ($100/mo for 100 posts/mo) at https://developer.x.com/en/portal/products. Error cleanly mapped to HTTP 402 on our endpoint.
+- ✅ **Fallback always-free path** — frontend & server both return a `twitter.com/intent/tweet?text=…` URL that lets @shugwhite45 post manually with one click.
+
+## Update · 2026-04-21 (Ghost Oracle · Claude Sonnet 4.5 LIVE)
+- ✅ **Endpoints**: `POST /api/oracle/chat`, `POST /api/oracle/reset`, `GET /api/oracle/history`.
+- ✅ Model: `anthropic/claude-sonnet-4-5-20250929` via `emergentintegrations.llm.chat.LlmChat` and `EMERGENT_LLM_KEY`.
+- ✅ Persona: Ghost Oracle system prompt — Zion Mainframe gatekeeper, Nairobi Sheng + cyberpunk voice, ≤80 words/reply, emits `[ACCESS: GRANTED]` or `[ACCESS: WITHHELD]` tag on every turn.
+- ✅ Multi-turn: session history stored in `oracle_chats` collection (source of truth); last 20 messages replayed as transcript prefix so each request is a single LLM call.
+- ✅ Auto-award: when Oracle emits ACCESS_GRANTED AND user holds COPPER+JADE AND has not claimed DIVERGENT → backend auto-writes the CRYSTAL claim + +500 SZN ledger entry. Award path marked `via: LIVE_ORACLE` for audit.
+- ✅ Error mapping: 402 on budget exceeded (clear top-up instructions), 429 on rate limit, 502 on generic failure.
+- ✅ **GhostOracleModal** rewritten as a multi-turn chat UI — scrolling transcript, "New Riddle" reset button, auto-spawn on first open, ACCESS GRANTED highlight on the Oracle's final turn.
+- ⚠️ Sandbox test burned the default Emergent LLM Key budget ($0.004/turn vs $0.001 default cap) — Sovereign needs to top up at Profile → Universal Key → Add Balance (or enable auto-top-up) before the Oracle serves citizens.
+
 ## Backlog Update
-- **P0 · Waiting on `X_ACCESS_TOKEN_SECRET`** to flip decree posting from AWAITING_CREDENTIALS → LIVE.
-- **P0 · Ghost Oracle AI upgrade** — Sovereign to pick provider (Cloudflare Agents SDK OR Emergent LLM Key / Claude Sonnet 4.5 OR GPT-5.2 OR keep static riddles).
+- **P0 · Top up Emergent LLM Key** to unblock live Oracle (needs ~$2-5 for initial real-world testing with multiple Gunters).
+- **P0 · X API Basic upgrade** to flip decree posting from intent-URL fallback → fully automated server-side posts.
+- **P0 · M-Pesa Daraja Production** — Sovereign is spawning Business Manager operator + Go-Live form. Awaiting the 4 Daraja keys afterward.
 - **P2 · Sovereign Vigil** (emergency alert), **Social Grid** (vertical video feed), **EC2 RTMP ingest**.
-- **BLOCKED · M-Pesa fiat onramp** — awaiting MPESA_CONSUMER_KEY/SECRET/SHORTCODE/PASSKEY.
