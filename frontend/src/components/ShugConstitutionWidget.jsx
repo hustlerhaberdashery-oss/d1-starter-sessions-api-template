@@ -102,6 +102,7 @@ export default function ShugConstitutionWidget() {
             label="Vassal Node"
             value={(sys.vassal_ip || "").split(".").slice(0, 2).join(".") || "—"}
             unit={sys.vassal_reachable ? "EC2 ONLINE" : "EC2 STANDBY"}
+            title={sys.vassal_ip}
             testid="shug-stat-vassal"
           />
         </div>
@@ -134,7 +135,7 @@ export default function ShugConstitutionWidget() {
             ok={sys.radio_status === "live"}
             label="SZNX Radio"
             detail={sys.radio_status === "live" ? "Broadcasting" : "Offline"}
-            href={sys.radio_url}
+            href={sys.radio_status === "live" ? sys.radio_url : null}
             testid="shug-signal-radio"
           />
           <Signal
@@ -189,12 +190,13 @@ export default function ShugConstitutionWidget() {
   );
 }
 
-function StatCard({ icon: Icon, color, label, value, unit, testid }) {
+function StatCard({ icon: Icon, color, label, value, unit, testid, title }) {
   return (
     <div
       className="rounded-md border p-4 relative overflow-hidden"
       style={{ borderColor: `${color}33`, background: `${color}0A` }}
       data-testid={testid}
+      title={title}
     >
       <div className="flex items-center gap-2">
         <Icon size={14} color={color} />

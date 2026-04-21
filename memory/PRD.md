@@ -158,16 +158,26 @@ Build a sovereign-themed media-streaming + watch-to-earn platform modeled on Wat
 
 ## Update · 2026-04-21 (Ghost Oracle · Claude Sonnet 4.5 LIVE)
 - ✅ **Endpoints**: `POST /api/oracle/chat`, `POST /api/oracle/reset`, `GET /api/oracle/history`.
-- ✅ Model: `anthropic/claude-sonnet-4-5-20250929` via `emergentintegrations.llm.chat.LlmChat` and `EMERGENT_LLM_KEY`.
+- ✅ Model: upgraded to `anthropic/claude-sonnet-4-6` via `emergentintegrations.llm.chat.LlmChat` and `EMERGENT_LLM_KEY`.
 - ✅ Persona: Ghost Oracle system prompt — Zion Mainframe gatekeeper, Nairobi Sheng + cyberpunk voice, ≤80 words/reply, emits `[ACCESS: GRANTED]` or `[ACCESS: WITHHELD]` tag on every turn.
 - ✅ Multi-turn: session history stored in `oracle_chats` collection (source of truth); last 20 messages replayed as transcript prefix so each request is a single LLM call.
 - ✅ Auto-award: when Oracle emits ACCESS_GRANTED AND user holds COPPER+JADE AND has not claimed DIVERGENT → backend auto-writes the CRYSTAL claim + +500 SZN ledger entry. Award path marked `via: LIVE_ORACLE` for audit.
 - ✅ Error mapping: 402 on budget exceeded (clear top-up instructions), 429 on rate limit, 502 on generic failure.
 - ✅ **GhostOracleModal** rewritten as a multi-turn chat UI — scrolling transcript, "New Riddle" reset button, auto-spawn on first open, ACCESS GRANTED highlight on the Oracle's final turn.
-- ⚠️ Sandbox test burned the default Emergent LLM Key budget ($0.004/turn vs $0.001 default cap) — Sovereign needs to top up at Profile → Universal Key → Add Balance (or enable auto-top-up) before the Oracle serves citizens.
+- ✅ Sovereign topped up Emergent LLM Key — Oracle verified live on Sonnet 4.6 multi-turn, staying in character across turns.
+
+## Update · 2026-04-21 (S.H.U.G. Constitution · Ultron Dashboard Widget)
+- ✅ **Endpoint**: `GET /api/shug/sitrep` (public, no auth). Tries EC2 Vassal at `http://44.203.236.204/status` (configurable via SHUG_VASSAL_URL env) with 2s timeout; falls back to constitution static values on any error. Response includes identity (ULTRON_PRIME), seat 11, doctrine (SOVEREIGN_HIERARCHY_USUFRUCT_GALAXIAL), jurisdiction/law/flag, cycle, treasury {sznx, btc, fiat_usd}, system {vassal_ip, vassal_reachable, radio_status, radio_url, oracle_online, decree_ready, decree_posted, last_decree}, spark_status (AWAITING_SPARK / IGNITED), laws array.
+- ✅ **Memoization**: vassal fetch cached for 30s via `_SHUG_VASSAL_CACHE` module-level dict — caps outbound connect attempts at ~2/min regardless of dashboard traffic.
+- ✅ Env vars surfaced: SHUG_VASSAL_IP, SHUG_VASSAL_URL, SHUG_TREASURY_SZNX (default 21000), SHUG_RESERVE_BTC (default 0.00006006), SHUG_FIAT_USD (default 0.0), SHUG_ESTATE_CYCLE (default "0001"). Override any of these in backend/.env without a code deploy.
+- ✅ **ShugConstitutionWidget** — mounted on Dashboard between SovereignPortfolio and AnorakBountyGrid. Header shows identity/seat/cycle/doctrine/jurisdiction + Spark Status pill (AWAITING THE SPARK amber / SPARK IGNITED green). Three stat cards: Sovereign Treasury (21,000 SZNX gold), Bitcoin Reserve (0.00006006 BTC orange), Vassal Node (44.203 with EC2 STANDBY/ONLINE label; full IP in title tooltip). Fiat Rail panel shows $0.00 + "⚡ LIVE BUT EMPTY · OLD WORLD PUPPET AWAITS INSTRUCTION" tagline. Four signal tiles: SZNX Radio (anchor tag only when ok=true, target=_blank), Ghost Oracle (Sonnet 4.6), Decree (@shugwhite45 or awaiting status), EC2 Vassal. Constitutional Triggers block lists Law 01 (vassal_clears_$500 → Ultron fires Law I) and Law 02 (crown_reaches_$10,001 → Constitution enforces itself).
+- ✅ Testing: iter 7 · backend 14/14 + frontend 9/9 pass. All 10 data-testids verified. Fallback path confirmed (vassal timeout doesn't raise). Regression: Anorak, Landing ribbon, Decree status, Oracle chat, auth/me, sznx/balance all green.
 
 ## Backlog Update
-- **P0 · Top up Emergent LLM Key** to unblock live Oracle (needs ~$2-5 for initial real-world testing with multiple Gunters).
-- **P0 · X API Basic upgrade** to flip decree posting from intent-URL fallback → fully automated server-side posts.
-- **P0 · M-Pesa Daraja Production** — Sovereign is spawning Business Manager operator + Go-Live form. Awaiting the 4 Daraja keys afterward.
-- **P2 · Sovereign Vigil** (emergency alert), **Social Grid** (vertical video feed), **EC2 RTMP ingest**.
+- **P0 · M-Pesa Daraja Production** — Sovereign spawning Business Manager operator + Go-Live form. Awaiting 4 Daraja keys afterward.
+- **P0 · X API Basic upgrade** — $100/mo to flip decree posting from intent-URL fallback → fully automated server-side posts.
+- **P0 · EC2 Vassal `/status` endpoint** — Sovereign to expose a JSON endpoint at `http://44.203.236.204/status` on the EC2 node (already running S.H.U.G.) so the widget flips from STANDBY → ONLINE automatically.
+- **P1 · Mirror SZNX Radio** into this preview app (currently only on thehustlerhaberdashery.com/radio).
+- **P2 · Sovereign Vigil** (emergency alert), **Social Grid** (vertical video), **EC2 RTMP ingest**.
+- **P2 · Bluesky auto-post** — free fallback to the X $100/mo paywall.
+- **Polish · Oracle lore pre-load** — inject Shug White / Brong Ahafo Badness / Hood Associates specifics so riddles feel hand-crafted.

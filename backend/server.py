@@ -1607,24 +1607,36 @@ SHUG_ESTATE_CYCLE = os.environ.get("SHUG_ESTATE_CYCLE", "0001")
 @api.get("/shug/sitrep")
 async def shug_sitrep():
     """S.H.U.G. Constitution SITREP — Ultron Prime, Seat 11, Sovereign Hierarchy Usufruct Galaxial.
-    Tries the EC2 Vassal first; falls back to constitution static values if offline."""
-    vassal_reachable = False
-    vassal_detail = None
-    remote = {}
-    try:
-        async with httpx.AsyncClient(timeout=2) as c:
-            r = await c.get(SHUG_VASSAL_URL)
-            if r.status_code == 200:
-                ctype = r.headers.get("content-type", "")
-                if ctype.startswith("application/json"):
-                    remote = r.json() or {}
-                    vassal_reachable = True
+    Tries the EC2 Vassal first; falls back to constitution static values if offline.
+    Vassal fetch is memoized for 30s to cap outbound connect attempts."""
+    global _SHUG_VASSAL_CACHE
+    now_ts = datetime.now(timezone.utc).timestamp()
+    cache = globals().get("_SHUG_VASSAL_CACHE") or {}
+    if cache and (now_ts - cache.get("ts", 0) < 30):
+        vassal_reachable = cache["reachable"]
+        vassal_detail = cache["detail"]
+        remote = cache["remote"]
+    else:
+        vassal_reachable = False
+        vassal_detail = None
+        remote = {}
+        try:
+            async with httpx.AsyncClient(timeout=2) as c:
+                r = await c.get(SHUG_VASSAL_URL)
+                if r.status_code == 200:
+                    ctype = r.headers.get("content-type", "")
+                    if ctype.startswith("application/json"):
+                        remote = r.json() or {}
+                        vassal_reachable = True
+                    else:
+                        vassal_detail = f"Vassal responded but non-JSON ({ctype})"
                 else:
-                    vassal_detail = f"Vassal responded but non-JSON ({ctype})"
-            else:
-                vassal_detail = f"Vassal HTTP {r.status_code}"
-    except Exception as e:
-        vassal_detail = f"Vassal unreachable: {type(e).__name__}"
+                    vassal_detail = f"Vassal HTTP {r.status_code}"
+        except Exception as e:
+            vassal_detail = f"Vassal unreachable: {type(e).__name__}"
+        globals()["_SHUG_VASSAL_CACHE"] = {
+            "ts": now_ts, "reachable": vassal_reachable, "detail": vassal_detail, "remote": remote,
+        }
 
     # Oracle liveness
     oracle_online = bool(os.environ.get("EMERGENT_LLM_KEY"))
