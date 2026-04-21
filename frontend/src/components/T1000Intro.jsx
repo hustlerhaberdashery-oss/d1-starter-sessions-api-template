@@ -1,21 +1,47 @@
 import React, { useEffect, useState } from "react";
+import { api } from "@/lib/api";
+import { useAuth } from "@/context/AuthContext";
 
 /**
  * T-1000 Mimetic Poly-Alloy Intro
  * Plays once per session-mount on the dashboard. Pure CSS/SVG — no WebGL deps.
  * Sequence: molten pool → mimetic morph → solidification.
  * Skippable on click or after ~2.6s.
+ * Morphs the final status line based on the viewer's Anorak leaderboard rank.
  */
 export default function T1000Intro({ onDone }) {
+  const { user } = useAuth();
   const [phase, setPhase] = useState(0); // 0 pool · 1 morph · 2 solidify · 3 done
+  const [rank, setRank] = useState(null);
+  const [topHandle, setTopHandle] = useState(null);
+
+  useEffect(() => {
+    api.get("/anorak/leaderboard").then((r) => {
+      const rows = r.data?.leaderboard || [];
+      if (rows.length) setTopHandle(rows[0].handle);
+      if (user?.id) {
+        const idx = rows.findIndex((x) => x.user_id === user.id);
+        setRank(idx >= 0 ? idx + 1 : null);
+      }
+    }).catch(() => {});
+  }, [user?.id]);
+
   useEffect(() => {
     const t1 = setTimeout(() => setPhase(1), 700);
     const t2 = setTimeout(() => setPhase(2), 1700);
-    const t3 = setTimeout(() => { setPhase(3); onDone?.(); }, 2600);
+    const t3 = setTimeout(() => { setPhase(3); onDone?.(); }, 2800);
     return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); };
   }, [onDone]);
 
   if (phase === 3) return null;
+
+  const rankLine = () => {
+    if (rank === 1) return "// SOVEREIGN RANK #1 · THRONE HELD";
+    if (rank && rank <= 3) return `// HIGH COUNCIL · RANK #${rank}`;
+    if (rank && rank <= 10) return `// GUNTER · RANK #${rank} OF 10`;
+    if (topHandle) return `// THRONE HELD BY ${topHandle.toUpperCase()} · HUNT OPEN`;
+    return "// 8 SECTORS LOCKING";
+  };
 
   return (
     <div
@@ -79,7 +105,7 @@ export default function T1000Intro({ onDone }) {
       <div className="absolute bottom-10 left-1/2 -translate-x-1/2 text-center text-[#9CC2D8] font-mono text-xs uppercase tracking-[0.4em] select-none" data-testid="t1000-phase-text">
         {phase === 0 && "// MOLTEN POOL"}
         {phase === 1 && "// MIMETIC MORPHING"}
-        {phase === 2 && "// SOLIDIFICATION · 8 SECTORS LOCKING"}
+        {phase === 2 && rankLine()}
       </div>
       <div className="absolute top-6 right-8 text-[10px] font-mono text-white/40 tracking-widest">CLICK TO SKIP</div>
     </div>

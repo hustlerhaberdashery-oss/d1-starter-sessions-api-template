@@ -12,6 +12,8 @@ import TetrahedronSeal from "@/components/TetrahedronSeal";
 import GoldenLinkCTA from "@/components/GoldenLinkCTA";
 import SovereignPortfolio from "@/components/SovereignPortfolio";
 import CronosVerifyWidget from "@/components/ChainVerifyWidget";
+import AnorakBountyGrid from "@/components/AnorakBountyGrid";
+import AnorakLeaderboard from "@/components/AnorakLeaderboard";
 import { useAuth } from "@/context/AuthContext";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
@@ -144,6 +146,14 @@ export default function Dashboard() {
 
       {/* Sovereign Portfolio · Asset Trinity */}
       <SovereignPortfolio />
+
+      {/* Anorak Protocol · Dystopian Bounty Grid */}
+      <AnorakBountyGrid />
+
+      {/* Leaderboard */}
+      <section className="mx-auto max-w-[1440px] px-4 sm:px-10 pb-8">
+        <AnorakLeaderboard />
+      </section>
 
       {/* Browse rows */}
       <section className="mx-auto max-w-[1440px] px-4 sm:px-10 py-8" data-testid="modules-grid">

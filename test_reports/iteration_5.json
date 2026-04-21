@@ -1,0 +1,32 @@
+{
+  "summary": "Iteration 5 · Anorak Protocol FRONTEND end-to-end validated on the public preview URL. Every acceptance criterion in the review request passed: bounty grid with all 6 cards, key inventory chips, leaderboard widget (10 rows), DIVERGENT locked for fresh users, Happy Path A (watch-ping x3 → COPPER claim → chip 1), Happy Path B (Shopify Acquire Artifact → /api/anorak/event POST → FAHRENHEIT_451 claim → JADE 1), Happy Path C (Ghost Oracle modal with riddle/channel/countdown, wrong answer rejected, correct '2674' for channel 'SSP Ghost' → CRYSTAL 1), T-1000 intro phase-2 morphs to rank line '// GUNTER · RANK #7 OF 10' (no longer the old hardcoded SOLIDIFICATION text), SZN navbar ticker updates (0 → 67 → 653 after the 3 bounty claims totalling 50+100+500).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Dashboard T-1000 intro", "issues": ["Phase windows are tight: phase 0 (0-700ms) · phase 1 (700-1700ms) · phase 2 (1700-2800ms). Users on slow networks may see phase 2 rank-line for <1s before it disappears. Consider extending phase 2 to ~1500ms so the rank reveal is readable."]},
+      {"screen": "Ghost Oracle modal", "issues": ["UI only shows the 'Channel · SSP Ghost' text — there is no visible answer-case hint. Backend accepts case-insensitive so 'OBEY'/'obey' both work, but the They Live riddle copy implies uppercase which is slightly misleading. Cosmetic."]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_anorak_protocol.py",
+    "/app/test_reports/pytest/anorak_results.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "AnorakBountyGrid.jsx line 60 returns null on error — a fresh unauthenticated visit silently hides the section; acceptable since the dashboard requires auth but could mask a 500 in prod. Consider surfacing a small error toast or skeleton.",
+    "GhostOracleModal.jsx re-fetches /anorak/oracle only on mount; if the user leaves the modal open past the UTC-hour rollover the countdown hits 00:00 but the riddle/channel become stale and a correct answer in the old channel will 400. Auto-refetch when countdown reaches 00:00 (or disable submit at 00:00).",
+    "T1000Intro.jsx ~2800ms total hides the rank-line (phase 2) within ~1.1s. Consider extending so users can actually read their sovereign rank.",
+    "Dashboard.jsx mounts <AnorakLeaderboard> returning null when rows=[], which is fine, but means the 'after bounty grid' guarantee is conditional on the /anorak/leaderboard call succeeding. Add a skeleton row while loading.",
+    "AnorakBountyGrid.jsx listens on 'anorak:refresh' but the refresh on ModulePage Acquire Artifact dispatches this event only after await — check all error paths also refresh UI or the JADE claim affordance may lag."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "not in scope this iteration (100% from iter 4, 22/22)", "frontend": "100% · 12/12 acceptance criteria pass"},
+  "test_credentials": "sovereign@flixx.engine / FLIXX2674 (admin seed). Fresh tester registered this run: anoraktest428373@flixx.engine / TestPass2674! — full 3-key progression completed (COPPER+JADE+CRYSTAL, 653 SZN).",
+  "seed_data_creation": "1 ephemeral test user (anoraktest428373@flixx.engine) with claims for NINETEEN_EIGHTY_FOUR, FAHRENHEIT_451, DIVERGENT. 3 sznx_ledger watch-ping credits + 3 bounty rewards + 1 anorak_event(shopify_purchase) + 1 anorak_claim for each of the 3 keys. Safe to leave; can purge by email prefix anoraktest.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "All Anorak FE flows green on public URL. T-1000 phase timing: t1=700 t2=1700 t3=2800 — use polling at 400ms intervals if you need to capture phase-2 text, it's only visible for ~1.1s. Oracle answer map: Fahrenheit 451→beatty, 1984→5, They Live→OBEY, Divergent→divergent, Ready Player One→egg, SSP Ghost→2674 (case-insensitive server-side). Always read /api/anorak/oracle at claim time because the hour may have rolled over. To skip T-1000 use sessionStorage.setItem('t1000_played','1') BEFORE navigating to /dashboard. Shopify Acquire Artifact POSTs /api/anorak/event {type:shopify_purchase}; we observed 1 POST per click, 12 products render. Key-chip data-testids: anorak-key-chip-copper / -jade / -crystal. Bounty cards text format 'COPPER0', 'COPPER1' (no space between name and count) — assert with endswith('1') not regex.",
+  "rca of the issue": "No bugs surfaced. All 6 bounty cards, leaderboard, chips, oracle modal, and T-1000 rank morph worked exactly as specified. Only design suggestions (phase-2 duration, oracle auto-refetch) documented above."
+}

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { Play, Pause, ArrowLeft, Radio, Signal, Zap, ShoppingCart, Users, Volume2, SkipForward, SkipBack, Disc3 } from "lucide-react";
+import { toast } from "sonner";
 
 const MODULE_META = {
   CerebroLiveNode: { title: "Live Stream", sub: "Your home stream node · Cloudflare Warp Tunnel · 10.0.0.92", color: "#29ABE2" },
@@ -264,7 +265,23 @@ function SznxPlayerBody() {
 
 function ShoppeBody() {
   const [products, setProducts] = useState([]);
+  const [claiming, setClaiming] = useState(null);
   useEffect(() => { api.get("/content/shoppe").then(r => setProducts(r.data.products)); }, []);
+
+  const acquire = async (p) => {
+    setClaiming(p.id);
+    try {
+      await api.post("/anorak/event", { type: "shopify_purchase", reference: p.handle || p.id });
+      toast.success("Artifact logged · Fahrenheit 451 progress recorded");
+      window.dispatchEvent(new Event("anorak:refresh"));
+      if (p.url) window.open(p.url, "_blank", "noopener,noreferrer");
+    } catch (e) {
+      toast.error(e?.response?.data?.detail || "Could not record artifact");
+    } finally {
+      setClaiming(null);
+    }
+  };
+
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-px bg-white/5">
       {products.map(p => (
@@ -278,8 +295,13 @@ function ShoppeBody() {
               <span className="font-mono text-sm text-[#CCFF00]">{p.price}</span>
               <span className="font-mono text-[10px] text-[#8A8A93] uppercase tracking-widest">{p.currency}</span>
             </div>
-            <Button className="mt-5 w-full bg-transparent border border-white/15 hover:border-[#FF2A2A] hover:text-[#FF2A2A] text-white rounded-none h-10 font-mono uppercase tracking-[0.2em] text-[10px]" data-testid={`shoppe-buy-${p.id}`}>
-              <ShoppingCart size={12} className="mr-2" /> Add · Coming Soon
+            <Button
+              onClick={() => acquire(p)}
+              disabled={claiming === p.id}
+              className="mt-5 w-full bg-transparent border border-white/15 hover:border-[#22C55E] hover:text-[#22C55E] text-white rounded-none h-10 font-mono uppercase tracking-[0.2em] text-[10px]"
+              data-testid={`shoppe-buy-${p.id}`}
+            >
+              <ShoppingCart size={12} className="mr-2" /> {claiming === p.id ? "Logging…" : "Acquire Artifact"}
             </Button>
           </div>
         </div>
