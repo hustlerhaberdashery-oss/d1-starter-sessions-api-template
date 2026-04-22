@@ -319,3 +319,37 @@ Royalty conduit severed — 100 % to Treasury. `GET /api/content/shugify` now re
 - ✅ Added to `SOCIAL_FEED`: `@GhostNode_Philly` · "The Moorish Connection. They told you it was the New World. They lied. 🇺🇸 = 🇪🇬 #HiddenHistory #Amunhotep" · tag `RED_PILL` · channel "Hidden History · Ghost Node Curriculum" · `mined_sznx: 68.4` (historical accrual display).
 - ✅ Feed now rotates 6 clips total; curl verified all creators + tags render correctly.
 
+
+## Update · 2026-04-22 (Brong Ahafo Badness · Real Discography Wire-Up)
+Intel ingest: distributor intake screenshot + Facebook cast pages → wired the flagship to **verified real-world catalog**.
+
+**Backend** · `/app/backend/server.py`:
+- `FEATURED_STREAM` gained `soundtrack[]` (5 entries) + `catalog_note`. Each entry ties to a `cast_id` for direct navigation to the Cast Detail page.
+- Verified release intel (11/18/2018, distributor UPC-registered):
+  - **Man PJ Sparta** — "Badder Than Bad" · UPC `859729640772` · Physical UPC `192112843245` · LIVE
+  - **Chakadan (aka Shakadan)** — "True Love" feat. Kakra Jay · UPC `859729635297` · Physical UPC `192112842989` · LIVE
+  - **Kooko GH** — "To Koro" album · [album.link/streamtokrobykooko](https://album.link/streamtokrobykooko) · 53K followers · LIVE
+  - **Arch Angel** feat. Man PJ Sparta — "I Dey Crazy" · [piff.me/d8d5237](http://piff.me/d8d5237) · #pureheartmovement · LIVE
+  - **Starboy Catom** — "ASK WHY NOT?" EP (TBA) · 6.3K followers · IN_STUDIO
+- Added 4 verified tracks (`rl1`–`rl4`) to `SHUGIFY_TRACKS` so Cast Detail discography-by-artist-substring picks them up naturally.
+- Updated each `CAST_ROSTER` entry:
+  - New `signature_release {}` object (title, type, UPC, physical_upc, release_date, link, followers, motto, alt_credit, hashtag as applicable)
+  - Bios rewritten to reference verified catalog (e.g., "Distributor-verified catalog since 2018 with 'Badder Than Bad' (UPC 859729640772)")
+  - `signature_track` pointer flipped to the verified release where one exists (rl1 · rl2 · rl3 · rl4; Starboy stays on sg3)
+  - Arch Angel role updated to "Cast · Pure Heart Movement", origin to "Lagos · Philly" (First Harvard Academy intel)
+  - Chakadan bio notes "also credited as Shakadan"
+  - Starboy Catom role expanded to "Cast · Philly Node · Farmer" with motto
+
+**Frontend**:
+- `Landing.jsx` hero: new **Verified Soundtrack** section directly below starring line — 5 cards, emerald-tinted for LIVE, neutral for IN_STUDIO, each linking to `/cast/{id}`. Shows artist, title, type, release_date, UPC. Catalog note footer.
+- `CastDetail.jsx`: new **Verified Release · Distributor Intake** card (BadgeCheck icon, emerald-tinted) under Signature Track. Displays UPC + Physical UPC pill badges, alt_credit italic line, motto quote, hashtag pill, Stream CTA linking to the external platform (piff.me / album.link) when available.
+
+**Verified live**:
+- `/api/content/featured.soundtrack` returns 5 entries with full UPC/link data.
+- `/api/content/cast/pj-sparta.member.signature_release` contains UPC `859729640772`.
+- `/api/content/cast/chakadan.member.signature_release` contains UPC `859729635297`.
+- `/api/content/cast/kooko-gh.member.signature_release.link` = `https://album.link/streamtokrobykooko`.
+- Screenshot confirms all 5 soundtrack cards render on Landing hero; PJ Sparta CastDetail shows both UPC badges.
+
+**New testids**: `hero-soundtrack`, `hero-soundtrack-{slug}`, `cast-detail-verified-release`, `cast-upc`, `cast-detail-release-link`.
+

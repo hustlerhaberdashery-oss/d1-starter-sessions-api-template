@@ -80,6 +80,53 @@ export default function Landing() {
             <p className="mt-3 text-sm text-[#B3B3B3]"><span className="text-[#6B6B6B]">Starring:</span> {featured.starring}</p>
           )}
 
+          {/* Verified Soundtrack · distributor-registered cast catalog */}
+          {Array.isArray(featured?.soundtrack) && featured.soundtrack.length > 0 && (
+            <div className="mt-6 max-w-3xl" data-testid="hero-soundtrack">
+              <div className="flex items-center gap-2 mb-3">
+                <span className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.3em] text-emerald-400 font-bold">
+                  <Check size={10} /> Verified Soundtrack · {featured.soundtrack.length} Releases
+                </span>
+              </div>
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                {featured.soundtrack.map((s, i) => (
+                  <Link
+                    key={`${s.artist}-${i}`}
+                    to={s.cast_id ? `/cast/${s.cast_id}` : "/#cast-grid-section"}
+                    className={`group flex items-start gap-3 p-3 rounded-md border transition ${
+                      s.status === "LIVE"
+                        ? "border-emerald-500/25 bg-emerald-950/20 hover:border-emerald-400/60"
+                        : "border-white/10 bg-[#0A0A0A]/70 hover:border-white/25"
+                    }`}
+                    data-testid={`hero-soundtrack-${(s.cast_id || s.artist).toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
+                  >
+                    <div className={`w-8 h-8 rounded grid place-items-center shrink-0 mt-0.5 ${
+                      s.status === "LIVE" ? "bg-emerald-500/15 text-emerald-400" : "bg-white/5 text-white/50"
+                    }`}>
+                      {s.status === "LIVE" ? <Check size={14} /> : <Clock size={14} />}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="font-display font-bold text-sm truncate">{s.title}</div>
+                      <div className="text-[10px] text-white/60 font-mono truncate">
+                        {s.artist}
+                      </div>
+                      <div className="text-[9px] text-white/40 font-mono uppercase tracking-widest mt-0.5">
+                        {s.type}
+                        {s.release_date ? ` · ${s.release_date}` : ""}
+                        {s.upc ? ` · UPC ${s.upc}` : ""}
+                      </div>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+              {featured.catalog_note && (
+                <p className="text-[10px] text-white/40 font-mono italic mt-2 max-w-2xl leading-relaxed">
+                  {featured.catalog_note}
+                </p>
+              )}
+            </div>
+          )}
+
           <div className="mt-9 flex flex-wrap gap-3">
             <Link to="/register" data-testid="hero-cta-play">
               <Button className="bg-white hover:bg-white/90 text-black rounded-md h-12 px-8 font-bold text-base">

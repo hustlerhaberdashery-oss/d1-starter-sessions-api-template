@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { api } from "@/lib/api";
-import { ArrowLeft, MapPin, Play, Disc3, Film } from "lucide-react";
+import { ArrowLeft, MapPin, Play, Disc3, Film, BadgeCheck, ExternalLink } from "lucide-react";
 import Navbar from "@/components/Navbar";
 
 export default function CastDetail() {
@@ -136,6 +136,73 @@ export default function CastDetail() {
             >
               <Play size={12} fill="currentColor" /> Play in Shugify
             </Link>
+          </div>
+        </section>
+      )}
+
+      {/* Verified Release · Distributor-registered catalog */}
+      {member.signature_release && (
+        <section className="mx-auto max-w-[1440px] px-4 sm:px-10 pt-12" data-testid="cast-detail-verified-release">
+          <div className="text-[10px] uppercase tracking-[0.3em] font-bold text-emerald-400 mb-4 flex items-center gap-2">
+            <BadgeCheck size={12} /> Verified Release · Distributor Intake
+          </div>
+          <div className="rounded-xl border border-emerald-500/30 bg-gradient-to-r from-emerald-950/30 via-[#0A0A0A] to-[#0A0A0A] p-6 flex items-start gap-6 flex-wrap">
+            <div className="w-12 h-12 rounded bg-emerald-500/15 border border-emerald-500/40 grid place-items-center shrink-0">
+              <BadgeCheck size={20} className="text-emerald-400" />
+            </div>
+            <div className="flex-1 min-w-[260px]">
+              <div className="font-display font-black text-xl tracking-tighter">
+                {member.signature_release.title}
+              </div>
+              <div className="text-[11px] text-white/70 font-mono mt-1">
+                {member.signature_release.type}
+                {member.signature_release.release_date && ` · Released ${member.signature_release.release_date}`}
+                {member.signature_release.followers && ` · ${member.signature_release.followers} followers`}
+              </div>
+              {member.signature_release.alt_credit && (
+                <div className="text-[10px] text-white/50 font-mono italic mt-1">
+                  {member.signature_release.alt_credit}
+                </div>
+              )}
+              {member.signature_release.motto && (
+                <div className="text-[11px] text-emerald-300/90 font-mono mt-2">
+                  "{member.signature_release.motto}"
+                </div>
+              )}
+
+              {/* UPC / Physical UPC badges */}
+              {(member.signature_release.upc || member.signature_release.physical_upc) && (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {member.signature_release.upc && (
+                    <span className="px-2 py-1 rounded bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-[10px] font-mono uppercase tracking-widest" data-testid="cast-upc">
+                      UPC {member.signature_release.upc}
+                    </span>
+                  )}
+                  {member.signature_release.physical_upc && (
+                    <span className="px-2 py-1 rounded bg-white/5 border border-white/15 text-white/70 text-[10px] font-mono uppercase tracking-widest">
+                      Physical UPC {member.signature_release.physical_upc}
+                    </span>
+                  )}
+                  {member.signature_release.hashtag && (
+                    <span className="px-2 py-1 rounded bg-[#E50914]/10 border border-[#E50914]/40 text-[#FF5A63] text-[10px] font-mono uppercase tracking-widest">
+                      {member.signature_release.hashtag}
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {member.signature_release.link && (
+              <a
+                href={member.signature_release.link}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 px-5 h-11 rounded-md bg-emerald-500 hover:bg-emerald-400 text-black font-mono uppercase tracking-widest text-[11px] font-bold shrink-0"
+                data-testid="cast-detail-release-link"
+              >
+                Stream <ExternalLink size={12} />
+              </a>
+            )}
           </div>
         </section>
       )}
