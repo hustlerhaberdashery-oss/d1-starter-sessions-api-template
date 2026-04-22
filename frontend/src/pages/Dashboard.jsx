@@ -20,6 +20,7 @@ import SocialGrid from "@/components/SocialGrid";
 import ConstitutionTicker from "@/components/ConstitutionTicker";
 import ScepterAllodium from "@/components/ScepterAllodium";
 import DecreeWarRoom from "@/components/DecreeWarRoom";
+import SystemHealth from "@/components/SystemHealth";
 import { useAuth } from "@/context/AuthContext";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
@@ -66,6 +67,7 @@ export default function Dashboard() {
       {showIntro && <T1000Intro onDone={onIntroDone}/>}
       <Navbar />
       <ConstitutionTicker />
+      <SystemHealth />
       <WarRoomHeader />
 
       {/* BILLBOARD featured */}

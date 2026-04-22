@@ -559,3 +559,31 @@ common.py (61 · diplomatic pouch)
 User provided main login password instead of App Password. Decree bureau works with either, but **recommended to rotate to an App Password** at [bsky.app/settings/app-passwords](https://bsky.app/settings/app-passwords) to limit blast radius.
 
 ```
+
+## Update · 2026-04-22 (System Health · Federation Uptime Strip)
+**Radical transparency extended to infra**. Dashboard now shows live green/red dots per bureau.
+
+### Backend
+- New `GET /api/system/health` endpoint on the Switchboard — per-bureau probes run in-process:
+  - `monolith` → `db.users.count_documents`
+  - `vigil` → `db.vigil_incidents.find_one`
+  - `finance` → router import resolves + `db.chain_verifications.count_documents`
+  - `social` → `db.social_likes.count_documents`
+  - `constitution` → verifications + sznx_ledger counts
+  - `oracle` → `EMERGENT_LLM_KEY` env present + `db.oracle_chats` accessible
+  - `decree` → `BLUESKY_HANDLE` + `BLUESKY_APP_PASSWORD` env present + `db.decrees` accessible
+- Each probe returns `{ok, ms, note|detail}`. Payload: `{federation_ok, mongo_ok, bureaus{…}, bureau_count, probe_ms, architecture}`.
+- Cheap by design — no external RPC calls burned every poll. Total in-process probe runs in ~2-15 ms.
+
+### Frontend
+- New `/app/frontend/src/components/SystemHealth.jsx` mounted between `ConstitutionTicker` and `WarRoomHeader`:
+  - Colored dot per bureau (emerald = ok with ping pulse · red = down · amber = probing)
+  - Hover tooltip shows bureau name + latency + detail/note
+  - Auto-pauses when `document.hidden`, 10s poll interval
+  - Container border + text tint shifts emerald→red on any bureau failure
+  - Probe latency label on the right (`15ms · 10s poll`)
+- Testids: `system-health`, `system-health-dots`, `health-{monolith,vigil,finance,social,constitution,oracle,decree}`.
+
+### Verified live
+All 7 probes return `ok: true` · dashboard shows "FEDERATION · ALL SYSTEMS NOMINAL" · 7/7 health-{bureau} testids PASS via Playwright.
+

@@ -802,6 +802,99 @@ async def scepter_godzgun_directive():
         filename="GODZGUN_PUBLISHING_Direct_Deposit_Directive.pdf",
     )
 
+
+# ────────────────────────── SYSTEM HEALTH (Federation Probe) ──────────────────────────
+# Per-bureau green/red-dot status so the Dashboard can surface uptime at a glance.
+# All probes run in-process against the actual dependency each bureau needs.
+@api.get("/system/health")
+async def system_health():
+    import time as _t
+    t0 = _t.perf_counter()
+    probes = {}
+
+    # Mongo ping — baseline for everything else
+    mongo_ok = True
+    try:
+        await db.command("ping")
+    except Exception:
+        mongo_ok = False
+
+    async def _probe(check):
+        """Wrap a coroutine so any exception → down; returns (ok, detail_ms)."""
+        s = _t.perf_counter()
+        try:
+            detail = await check()
+            return True, int((_t.perf_counter() - s) * 1000), detail
+        except Exception as e:
+            return False, int((_t.perf_counter() - s) * 1000), str(e)[:120]
+
+    async def _vigil():
+        # Collection access — read at most 1 row
+        await db.vigil_incidents.find_one({}, {"_id": 0, "id": 1})
+        return "collection accessible"
+
+    async def _finance():
+        from routers.finance import BASE_RPC_URL  # just confirm router imports resolved
+        if not BASE_RPC_URL:
+            raise RuntimeError("BASE_RPC_URL empty")
+        # Cheap Mongo tap instead of external RPC call (don't burn quotas every 10s)
+        await db.chain_verifications.count_documents({}, limit=1)
+        return "chain_verifications indexed"
+
+    async def _social():
+        await db.social_likes.count_documents({}, limit=1)
+        return "feed collection online"
+
+    async def _constitution():
+        await db.chain_verifications.count_documents({}, limit=1)
+        await db.sznx_ledger.count_documents({}, limit=1)
+        return "aggregates operational"
+
+    async def _oracle():
+        if not os.environ.get("EMERGENT_LLM_KEY"):
+            raise RuntimeError("EMERGENT_LLM_KEY missing")
+        await db.oracle_chats.count_documents({}, limit=1)
+        return "LLM key + transcripts OK"
+
+    async def _decree():
+        if not (os.environ.get("BLUESKY_HANDLE") and os.environ.get("BLUESKY_APP_PASSWORD")):
+            raise RuntimeError("Bluesky creds missing")
+        await db.decrees.count_documents({}, limit=1)
+        return "credentials + ledger OK"
+
+    async def _monolith():
+        await db.users.count_documents({}, limit=1)
+        return "auth/users collection OK"
+
+    bureaus = {
+        "monolith": _monolith,
+        "vigil": _vigil,
+        "finance": _finance,
+        "social": _social,
+        "constitution": _constitution,
+        "oracle": _oracle,
+        "decree": _decree,
+    }
+    for name, fn in bureaus.items():
+        ok, ms, detail = await _probe(fn)
+        probes[name] = {
+            "ok": ok and mongo_ok,
+            "ms": ms,
+            "detail": detail if not ok else None,
+            "note": detail if ok else None,
+        }
+
+    total_ms = int((_t.perf_counter() - t0) * 1000)
+    all_ok = all(p["ok"] for p in probes.values())
+    return {
+        "federation_ok": all_ok,
+        "mongo_ok": mongo_ok,
+        "bureaus": probes,
+        "bureau_count": len(probes),
+        "probe_ms": total_ms,
+        "architecture": "FEDERATED · 6 BUREAUS + SWITCHBOARD",
+    }
+
 DJ_MIXES = [
     {"id": "dj1", "title": "Soundwave · Signal 2674", "duration": "62:14", "plays": 8946, "image": "https://images.unsplash.com/photo-1550520115-e9b95e845e4c"},
     {"id": "dj2", "title": "Denon Glow · Dual Wield", "duration": "48:02", "plays": 5122, "image": "https://images.pexels.com/photos/11900602/pexels-photo-11900602.jpeg"},
