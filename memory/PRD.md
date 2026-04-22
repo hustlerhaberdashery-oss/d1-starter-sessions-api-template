@@ -615,3 +615,30 @@ User's App Password now returns 401 (likely rotated on their end). Existing post
 
 ### Regression 19/19 PASS
 TestSovereignVigil 8/8 · TestBaseUsdc 3/3 · TestAnorakRegression 5/5 · TestDfx 3/3.
+
+---
+
+## 2026-02 · Deployment Readiness — `/sznx/balance` Aggregation Optimization
+
+**Context:** Final deployment scan raised ONE scaling warning — the `GET /api/sznx/balance` endpoint in `server.py` was iterating over every ledger document in application memory (O(n) RAM).
+
+**Fix (server.py:337):**
+- Replaced the Python `async for … total += entry.amount` loop with a MongoDB aggregation pipeline:
+  `[{$match: {user_id}}, {$group: {_id: None, total: {$sum: "$amount"}}}]`
+- Compound index on `sznx_ledger(user_id, timestamp)` already exists → `$match` uses it; computation is O(1) in app memory.
+- Daily counters (W2E / I2E) still served from their unique-indexed `daily_counters` docs.
+
+**Smoke Test:**
+- `curl /api/sznx/balance` with sovereign JWT → `{"balance": 70, "daily_earned": 0, …}` in 151ms (network RTT included).
+
+**Deployment Agent Verdict:** `status: pass` · `findings: []` · `unoptimized_queries_detected: false` — app is READY FOR KUBERNETES DEPLOYMENT. No blockers.
+
+### Still blocked on user:
+- M-Pesa Daraja keys (Consumer Key/Secret/Shortcode/Passkey) — P2 fiat onramp
+- X API Basic tier ($100/mo) — 402 on free tier blocks auto-posting
+- Wallet key rotation (`97b2dd…`) before moving real treasury funds
+- Bluesky App Password refresh (current one returns 401 — previously rotated)
+
+### Future / Backlog:
+- EC2 RTMP stream server ingest
+- Further decomposition of `server.py` (~1900 lines remain in the switchboard)
