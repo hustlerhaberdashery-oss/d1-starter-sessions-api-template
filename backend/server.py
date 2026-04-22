@@ -538,7 +538,9 @@ CAST_ROSTER = [
         "origin": "Accra · Brong-Ahafo",
         "bio": "The blade of the empire. PJ Sparta writes the streets into scripture — first-chair lead on Brong Ahafo Badness. Distributor-verified catalog since 2018 with 'Badder Than Bad' (UPC 859729640772) broadcasting from the frontline to the throne.",
         "signature_track": "rl1",
-        "image": None,
+        "image": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/8ozgpbh8_image.png",
+        "image_position": "24% 20%",
+        "image_scale": "220%",
         "monogram": "PJ",
         "accent": "#E50914",
         "signature_release": {
@@ -593,7 +595,9 @@ CAST_ROSTER = [
         "origin": "Accra",
         "bio": "Trench poet. Chakadan (also credited as Shakadan) drops his verses as receipts from the block — 'True Love' feat. Kakra Jay (UPC 859729635297, 11/18/2018) is the Accra Chapter's ledger, spoken aloud.",
         "signature_track": "rl2",
-        "image": None,
+        "image": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/8ozgpbh8_image.png",
+        "image_position": "86% 52%",
+        "image_scale": "320%",
         "monogram": "CH",
         "accent": "#29ABE2",
         "signature_release": {

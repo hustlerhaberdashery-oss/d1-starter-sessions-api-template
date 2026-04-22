@@ -63,7 +63,16 @@ export default function CastDetail() {
       <section className="relative overflow-hidden border-b border-white/5">
         <div className="absolute inset-0">
           {member.image ? (
-            <img src={member.image} alt={member.name} className="w-full h-full object-cover opacity-40" />
+            <div
+              className="w-full h-full opacity-40"
+              style={{
+                backgroundImage: `url(${member.image})`,
+                backgroundSize: member.image_scale || "cover",
+                backgroundPosition: member.image_position || "center",
+                backgroundRepeat: "no-repeat",
+              }}
+              aria-hidden
+            />
           ) : (
             <div
               className="w-full h-full"
@@ -89,11 +98,17 @@ export default function CastDetail() {
           </button>
           <div className="flex flex-wrap items-end gap-10">
             {member.image ? (
-              <img
-                src={member.image}
-                alt={member.name}
-                className="w-40 sm:w-56 aspect-[3/4] object-cover rounded-lg border-2"
-                style={{ borderColor: `${member.accent}66` }}
+              <div
+                className="w-40 sm:w-56 aspect-[3/4] rounded-lg border-2 overflow-hidden"
+                style={{
+                  borderColor: `${member.accent}66`,
+                  backgroundImage: `url(${member.image})`,
+                  backgroundSize: member.image_scale || "cover",
+                  backgroundPosition: member.image_position || "center",
+                  backgroundRepeat: "no-repeat",
+                }}
+                role="img"
+                aria-label={member.name}
               />
             ) : (
               <div

@@ -57,11 +57,17 @@ export default function CastGrid() {
             {/* Poster · real image if provided, else branded monogram placeholder */}
             <div className="relative aspect-[3/4] overflow-hidden">
               {c.image ? (
-                <img
-                  src={c.image}
-                  alt={c.name}
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                  loading="lazy"
+                <div
+                  role="img"
+                  aria-label={c.name}
+                  className="w-full h-full transition-transform duration-700 group-hover:scale-[1.05]"
+                  style={{
+                    backgroundImage: `url(${c.image})`,
+                    backgroundSize: c.image_scale || "cover",
+                    backgroundPosition: c.image_position || "center",
+                    backgroundRepeat: "no-repeat",
+                  }}
+                  data-testid={`cast-image-${c.id}`}
                 />
               ) : (
                 <div
