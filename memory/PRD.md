@@ -366,3 +366,26 @@ Intel ingest: distributor intake screenshot + Facebook cast pages → wired the 
 - ✅ Verified live on `/cast/pj-sparta` with UPC 859729640772 — Apple/Spotify hrefs confirmed; all 4 rails render (dsp-verifier, dsp-verify-apple/spotify/odesli/musicbrainz testids PASS).
 - Upgrade from user's spec: added Odesli (all-DSP aggregator) + MusicBrainz (free public registry) on top of Apple/Spotify to maximize discovery surface and give a non-commercial audit target.
 
+## Update · 2026-04-22 (Protocol: Balkanization · Vigil Bureau Extracted)
+**First cut of the monolith.** Sovereign Vigil routes split into an autonomous FastAPI router — if the main server falters, the panic channel stays clean.
+
+- ✅ New `/app/backend/routers/__init__.py` (bureau package).
+- ✅ New `/app/backend/routers/vigil.py` — `APIRouter(prefix="/vigil")` owning:
+  - `VigilSOS` Pydantic model
+  - `_dispatch_vigil()` helper (Telegram + Twilio fan-out, silent failures)
+  - `POST /sos` (auth OPTIONAL, cookie + Bearer fallback via inline JWT decode)
+  - `GET /incidents` (auth required, admin-scope, direct `get_current_user(request)` call)
+  - Env reads for `TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID / TWILIO_ACCOUNT_SID / TWILIO_AUTH_TOKEN / TWILIO_FROM / TWILIO_ALERT_TO` moved here.
+  - Lazy imports (`from server import db, _secret, JWT_ALGORITHM, get_current_user`) inside handlers to dodge circular-import during FastAPI startup.
+- ✅ `server.py` stripped of the 120-line Vigil block (2,341 → ~2,215 lines); mounts the bureau via `api.include_router(vigil_bureau)` just before the final `app.include_router(api)`.
+- ✅ Verification checklist all green:
+  1. `POST /api/vigil/sos` anon w/ coords → 200 `authenticated: false`
+  2. `POST /api/vigil/sos` empty body → 200 `authenticated: false`
+  3. `POST /api/vigil/sos` admin Bearer → 200 `authenticated: true` + incident persisted with `user_email`
+  4. `GET /api/vigil/incidents` admin Bearer → 200 · admin sees all (15 rows)
+  5. `GET /api/vigil/incidents` anon → 401
+  6. **`pytest tests/test_iter12_sovereign_vigil.py` → 8/8 PASS** (same suite that validated the monolith version — byte-for-byte behavior parity).
+- ✅ Monolith regression spot-check: `/shug/sitrep`, `/constitution/stats`, `/social/feed`, `/content/cast/pj-sparta` all return identical payloads post-refactor.
+- **Doctrine established**: lazy-import pattern inside the bureau file scales to the next cuts (anorak, social, constitution, base) without touching `server.py`'s dep graph.
+
+
