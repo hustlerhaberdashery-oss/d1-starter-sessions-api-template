@@ -19,6 +19,7 @@ import SovereignVigil from "@/components/SovereignVigil";
 import SocialGrid from "@/components/SocialGrid";
 import ConstitutionTicker from "@/components/ConstitutionTicker";
 import ScepterAllodium from "@/components/ScepterAllodium";
+import DecreeWarRoom from "@/components/DecreeWarRoom";
 import { useAuth } from "@/context/AuthContext";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
@@ -161,6 +162,9 @@ export default function Dashboard() {
 
       {/* Scepter · IP Allodium (Publishing Vessels) */}
       <ScepterAllodium />
+
+      {/* Decree War Room · Bluesky Voice Bureau */}
+      <DecreeWarRoom />
 
       {/* Social Grid · Ghost-Writer vertical feed */}
       <SocialGrid />

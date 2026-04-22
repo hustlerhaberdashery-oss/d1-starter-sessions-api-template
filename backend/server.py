@@ -1864,11 +1864,13 @@ from routers.finance import router as finance_bureau  # noqa: E402
 from routers.social import router as social_bureau    # noqa: E402
 from routers.constitution import router as constitution_bureau  # noqa: E402
 from routers.oracle import router as oracle_bureau    # noqa: E402
+from routers.decree import router as decree_bureau    # noqa: E402
 api.include_router(vigil_bureau)
 api.include_router(finance_bureau)
 api.include_router(social_bureau)
 api.include_router(constitution_bureau)
 api.include_router(oracle_bureau)
+api.include_router(decree_bureau)
 
 # ────────────────────────── MOUNT + CORS ──────────────────────────
 app.include_router(api)

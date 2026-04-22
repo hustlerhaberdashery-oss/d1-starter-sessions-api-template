@@ -523,4 +523,39 @@ server.py (Switchboard · 1920 lines)
         ├── constitution_bureau (116 · Glass House + Laws)
         └── oracle_bureau      (189 · Claude Sonnet 4.5 + CRYSTAL claim)
 common.py (61 · diplomatic pouch)
+
+## Update · 2026-04-22 (Protocol: Voice · Bluesky Bureau LIVE)
+**First live post**: https://bsky.app/profile/suzerainty98.bsky.social/post/3mk2jsjvrio2s
+
+### New infra
+- **`services/bluesky.py`** · raw AT-Protocol `httpx` client (zero SDK). `createSession` → `createRecord` handshake. Auto-truncates to 300 chars (spec limit). Extracts `#hashtag` facets with correct UTF-8 byte offsets so Bluesky renders tappable chips. Silent-failure semantics (never raises).
+- **`routers/decree.py`** (6th bureau · 100 lines) · `APIRouter(prefix="/decree")`:
+  - `POST /issue` (admin-only · 403 for vassals) — persists to `decrees` collection + optionally fires Bluesky broadcast. Returns `{status, decree_id, bluesky: {ok, uri, cid, web_url, facet_count}, public_uplink}`.
+  - `GET /recent` (public) — last 20 decrees with bluesky_ok flag + web_url.
+  - `GET /channel` (public) — network metadata (`live: true` when creds present).
+- Env vars added to `/app/backend/.env`: `BLUESKY_HANDLE`, `BLUESKY_APP_PASSWORD`, `BLUESKY_PDS_URL`.
+
+### Frontend
+- **`DecreeWarRoom.jsx`** dashboard panel mounted between `ScepterAllodium` and `SocialGrid`:
+  - Blue-gradient hero "The Sovereign Voice" + channel badge (LIVE / AWAITING CREDS) linking to the Bluesky profile
+  - Admin-only compose form (title, body, hashtags, urgent, broadcast checkboxes, Issue Decree button). Non-admins see a locked placeholder.
+  - Recent Broadcasts feed with LIVE/INTERNAL badges + "view →" link to Bluesky
+- Testids: `decree-war-room`, `decree-channel-link`, `decree-channel-status`, `decree-compose`, `decree-title-input`, `decree-body-input`, `decree-hashtags-input`, `decree-urgent-checkbox`, `decree-broadcast-checkbox`, `decree-submit-btn`, `decree-recent`, `decree-row-{id8}`.
+
+### Verified live (5/5 PASS)
+1. `GET /api/decree/channel` → `live: true` with handle + profile_url ✅
+2. `POST /api/decree/issue` as non-admin → 403 `Only the Suzerain may issue Decrees.` ✅
+3. `POST /api/decree/issue` as admin with `broadcast:false` → persisted, `bluesky: null` ✅
+4. `POST /api/decree/issue` as admin with `broadcast:true` → **LIVE Bluesky post** confirmed with uri/cid/web_url/4 facets ✅
+5. `GET /api/decree/recent` → both decrees surface with correct LIVE/INTERNAL flags ✅
+
+### Federation (final, 6 bureaus)
+- `server.py`: 1,920 lines · unchanged this pass
+- `routers/decree.py`: 100 lines
+- Total routers: **937 lines** across 6 autonomous bureaus
+- Platform cost: **FREE** (Bluesky AT-Protocol) vs $100/mo X API Basic tier
+
+### Security note
+User provided main login password instead of App Password. Decree bureau works with either, but **recommended to rotate to an App Password** at [bsky.app/settings/app-passwords](https://bsky.app/settings/app-passwords) to limit blast radius.
+
 ```
