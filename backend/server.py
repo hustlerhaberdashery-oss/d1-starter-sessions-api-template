@@ -1350,91 +1350,10 @@ async def verify_tx(p: VerifyTx, user: dict = Depends(get_current_user)):
         "block_number": record["block_number"],
     }
 
-# ────────────────────────── BASE L2 · USDC verify (Lower Fee Variant) ──────────────────────────
-BASE_RPC_URL = os.environ.get("BASE_RPC_URL", "https://mainnet.base.org")
-BASE_USDC = (os.environ.get("BASE_USDC_CONTRACT") or "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913").lower()
-BASE_TREASURY = SZN_TREASURY_EVM  # reuse same treasury address for Base payments
-
-async def _rpc_base(method: str, params: list):
-    async with httpx.AsyncClient(timeout=15) as c:
-        r = await c.post(BASE_RPC_URL, json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params})
-        r.raise_for_status()
-        data = r.json()
-        if "error" in data:
-            raise HTTPException(502, f"Base RPC error: {data['error']}")
-        return data.get("result")
-
-@api.get("/base/chain/info")
-async def base_info():
-    return {
-        "chain": "Base Mainnet",
-        "chain_id": 8453,
-        "rpc_url": BASE_RPC_URL,
-        "token_name": "USD Coin",
-        "token_symbol": "USDC",
-        "decimals": 6,
-        "contract": BASE_USDC,
-        "treasury_evm": BASE_TREASURY or None,
-        "explorer_token": f"https://basescan.org/token/{BASE_USDC}",
-        "explorer_tx": "https://basescan.org/tx/",
-        "verification_ready": bool(BASE_TREASURY),
-        "reason": "Lower-fee L2 payment rail — gas typically under $0.01 vs ~$2-10 on Ethereum mainnet.",
-    }
-
-@api.post("/base/verify-tx")
-async def base_verify(p: VerifyTx, user: dict = Depends(get_current_user)):
-    if not BASE_TREASURY:
-        raise HTTPException(503, "Treasury address not configured")
-    tx = p.tx_hash.strip()
-    if not (tx.startswith("0x") and len(tx) == 66):
-        raise HTTPException(400, "Invalid tx hash format")
-    existing = await db.chain_verifications.find_one({"tx_hash": tx}, {"_id": 0})
-    if existing:
-        raise HTTPException(409, "Transaction already verified")
-    receipt = await _rpc_base("eth_getTransactionReceipt", [tx])
-    if not receipt:
-        raise HTTPException(404, "Tx not found on Base yet — wait for confirmation")
-    if receipt.get("status") != "0x1":
-        raise HTTPException(400, "Transaction failed on-chain")
-    logs = receipt.get("logs", [])
-    transfer = None
-    for lg in logs:
-        if (lg.get("address", "").lower() == BASE_USDC
-            and len(lg.get("topics", [])) == 3
-            and lg["topics"][0].lower() == TRANSFER_TOPIC):
-            to_addr = "0x" + lg["topics"][2][-40:].lower()
-            if to_addr == BASE_TREASURY:
-                from_addr = "0x" + lg["topics"][1][-40:].lower()
-                amount_raw = int(lg.get("data", "0x0"), 16)
-                transfer = {"from": from_addr, "to": to_addr, "amount_raw": amount_raw}
-                break
-    if not transfer:
-        raise HTTPException(400, "No USDC→treasury transfer found on this Base tx")
-    amount_usdc = transfer["amount_raw"] / (10 ** 6)
-    record = {
-        "id": str(uuid.uuid4()),
-        "user_id": user["id"],
-        "tx_hash": tx,
-        "from": transfer["from"],
-        "to": transfer["to"],
-        "amount_raw": str(transfer["amount_raw"]),
-        "amount_usdc": amount_usdc,
-        "chain": "Base Mainnet",
-        "token": "USDC",
-        "block_number": int(receipt.get("blockNumber", "0x0"), 16),
-        "timestamp": datetime.now(timezone.utc).isoformat(),
-    }
-    await db.chain_verifications.insert_one(record)
-    return {
-        "verified": True,
-        "chain": "Base Mainnet",
-        "token": "USDC",
-        "tx_hash": tx,
-        "from": transfer["from"],
-        "to": transfer["to"],
-        "amount": amount_usdc,
-        "block_number": record["block_number"],
-    }
+# ────────────────────────── BASE L2 · USDC verify ──────────────────────────
+# Extracted to routers/finance.py (common.py shim for db/auth). Keeping
+# SZN_TREASURY_EVM read above because the Ethereum mainnet verify flow
+# (class VerifyTx, /sznx/verify-tx) still uses it from within the monolith.
 
 # ────────────────────────── SOVEREIGN PORTFOLIO (Asset Trinity) ──────────────────────────
 SOVEREIGN_PORTFOLIO = {
@@ -2175,8 +2094,10 @@ async def root():
 # Modularized sub-bureaus mounted onto `api` so they inherit the /api prefix.
 # Imported AFTER all server-level deps (db, get_current_user, _secret) exist
 # so the lazy-imports inside the bureau files resolve cleanly.
-from routers.vigil import router as vigil_bureau  # noqa: E402
+from routers.vigil import router as vigil_bureau      # noqa: E402
+from routers.finance import router as finance_bureau  # noqa: E402
 api.include_router(vigil_bureau)
+api.include_router(finance_bureau)
 
 # ────────────────────────── MOUNT + CORS ──────────────────────────
 app.include_router(api)

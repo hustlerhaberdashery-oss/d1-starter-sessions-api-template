@@ -385,6 +385,40 @@ Intel ingest: distributor intake screenshot + Facebook cast pages → wired the 
   4. `GET /api/vigil/incidents` admin Bearer → 200 · admin sees all (15 rows)
   5. `GET /api/vigil/incidents` anon → 401
   6. **`pytest tests/test_iter12_sovereign_vigil.py` → 8/8 PASS** (same suite that validated the monolith version — byte-for-byte behavior parity).
+
+## Update · 2026-04-22 (Protocol: Balkanization · Phase 2 — Finance Bureau + Common Shim)
+**Target acquired**: extract the Treasury — most critical organ — into its own autonomous router. Payment verification must survive a monolith crash.
+
+### The Common Shim · `/app/backend/routers/common.py`
+Ends the lazy-import-inside-handler pattern. All future bureaus use `Depends(...)` native.
+- `get_db()` — yields the Motor Mongo handle owned by `server.py` (lazy-imported once).
+- `get_current_user(request)` — hard 401 gatekeeper delegating to the monolith's auth.
+- `get_optional_user(request)` — soft-auth returning `None` on bad/missing token (for Vigil-style endpoints that must work anonymous too).
+
+### Finance Bureau · `/app/backend/routers/finance.py`
+`APIRouter(prefix="/base", tags=["finance"])` owning:
+- `GET /chain/info` — public metadata for the frontend checkout modal.
+- `POST /verify-tx` — auth-gated via `Depends(get_current_user)` + `Depends(get_db)`. Full on-chain verification preserved byte-for-byte: BaseScan receipt fetch → USDC contract Transfer log match → treasury address check → dedupe on `tx_hash` → persist to `chain_verifications`.
+- `GET /stats` — **NEW** public treasury aggregates endpoint: total USD inflow, tx count, solvency flag (SOLVENT / AWAITING_INFLOW), and `lawStatus` (mirrors the Law I/II threshold logic). Powers external audit dashboards without leaking the verification feed.
+- Treasury address re-read at request time via `_get_treasury()` — env rotation no longer requires backend restart.
+
+### server.py rewiring
+- Stripped 93 lines (`BASE_RPC_URL`, `BASE_USDC`, `BASE_TREASURY`, `_rpc_base`, both inline `/base/*` routes).
+- `server.py`: **2,341 → 2,149 lines** (192 lines shed across the two phases).
+- Bureau mount order: `api.include_router(vigil_bureau); api.include_router(finance_bureau)` just before the final `app.include_router(api)`.
+
+### Verification ✅
+1. `GET /api/base/chain/info` → treasury `0x8387…05c9`, ready=True.
+2. `GET /api/base/stats` → `{treasury_usd:0.0, tx_count:0, status:AWAITING_INFLOW, lawStatus:DORMANT}`.
+3. `POST /api/base/verify-tx` anon → 401.
+4. `POST /api/base/verify-tx` admin + bad hash → 400 `Invalid tx hash format`.
+5. `POST /api/base/verify-tx` admin + unknown tx → 404 `Tx not found on Base yet`.
+6. **pytest regression**: `TestBaseUsdc` 3/3 + `TestSovereignVigil` 8/8 + `TestAnorakRegression` 5/5 + `TestDfx` 3/3 = **19/19 PASS**. One pre-existing stale decree test (`x_creds_ready: False` assertion — user supplied creds after fixture was written) — unrelated to this refactor.
+7. Monolith spot-check: `/constitution/stats` still aggregates from `chain_verifications`; `/shug/sitrep` intact.
+
+### Bureau pattern now established
+New bureaus use **`Depends(get_db), Depends(get_current_user)`** — the Vigil bureau remains on lazy-imports (fine as-is, will migrate later). Future cuts (social, constitution, oracle, anorak) can be extracted in minutes using this pattern.
+
 - ✅ Monolith regression spot-check: `/shug/sitrep`, `/constitution/stats`, `/social/feed`, `/content/cast/pj-sparta` all return identical payloads post-refactor.
 - **Doctrine established**: lazy-import pattern inside the bureau file scales to the next cuts (anorak, social, constitution, base) without touching `server.py`'s dep graph.
 
