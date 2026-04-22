@@ -62,7 +62,17 @@ export default function CastDetail() {
       {/* Hero */}
       <section className="relative overflow-hidden border-b border-white/5">
         <div className="absolute inset-0">
-          <img src={member.image} alt={member.name} className="w-full h-full object-cover opacity-40" />
+          {member.image ? (
+            <img src={member.image} alt={member.name} className="w-full h-full object-cover opacity-40" />
+          ) : (
+            <div
+              className="w-full h-full"
+              style={{
+                background: `radial-gradient(circle at 30% 40%, ${member.accent}44 0%, #0A0A0A 70%)`,
+              }}
+              aria-hidden
+            />
+          )}
           <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0A] via-[#0A0A0A]/70 to-transparent" />
           <div
             className="absolute inset-0"
@@ -78,12 +88,43 @@ export default function CastDetail() {
             <ArrowLeft size={12} /> Back
           </button>
           <div className="flex flex-wrap items-end gap-10">
-            <img
-              src={member.image}
-              alt={member.name}
-              className="w-40 sm:w-56 aspect-[3/4] object-cover rounded-lg border-2"
-              style={{ borderColor: `${member.accent}66` }}
-            />
+            {member.image ? (
+              <img
+                src={member.image}
+                alt={member.name}
+                className="w-40 sm:w-56 aspect-[3/4] object-cover rounded-lg border-2"
+                style={{ borderColor: `${member.accent}66` }}
+              />
+            ) : (
+              <div
+                className="w-40 sm:w-56 aspect-[3/4] rounded-lg border-2 grid place-items-center relative overflow-hidden"
+                style={{
+                  borderColor: `${member.accent}66`,
+                  background: `radial-gradient(circle at 50% 35%, ${member.accent}30 0%, #0a0a0a 75%)`,
+                }}
+                data-testid="cast-detail-monogram"
+              >
+                <div
+                  className="absolute inset-0 opacity-[0.08] mix-blend-overlay"
+                  style={{
+                    backgroundImage:
+                      "repeating-linear-gradient(0deg, transparent 0, transparent 2px, rgba(255,255,255,0.4) 2px, rgba(255,255,255,0.4) 3px)",
+                  }}
+                />
+                <span
+                  className="font-display font-black leading-none select-none"
+                  style={{
+                    fontSize: "clamp(6rem, 12vw, 9rem)",
+                    color: member.accent,
+                    textShadow: `0 0 40px ${member.accent}66`,
+                    letterSpacing: "-0.06em",
+                  }}
+                >
+                  {member.monogram ||
+                    member.name.split(" ").map((n) => n[0]).join("").slice(0, 2)}
+                </span>
+              </div>
+            )}
             <div className="max-w-xl">
               <div
                 className="text-[10px] uppercase tracking-[0.3em] font-bold"

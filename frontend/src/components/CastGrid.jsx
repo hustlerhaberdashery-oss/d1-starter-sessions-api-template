@@ -54,14 +54,44 @@ export default function CastGrid() {
             style={{ animationDelay: `${i * 60}ms` }}
             data-testid={`cast-card-${c.id}`}
           >
-            {/* Poster */}
+            {/* Poster · real image if provided, else branded monogram placeholder */}
             <div className="relative aspect-[3/4] overflow-hidden">
-              <img
-                src={c.image}
-                alt={c.name}
-                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                loading="lazy"
-              />
+              {c.image ? (
+                <img
+                  src={c.image}
+                  alt={c.name}
+                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  loading="lazy"
+                />
+              ) : (
+                <div
+                  className="w-full h-full grid place-items-center relative transition-transform duration-700 group-hover:scale-105"
+                  style={{
+                    background: `radial-gradient(circle at 50% 35%, ${c.accent}35 0%, #0a0a0a 70%)`,
+                  }}
+                  data-testid={`cast-monogram-${c.id}`}
+                >
+                  {/* Subtle lore noise texture */}
+                  <div
+                    className="absolute inset-0 opacity-[0.08] mix-blend-overlay"
+                    style={{
+                      backgroundImage:
+                        "repeating-linear-gradient(0deg, transparent 0, transparent 2px, rgba(255,255,255,0.4) 2px, rgba(255,255,255,0.4) 3px)",
+                    }}
+                  />
+                  <span
+                    className="font-display font-black tracking-tighter leading-none select-none"
+                    style={{
+                      fontSize: "clamp(5rem, 12vw, 8.5rem)",
+                      color: c.accent,
+                      textShadow: `0 0 40px ${c.accent}66`,
+                      letterSpacing: "-0.06em",
+                    }}
+                  >
+                    {c.monogram || c.name.split(" ").map((n) => n[0]).join("").slice(0, 2)}
+                  </span>
+                </div>
+              )}
               <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
               {/* Accent stripe */}
               <div

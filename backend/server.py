@@ -538,7 +538,8 @@ CAST_ROSTER = [
         "origin": "Accra · Brong-Ahafo",
         "bio": "The blade of the empire. PJ Sparta writes the streets into scripture — first-chair lead on Brong Ahafo Badness. Distributor-verified catalog since 2018 with 'Badder Than Bad' (UPC 859729640772) broadcasting from the frontline to the throne.",
         "signature_track": "rl1",
-        "image": "https://plus.unsplash.com/premium_photo-1723802432770-f37f0bce053c?fm=jpg&w=900&q=80&auto=format&fit=crop",
+        "image": None,
+        "monogram": "PJ",
         "accent": "#E50914",
         "signature_release": {
             "title": "Badder Than Bad",
@@ -556,7 +557,8 @@ CAST_ROSTER = [
         "origin": "Kumasi",
         "bio": "Sound architect. Kooko GH rides the co-lead chair, pressing every syllable through the GodzGun Records arsenal. 53K-strong following and the 'To Koro' album in full rotation — the Shugify queue doesn't spin without his co-sign.",
         "signature_track": "rl3",
-        "image": "https://plus.unsplash.com/premium_photo-1723575758224-19d468380e25?fm=jpg&w=900&q=80&auto=format&fit=crop",
+        "image": None,
+        "monogram": "KG",
         "accent": "#F5C518",
         "signature_release": {
             "title": "To Koro",
@@ -573,7 +575,8 @@ CAST_ROSTER = [
         "origin": "Lagos · Philly",
         "bio": "High-frequency presence. Arch Angel holds the air — half preacher, half predator. Studied at First Harvard Academy, rides the Pure Heart Movement flag. Linked to PJ Sparta on 'I Dey Crazy' — every scene he walks into recalibrates to his cadence.",
         "signature_track": "rl4",
-        "image": "https://plus.unsplash.com/premium_photo-1723600929036-568760ef9925?fm=jpg&w=900&q=80&auto=format&fit=crop",
+        "image": None,
+        "monogram": "AA",
         "accent": "#22C55E",
         "signature_release": {
             "title": "I Dey Crazy (feat. Man PJ Sparta)",
@@ -590,7 +593,8 @@ CAST_ROSTER = [
         "origin": "Accra",
         "bio": "Trench poet. Chakadan (also credited as Shakadan) drops his verses as receipts from the block — 'True Love' feat. Kakra Jay (UPC 859729635297, 11/18/2018) is the Accra Chapter's ledger, spoken aloud.",
         "signature_track": "rl2",
-        "image": "https://plus.unsplash.com/premium_photo-1758836221012-bee8cf5bd9e2?fm=jpg&w=900&q=80&auto=format&fit=crop",
+        "image": None,
+        "monogram": "CH",
         "accent": "#29ABE2",
         "signature_release": {
             "title": "True Love (feat. Kakra Jay)",
@@ -609,7 +613,8 @@ CAST_ROSTER = [
         "origin": "Philadelphia",
         "bio": "The transatlantic bridge. Artist · Event Organizer · Influencer · Farmer. Catom's motto — 'I dream and ASK WHY NOT?' — carries the Philly Node signal across the Atlantic. 6.3K-strong community feeding the feedback loop between Ghana trenches and American boulevards.",
         "signature_track": "sg3",
-        "image": "https://plus.unsplash.com/premium_photo-1705495967276-aaffc233e3ff?fm=jpg&w=900&q=80&auto=format&fit=crop",
+        "image": None,
+        "monogram": "SC",
         "accent": "#B87333",
         "signature_release": {
             "title": "ASK WHY NOT? (EP)",
