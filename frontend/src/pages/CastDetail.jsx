@@ -3,6 +3,7 @@ import { useParams, useNavigate, Link } from "react-router-dom";
 import { api } from "@/lib/api";
 import { ArrowLeft, MapPin, Play, Disc3, Film, BadgeCheck, ExternalLink } from "lucide-react";
 import Navbar from "@/components/Navbar";
+import DspVerifier from "@/components/music/DspVerifier";
 
 export default function CastDetail() {
   const { id } = useParams();
@@ -204,6 +205,15 @@ export default function CastDetail() {
               </a>
             )}
           </div>
+
+          {/* Forensic Interoperability · DSP Verification Bridge */}
+          {member.signature_release.upc && (
+            <DspVerifier
+              upc={member.signature_release.upc}
+              isrc={member.signature_release.isrc}
+              title={member.signature_release.title}
+            />
+          )}
         </section>
       )}
 

@@ -353,3 +353,16 @@ Intel ingest: distributor intake screenshot + Facebook cast pages → wired the 
 
 **New testids**: `hero-soundtrack`, `hero-soundtrack-{slug}`, `cast-detail-verified-release`, `cast-upc`, `cast-detail-release-link`.
 
+
+## Update · 2026-04-22 (DSP Verifier · Forensic Interoperability)
+- ✅ New component `/app/frontend/src/components/music/DspVerifier.jsx` — exposes 4 (or 5 with ISRC) Jurisdictional Bridge rails, each link pinning the corporate database to the administrative UPC:
+  - **Apple Music** — `music.apple.com/us/search?term={upc}` (red dot · Cupertino Registry)
+  - **Spotify** — `open.spotify.com/search/{upc}` (green dot · Stockholm Registry)
+  - **Odesli (Songlink)** — `odesli.co/{upc}` — universal aggregator resolving to Tidal, YouTube Music, Deezer, etc. in one hop (cyan dot)
+  - **MusicBrainz** — `musicbrainz.org/search?query=barcode:{upc}&type=release` — public audit registry (violet dot)
+  - **SoundExchange · ISRC** (conditional) — `isrc.soundexchange.com/#!/search?isrcCode={isrc}` — U.S. royalty registry (gold dot)
+- ✅ Mounted inside the Verified Release card on `/cast/:id` (CastDetail.jsx) — renders only when `signature_release.upc` is present.
+- ✅ Forensic doctrine line: *"If the link resolves, the asset exists on that jurisdiction. If it streams, royalties accrue to the UPC holder."*
+- ✅ Verified live on `/cast/pj-sparta` with UPC 859729640772 — Apple/Spotify hrefs confirmed; all 4 rails render (dsp-verifier, dsp-verify-apple/spotify/odesli/musicbrainz testids PASS).
+- Upgrade from user's spec: added Odesli (all-DSP aggregator) + MusicBrainz (free public registry) on top of Apple/Spotify to maximize discovery surface and give a non-commercial audit target.
+
