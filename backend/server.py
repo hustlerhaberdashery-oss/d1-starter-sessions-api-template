@@ -958,6 +958,16 @@ SOCIAL_FEED = [
         "caption": "Street Gospel Vol. 1 · live cut from the Haberdashery floor.",
         "mined_sznx": 9.2,
     },
+    {
+        "id": "feed_006",
+        "url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4",
+        "poster": "https://images.unsplash.com/photo-1530686577708-d42a51f7f6b0?w=600&q=60",
+        "creator": "@GhostNode_Philly",
+        "caption": "The Moorish Connection. They told you it was the New World. They lied. 🇺🇸 = 🇪🇬 #HiddenHistory #Amunhotep",
+        "mined_sznx": 68.4,
+        "tag": "RED_PILL",
+        "channel": "Hidden History · Ghost Node Curriculum",
+    },
 ]
 
 
@@ -2142,6 +2152,22 @@ async def constitution_stats():
         projection={"_id": 0, "tx_hash": 1, "amount_usdc": 1, "timestamp": 1, "from": 1},
     ) or None
 
+    # Last 5 anonymized verifications for the public Glass House feed
+    last_verifies_raw = await db.chain_verifications.find(
+        {},
+        {"_id": 0, "tx_hash": 1, "amount_usdc": 1, "timestamp": 1, "from": 1, "block_number": 1},
+    ).sort("timestamp", -1).to_list(length=5)
+    last_verifies = [
+        {
+            "tx_hash": v.get("tx_hash"),
+            "amount_usdc": v.get("amount_usdc"),
+            "timestamp": v.get("timestamp"),
+            "block_number": v.get("block_number"),
+            "from_short": (v.get("from") or "0x")[:6] + "…" + (v.get("from") or "")[-4:],
+        }
+        for v in last_verifies_raw
+    ]
+
     # Law triggers
     if treasury_usd >= 10001:
         law_status = "LAW_II_ACTIVE"
@@ -2161,6 +2187,7 @@ async def constitution_stats():
         "law_I_threshold_usd": 500,
         "law_II_threshold_usd": 10001,
         "last_verify": last_verify,
+        "last_verifies": last_verifies,
         "tick": int(now.timestamp()),
         "doctrine": "GLASS_HOUSE_NOT_BLACK_BOX",
     }

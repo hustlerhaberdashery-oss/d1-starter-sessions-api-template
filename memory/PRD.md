@@ -300,3 +300,22 @@ Royalty conduit severed — 100 % to Treasury. `GET /api/content/shugify` now re
   - "Last Inflow" line with BaseScan link auto-surfaces when a verify exists
 - ✅ Zero sockets/servers, zero new npm deps. Testids: `constitution-ticker`, `constitution-ticker-tape`, `ticker-treasury`, `ticker-vassals`, `ticker-sznx`, `ticker-verifies`, `ticker-law-status`, `ticker-last-verify`.
 - ✅ Verified live: all 4 metrics populate, law pill reads `SYSTEM NORMAL` (treasury $0 < $500).
+
+## Update · 2026-04-22 (Public Transparency Page + Amunhotep Drop)
+**Killshot · `/transparency` (PUBLIC · NO AUTH)**
+- ✅ `GET /api/constitution/stats` extended with `last_verifies[]` (top 5 verified USDC inflows, anonymized via `from_short`).
+- ✅ New page `/app/frontend/src/pages/Transparency.jsx`:
+  - Sticky `ConstitutionTicker` at top (reused, 2s poll on this route).
+  - Hero: "RADICAL TRANSPARENCY" (gradient headline) + GLASS_HOUSE_NOT_BLACK_BOX doctrine line.
+  - "Latest On-Chain Inflows" — live feed of last 5 anonymized Base L2 verifies, each linking to BaseScan. Empty state when none.
+  - Protocol Architecture comparison table (5 rows): Binance-CEX model ↔ Hustler-Sovereign model (Custody / Data / Revenue / Latency / Reserve Proof).
+  - 3 doctrine pillars: Self-Custody · Proof of Reserves · Law I/II.
+  - CTA: "Don't trust us. Watch the ledger." + "Become a Vassal" button → `/register`.
+- ✅ Route `/transparency` wired in `App.js` (public, outside `ProtectedRoute`).
+- ✅ Landing footer strip: new `[data-testid=transparency-strip]` block above `SovereignSeal` with `"Don't trust us. Watch the ledger."` CTA → `/transparency`. Bio-linkable.
+- ✅ Testids: `transparency-hero`, `transparency-ledger`, `transparency-empty`, `transparency-doctrine`, `transparency-pillars`, `transparency-register-cta`, `transparency-verify-{hash8}`, `transparency-strip`, `transparency-link`.
+
+**Injection · Amunhotep Red Pill drop (Social Grid feed_006)**
+- ✅ Added to `SOCIAL_FEED`: `@GhostNode_Philly` · "The Moorish Connection. They told you it was the New World. They lied. 🇺🇸 = 🇪🇬 #HiddenHistory #Amunhotep" · tag `RED_PILL` · channel "Hidden History · Ghost Node Curriculum" · `mined_sznx: 68.4` (historical accrual display).
+- ✅ Feed now rotates 6 clips total; curl verified all creators + tags render correctly.
+

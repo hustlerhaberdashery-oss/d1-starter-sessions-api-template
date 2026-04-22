@@ -347,6 +347,38 @@ export default function Landing() {
         </div>
       </section>
 
+      {/* ──────────────── GLASS HOUSE STRIP ──────────────── */}
+      <section className="relative mx-auto max-w-[1440px] px-4 sm:px-10 pb-16" data-testid="transparency-strip">
+        <Link
+          to="/transparency"
+          className="group flex flex-wrap items-center justify-between gap-6 rounded-xl border border-emerald-500/30 bg-gradient-to-r from-emerald-950/40 via-[#0A0A0A] to-[#0A0A0A] p-6 sm:p-8 hover:border-emerald-400/60 transition"
+          data-testid="transparency-link"
+        >
+          <div className="flex items-center gap-5">
+            <div className="w-12 h-12 rounded-full bg-emerald-500/15 border border-emerald-500/40 grid place-items-center">
+              <span className="relative flex h-3 w-3">
+                <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 animate-ping" />
+                <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500" />
+              </span>
+            </div>
+            <div>
+              <div className="text-[10px] font-mono uppercase tracking-[0.3em] text-emerald-400 font-bold">
+                Glass House · Public Ledger
+              </div>
+              <div className="font-display font-black text-xl mt-1">
+                Don't trust us. <span className="text-emerald-400">Watch the ledger.</span>
+              </div>
+              <p className="text-xs text-white/55 mt-1 max-w-xl">
+                Every USDC inflow · every SZN mined · every Law trigger — live, on-chain, anonymized, unauthenticated.
+              </p>
+            </div>
+          </div>
+          <span className="text-[10px] font-mono uppercase tracking-[0.3em] text-white/60 group-hover:text-emerald-400 transition">
+            Open /transparency →
+          </span>
+        </Link>
+      </section>
+
       <SovereignSeal />
     </div>
   );
