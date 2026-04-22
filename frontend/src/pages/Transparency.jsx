@@ -13,6 +13,7 @@ import {
   ExternalLink,
   Scale,
   Users,
+  Megaphone,
 } from "lucide-react";
 
 /**
@@ -24,6 +25,7 @@ import {
 export default function Transparency() {
   const s = useConstitutionStream({ intervalMs: 2000 });
   const list = (useLastVerifies(s.tick) || []).slice(0, 5);
+  const decrees = useRecentDecrees();
 
   return (
     <div className="min-h-screen bg-[#050505] text-zinc-100 font-sans selection:bg-emerald-900">
@@ -116,6 +118,56 @@ export default function Transparency() {
           </div>
         )}
       </section>
+
+      {/* Sovereign Decrees · last 5 public broadcasts */}
+      {decrees.length > 0 && (
+        <section className="max-w-4xl mx-auto px-6 pb-12" data-testid="transparency-decrees">
+          <div className="flex items-center justify-between border-b border-zinc-800 pb-3 mb-5">
+            <h3 className="font-mono text-xs uppercase tracking-[0.3em] text-zinc-400 flex items-center gap-2">
+              <Megaphone size={12} /> Recent Sovereign Decrees
+            </h3>
+            <a
+              href="https://bsky.app/profile/suzerainty98.bsky.social"
+              target="_blank"
+              rel="noreferrer"
+              className="text-[11px] font-mono uppercase tracking-widest text-[#4D8BFF] hover:text-[#7BA8FF] inline-flex items-center gap-1.5"
+            >
+              @suzerainty98 <ExternalLink size={10} />
+            </a>
+          </div>
+          <div className="grid gap-3">
+            {decrees.slice(0, 5).map((d) => (
+              <a
+                key={d.id}
+                href={d.bluesky_web_url || "https://bsky.app/profile/suzerainty98.bsky.social"}
+                target="_blank"
+                rel="noreferrer"
+                className="group flex items-start justify-between gap-4 p-4 bg-zinc-900/50 border border-zinc-800 rounded-lg hover:border-[#4D8BFF]/50 transition-all"
+                data-testid={`transparency-decree-${d.id.slice(0, 8)}`}
+              >
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2 mb-1">
+                    {d.urgent && <span className="text-red-400 text-sm">🚨</span>}
+                    <span className="font-display font-bold text-base text-white truncate">
+                      {d.title}
+                    </span>
+                    {d.via === "LIVE_ORACLE_AUTO" && (
+                      <span className="text-[9px] font-mono uppercase tracking-widest px-1.5 py-0.5 rounded bg-purple-500/15 text-purple-300 border border-purple-500/30">
+                        Auto
+                      </span>
+                    )}
+                  </div>
+                  <div className="text-[12px] text-zinc-400 line-clamp-2">{d.body}</div>
+                  <div className="text-[10px] text-zinc-500 font-mono mt-2">
+                    <RelTime iso={d.created_at} /> · Bluesky
+                  </div>
+                </div>
+                <ExternalLink size={14} className="text-zinc-600 group-hover:text-[#4D8BFF] transition-colors shrink-0 mt-1" />
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Binance vs Sovereign · doctrine comparison */}
       <section className="max-w-4xl mx-auto px-6 pb-12" data-testid="transparency-doctrine">
@@ -238,4 +290,29 @@ function useLastVerifies(tick) {
     };
   }, [tick]);
   return verifies;
+}
+
+function useRecentDecrees() {
+  const [decrees, setDecrees] = useState([]);
+  useEffect(() => {
+    let cancelled = false;
+    const fetchOnce = () =>
+      api
+        .get("/decree/recent")
+        .then((r) => {
+          if (!cancelled) {
+            // Only surface decrees that actually made it to Bluesky
+            const live = (r.data.decrees || []).filter((d) => d.bluesky_ok);
+            setDecrees(live);
+          }
+        })
+        .catch(() => {});
+    fetchOnce();
+    const t = setInterval(fetchOnce, 30000); // 30s refresh
+    return () => {
+      cancelled = true;
+      clearInterval(t);
+    };
+  }, []);
+  return decrees;
 }

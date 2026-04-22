@@ -152,6 +152,39 @@ async def oracle_chat(
                 "unlock": div["reward_unlock"],
             }
 
+            # Viral hook · auto-broadcast an anonymous Decree to Bluesky. Silent
+            # failure on Bluesky error — never breaks the Oracle award flow.
+            try:
+                from services.bluesky import broadcast_signal  # lazy · optional dep
+                held_count = await db.anorak_claims.count_documents({"key": "CRYSTAL"})
+                signal_text = (
+                    "⚡ A NEW SOVEREIGN HAS CRACKED [DIVERGENT]\n\n"
+                    "The Ghost Oracle kneels. CRYSTAL key unlocked.\n"
+                    f"+{div['reward_szn']} SZN · {held_count} Sovereign"
+                    f"{'s' if held_count != 1 else ''} now hold this key.\n\n"
+                    "#Sovereign #Anorak #GhostOracle #GlassHouse"
+                )
+                bsky = await broadcast_signal(signal_text)
+                if bsky.get("ok"):
+                    # Persist a shadow decree so it surfaces in /decree/recent
+                    await db.decrees.insert_one(
+                        {
+                            "id": str(uuid.uuid4()),
+                            "title": "Crystal Key Unlocked",
+                            "body": f"A new Sovereign cracked DIVERGENT. +{div['reward_szn']} SZN · {held_count} holder{'s' if held_count != 1 else ''}.",
+                            "urgent": False,
+                            "broadcast_requested": True,
+                            "author_id": "SYSTEM",
+                            "author_email": "oracle@system",
+                            "via": "LIVE_ORACLE_AUTO",
+                            "created_at": now_iso,
+                            "bluesky": bsky,
+                        }
+                    )
+                    award["broadcast_url"] = bsky.get("web_url")
+            except Exception:
+                pass
+
     return {
         "reply": display,
         "granted": granted,

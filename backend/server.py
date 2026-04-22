@@ -1991,6 +1991,7 @@ async def _startup():
     await db.user_logins.create_index([("user_id", 1), ("date", 1)], unique=True)
     await db.anorak_claims.create_index([("user_id", 1), ("bounty_id", 1)], unique=True)
     await db.anorak_events.create_index([("user_id", 1), ("type", 1)])
+    await db.decrees.create_index([("created_at", -1)])
     admin_email = os.environ.get("ADMIN_EMAIL", "sovereign@flixx.engine")
     admin_password = os.environ.get("ADMIN_PASSWORD", "FLIXX2674")
     existing = await db.users.find_one({"email": admin_email})
@@ -2010,6 +2011,26 @@ async def _startup():
         if not verify_password(admin_password, existing["password_hash"]):
             await db.users.update_one({"email": admin_email}, {"$set": {"password_hash": hash_password(admin_password)}})
 
+    # Decree-scrubber cron · runs every 6h, archives decrees older than 90 days.
+    import asyncio as _asyncio
+    from routers.decree import _scrub_decrees
+
+    async def _scrubber_loop():
+        # One immediate pass on boot, then every 6 hours
+        while True:
+            try:
+                out = await _scrub_decrees(db, days=90)
+                if out.get("archived"):
+                    logger.info("Decree scrubber archived %s stale decrees", out["archived"])
+            except Exception as e:
+                logger.warning("Decree scrubber failed: %s", e)
+            await _asyncio.sleep(6 * 60 * 60)
+
+    app.state.decree_scrubber_task = _asyncio.create_task(_scrubber_loop())
+
 @app.on_event("shutdown")
 async def _shutdown():
+    task = getattr(app.state, "decree_scrubber_task", None)
+    if task:
+        task.cancel()
     client.close()

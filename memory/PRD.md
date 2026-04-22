@@ -587,3 +587,31 @@ User provided main login password instead of App Password. Decree bureau works w
 ### Verified live
 All 7 probes return `ok: true` · dashboard shows "FEDERATION · ALL SYSTEMS NOMINAL" · 7/7 health-{bureau} testids PASS via Playwright.
 
+
+
+## Update · 2026-04-22 (Triple Deploy · Auto-Decree · Scrubber Cron · Transparency Decree Card)
+
+### 1. Auto-Decree Hook on Crystal Key Awards (`routers/oracle.py`)
+- When CRYSTAL award fires in Oracle (passes prereq + dedupe), immediately `broadcast_signal()` an **anonymous** viral template with live holder count. Shadow-persists to `db.decrees` with `via: "LIVE_ORACLE_AUTO"`.
+- Silent-failure semantics — Bluesky outage NEVER breaks the Oracle award flow.
+- Response enriched with `award.broadcast_url` on success.
+
+### 2. Decree-Scrubber Cron (`routers/decree.py` + `server.py` startup)
+- `_scrub_decrees(db, days)` soft-archives via `archived_at` stamp (preserves ledger, never deletes).
+- Admin-only `POST /api/decree/scrub?days=90` for manual triggers.
+- Background `_scrubber_loop` started in `@app.on_event("startup")` — runs immediately, then every 6h. Task stored in `app.state`, cancelled on shutdown.
+- `GET /decree/recent` now filters `archived_at: {$exists: false}`.
+- Verified: days=90 → 0 archived · days=0 → 3 archived · un-archive helper restored 2 Bluesky-linked.
+
+### 3. Decree Card on Public `/transparency`
+- New `useRecentDecrees()` hook · 30s refresh · filters to `bluesky_ok: true` only.
+- Section `[data-testid=transparency-decrees]` between Latest Inflows and Protocol Architecture.
+- Each card: urgent 🚨 · title · 2-line body · `Auto` pill when `via: LIVE_ORACLE_AUTO` · relative timestamp · click → Bluesky.
+- Section header includes `@suzerainty98.bsky.social` profile link.
+- Silent when feed is empty.
+
+### Bluesky status
+User's App Password now returns 401 (likely rotated on their end). Existing posted decrees retain valid web_urls. Next broadcast needs a fresh App Password. Decree bureau handles this gracefully with `error: AUTH_FAILED` in response and internal persistence intact.
+
+### Regression 19/19 PASS
+TestSovereignVigil 8/8 · TestBaseUsdc 3/3 · TestAnorakRegression 5/5 · TestDfx 3/3.

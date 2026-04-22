@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import os
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -86,9 +86,13 @@ async def issue_decree(
 
 @router.get("/recent")
 async def recent_decrees(db=Depends(get_db)):
-    """Public feed of the last 20 decrees."""
+    """Public feed of the last 20 decrees (excludes archived)."""
     rows = []
-    async for r in db.decrees.find({}, {"_id": 0}).sort("created_at", -1).limit(20):
+    async for r in (
+        db.decrees.find({"archived_at": {"$exists": False}}, {"_id": 0})
+        .sort("created_at", -1)
+        .limit(20)
+    ):
         bsky = r.get("bluesky") or {}
         rows.append(
             {
@@ -100,9 +104,41 @@ async def recent_decrees(db=Depends(get_db)):
                 "bluesky_ok": bool(bsky.get("ok")),
                 "bluesky_web_url": bsky.get("web_url"),
                 "bluesky_uri": bsky.get("uri"),
+                "via": r.get("via"),
             }
         )
     return {"decrees": rows}
+
+
+@router.post("/scrub")
+async def scrub_decrees(
+    user: dict = Depends(get_current_user),
+    db=Depends(get_db),
+    days: int = 90,
+):
+    """Admin-only · soft-archive decrees older than `days`. Preserves the
+    ledger (archived_at stamp) while removing them from the public /recent feed.
+    Also invoked automatically by the decree_scrubber_loop background task."""
+    if user.get("role") != "admin":
+        raise HTTPException(403, "Admin only.")
+    return await _scrub_decrees(db, days)
+
+
+async def _scrub_decrees(db, days: int = 90) -> dict:
+    """Internal scrub — called by admin endpoint + background cron."""
+    now = datetime.now(timezone.utc)
+    cutoff = (now - timedelta(days=days)).isoformat()
+    stamp = now.isoformat()
+    result = await db.decrees.update_many(
+        {"created_at": {"$lt": cutoff}, "archived_at": {"$exists": False}},
+        {"$set": {"archived_at": stamp, "archive_reason": f"AGE_GT_{days}D"}},
+    )
+    return {
+        "archived": result.modified_count,
+        "cutoff_date": cutoff,
+        "at": stamp,
+        "policy_days": days,
+    }
 
 
 @router.get("/channel")
