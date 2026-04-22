@@ -336,9 +336,16 @@ def _today_key() -> str:
 
 @api.get("/sznx/balance")
 async def sznx_balance(user: dict = Depends(get_current_user)):
-    total = 0
-    async for entry in db.sznx_ledger.find({"user_id": user["id"]}, {"_id": 0}):
-        total += entry.get("amount", 0)
+    # [OPTIMIZATION] DB-side aggregation ($group/$sum) instead of Python loop.
+    # Scales O(1) in application memory regardless of ledger size.
+    pipeline = [
+        {"$match": {"user_id": user["id"]}},
+        {"$group": {"_id": None, "total": {"$sum": "$amount"}}},
+    ]
+    agg_cursor = db.sznx_ledger.aggregate(pipeline)
+    agg_result = await agg_cursor.to_list(length=1)
+    total = int(agg_result[0]["total"]) if agg_result else 0
+
     today = _today_key()
     w2e_doc = await db.daily_counters.find_one({"user_id": user["id"], "date": today, "bucket": "W2E"}, {"_id": 0, "total": 1}) or {}
     i2e_doc = await db.daily_counters.find_one({"user_id": user["id"], "date": today, "bucket": "I2E"}, {"_id": 0, "total": 1}) or {}
