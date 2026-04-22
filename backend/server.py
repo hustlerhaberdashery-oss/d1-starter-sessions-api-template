@@ -538,7 +538,7 @@ CAST_ROSTER = [
         "origin": "Accra · Brong-Ahafo",
         "bio": "The blade of the empire. PJ Sparta writes the streets into scripture — first-chair lead on Brong Ahafo Badness. Distributor-verified catalog since 2018 with 'Badder Than Bad' (UPC 859729640772) broadcasting from the frontline to the throne.",
         "signature_track": "rl1",
-        "image": "https://images.unsplash.com/photo-1603415526960-f7e0328c63b1?w=900",
+        "image": "https://plus.unsplash.com/premium_photo-1723802432770-f37f0bce053c?fm=jpg&w=900&q=80&auto=format&fit=crop",
         "accent": "#E50914",
         "signature_release": {
             "title": "Badder Than Bad",
@@ -556,7 +556,7 @@ CAST_ROSTER = [
         "origin": "Kumasi",
         "bio": "Sound architect. Kooko GH rides the co-lead chair, pressing every syllable through the GodzGun Records arsenal. 53K-strong following and the 'To Koro' album in full rotation — the Shugify queue doesn't spin without his co-sign.",
         "signature_track": "rl3",
-        "image": "https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?w=900",
+        "image": "https://plus.unsplash.com/premium_photo-1723575758224-19d468380e25?fm=jpg&w=900&q=80&auto=format&fit=crop",
         "accent": "#F5C518",
         "signature_release": {
             "title": "To Koro",
@@ -573,7 +573,7 @@ CAST_ROSTER = [
         "origin": "Lagos · Philly",
         "bio": "High-frequency presence. Arch Angel holds the air — half preacher, half predator. Studied at First Harvard Academy, rides the Pure Heart Movement flag. Linked to PJ Sparta on 'I Dey Crazy' — every scene he walks into recalibrates to his cadence.",
         "signature_track": "rl4",
-        "image": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=900",
+        "image": "https://plus.unsplash.com/premium_photo-1723600929036-568760ef9925?fm=jpg&w=900&q=80&auto=format&fit=crop",
         "accent": "#22C55E",
         "signature_release": {
             "title": "I Dey Crazy (feat. Man PJ Sparta)",
@@ -590,7 +590,7 @@ CAST_ROSTER = [
         "origin": "Accra",
         "bio": "Trench poet. Chakadan (also credited as Shakadan) drops his verses as receipts from the block — 'True Love' feat. Kakra Jay (UPC 859729635297, 11/18/2018) is the Accra Chapter's ledger, spoken aloud.",
         "signature_track": "rl2",
-        "image": "https://images.unsplash.com/photo-1488161628813-04466f872be2?w=900",
+        "image": "https://plus.unsplash.com/premium_photo-1758836221012-bee8cf5bd9e2?fm=jpg&w=900&q=80&auto=format&fit=crop",
         "accent": "#29ABE2",
         "signature_release": {
             "title": "True Love (feat. Kakra Jay)",
@@ -609,7 +609,7 @@ CAST_ROSTER = [
         "origin": "Philadelphia",
         "bio": "The transatlantic bridge. Artist · Event Organizer · Influencer · Farmer. Catom's motto — 'I dream and ASK WHY NOT?' — carries the Philly Node signal across the Atlantic. 6.3K-strong community feeding the feedback loop between Ghana trenches and American boulevards.",
         "signature_track": "sg3",
-        "image": "https://images.unsplash.com/photo-1524666041070-9d87656c25bb?w=900",
+        "image": "https://plus.unsplash.com/premium_photo-1705495967276-aaffc233e3ff?fm=jpg&w=900&q=80&auto=format&fit=crop",
         "accent": "#B87333",
         "signature_release": {
             "title": "ASK WHY NOT? (EP)",
@@ -886,7 +886,7 @@ SOCIAL_FEED = [
     {
         "id": "feed_001",
         "url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4",
-        "poster": "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=600&q=60",
+        "poster": "https://plus.unsplash.com/premium_photo-1723802432770-f37f0bce053c?fm=jpg&w=600&q=60&auto=format&fit=crop",
         "creator": "@ShugWhite",
         "caption": "The Traitors are gone. The Signal is pure. #Purge #GodzGun",
         "mined_sznx": 50.5,
@@ -894,7 +894,7 @@ SOCIAL_FEED = [
     {
         "id": "feed_002",
         "url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
-        "poster": "https://images.unsplash.com/photo-1555617117-08d2c86acbc1?w=600&q=60",
+        "poster": "https://plus.unsplash.com/premium_photo-1723575758224-19d468380e25?fm=jpg&w=600&q=60&auto=format&fit=crop",
         "creator": "@ZionMainframe",
         "caption": "Sovereign Vigil is Active. We are watching. #Security",
         "mined_sznx": 4.4,
@@ -902,7 +902,7 @@ SOCIAL_FEED = [
     {
         "id": "feed_003",
         "url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
-        "poster": "https://images.unsplash.com/photo-1598550480917-1c485268676e?w=600&q=60",
+        "poster": "https://plus.unsplash.com/premium_photo-1758836221012-bee8cf5bd9e2?fm=jpg&w=600&q=60&auto=format&fit=crop",
         "creator": "@GodzGunVault",
         "caption": "Old Guard (Redacted Version) — Now Streaming. Asset #004.",
         "mined_sznx": 15.0,
@@ -910,7 +910,7 @@ SOCIAL_FEED = [
     {
         "id": "feed_004",
         "url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4",
-        "poster": "https://images.unsplash.com/photo-1571974599782-87624638275e?w=600&q=60",
+        "poster": "https://plus.unsplash.com/premium_photo-1723600929036-568760ef9925?fm=jpg&w=600&q=60&auto=format&fit=crop",
         "creator": "@HustlerHaberdashery",
         "caption": "Brong Ahafo to Philly — Empire broadcasting at 2674 Hz.",
         "mined_sznx": 27.0,
@@ -918,7 +918,7 @@ SOCIAL_FEED = [
     {
         "id": "feed_005",
         "url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4",
-        "poster": "https://images.unsplash.com/photo-1583241800698-e8ab01830a07?w=600&q=60",
+        "poster": "https://plus.unsplash.com/premium_photo-1705495967276-aaffc233e3ff?fm=jpg&w=600&q=60&auto=format&fit=crop",
         "creator": "@ManPJSparta",
         "caption": "Street Gospel Vol. 1 · live cut from the Haberdashery floor.",
         "mined_sznx": 9.2,
