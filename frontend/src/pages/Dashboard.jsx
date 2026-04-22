@@ -18,6 +18,7 @@ import ShugConstitutionWidget from "@/components/ShugConstitutionWidget";
 import SovereignVigil from "@/components/SovereignVigil";
 import SocialGrid from "@/components/SocialGrid";
 import ConstitutionTicker from "@/components/ConstitutionTicker";
+import ScepterAllodium from "@/components/ScepterAllodium";
 import { useAuth } from "@/context/AuthContext";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
@@ -157,6 +158,9 @@ export default function Dashboard() {
 
       {/* Sovereign Vigil · Dead Man's Switch */}
       <SovereignVigil />
+
+      {/* Scepter · IP Allodium (Publishing Vessels) */}
+      <ScepterAllodium />
 
       {/* Social Grid · Ghost-Writer vertical feed */}
       <SocialGrid />

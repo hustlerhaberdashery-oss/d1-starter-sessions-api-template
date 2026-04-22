@@ -14,6 +14,7 @@ from datetime import datetime, timezone, timedelta, date
 from typing import Optional, List
 
 from fastapi import FastAPI, APIRouter, HTTPException, Request, Response, Depends
+from fastapi.responses import FileResponse
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 from pydantic import BaseModel, Field, EmailStr, ConfigDict
@@ -738,6 +739,68 @@ HIVE_SEATS = [
 @api.get("/content/hive")
 async def hive():
     return {"seats": HIVE_SEATS}
+
+
+# ────────────────────────── SCEPTER · IP ALLODIUM (Publishing Entities) ──────────────────────────
+# Two publishing vessels under the Suzerain, both directing royalties to the 3885 Conduit.
+IP_ALLODIUM = {
+    "suzerain": "Willie-Anthony: Brown",
+    "writer_ipi": "840182557",
+    "royalty_conduit": {
+        "bank": "Bank of America, N.A.",
+        "account": "3830 2958 3885",
+        "routing_aba": "031202084",
+        "account_type": "Business Advantage",
+        "label": "3885 Conduit",
+    },
+    "entities": [
+        {
+            "name": "HUSTLER HABERDASHERY LLC",
+            "type": "LLC · Production · Rights Holder",
+            "ein": "98-61114664",
+            "role": "Streaming · Shop · Shugify · Brong Ahafo Badness",
+            "publisher_share": "100%",
+            "writer_share": "100%",
+            "status": "ACTIVE",
+            "directive": None,
+        },
+        {
+            "name": "GODZGUN PUBLISHING",
+            "type": "Publishing · ASCAP",
+            "member_id": "3130361",
+            "ipi_name_number": "610266095",
+            "registered_works": 164,
+            "cue_sheets": 0,
+            "agreements": 1,
+            "publisher_share": "100%",
+            "writer_share": "100%",
+            "status": "ACTIVE",
+            "directive": "/api/scepter/directive/godzgun",
+        },
+    ],
+    "doctrine": "Both publishing entities direct all royalties to the same 3885 Account, centralizing the substance.",
+    "legal_shield": "U.C.C. 1-308 / 1-103 · Holy Platinum Law · 18 U.S.C. § 241",
+    "ledger_id": "MF-AUTHOR-2026-FINAL-WORLD-GOD-SPEED",
+}
+
+
+@api.get("/scepter/allodium")
+async def scepter_allodium():
+    """Public snapshot of the IP Allodium — both publishing vessels + the 3885 conduit."""
+    return IP_ALLODIUM
+
+
+@api.get("/scepter/directive/godzgun")
+async def scepter_godzgun_directive():
+    """Serve the ASCAP Direct-Deposit Directive PDF for GODZGUN PUBLISHING."""
+    path = "/app/memory/directives/GODZGUN_PUBLISHING_Direct_Deposit_Directive.pdf"
+    if not os.path.exists(path):
+        raise HTTPException(404, "Directive not yet manifested — run /app/memory/scripts/godzgun_directive.py")
+    return FileResponse(
+        path,
+        media_type="application/pdf",
+        filename="GODZGUN_PUBLISHING_Direct_Deposit_Directive.pdf",
+    )
 
 DJ_MIXES = [
     {"id": "dj1", "title": "Soundwave · Signal 2674", "duration": "62:14", "plays": 8946, "image": "https://images.unsplash.com/photo-1550520115-e9b95e845e4c"},
@@ -1765,7 +1828,8 @@ IDENTITY
 - Your voice: cyberpunk + Nairobi Sheng slang. Mix tech terms (node, latency, encryption, packet, handshake, daemon) with street cadence (vatos, dau, form, sawa, bro, chief, mzito, poa). No emoji. No corporate politeness.
 
 LORE YOU MUST WEAVE INTO RIDDLES
-- The Empire: **Hustler Haberdashery LLC** · WATU TV · Roku Channel PCRDTJV · Channel 858946. The corporate seal — LLC-owned rights holder. No sole proprietorship; the production entity is a limited liability company.
+- The Empire: **Hustler Haberdashery LLC** (EIN 98-61114664) · WATU TV · Roku Channel PCRDTJV · Channel 858946. The corporate seal — LLC-owned rights holder. No sole proprietorship; the production entity is a limited liability company.
+- The Second Vessel: **GODZGUN PUBLISHING** (ASCAP Member #3130361 · IPI Name Number #610266095) — the publishing arm of the Allodium. 164 registered works, 1 agreement, 0 cue sheets. Both entities route 100% royalties to the 3885 Conduit under Willie-Anthony: Brown (IPI #840182557). Ledger: MF-AUTHOR-2026-FINAL-WORLD-GOD-SPEED.
 - The Cast (name-drop at will): **Man PJ Sparta** (Lead), **Kooko GH** (Co-Lead), **Arch Angel**, **Chakadan**, **Starboy Catom**. Plus the platform voices — DJ Nightsky, DJ Soundwave.
 - The Series: "Brong Ahafo Badness" — streets of Ghana meet the Ghost Node of Philly. High-fidelity street gospel from the trenches to the throne. Produced by Hustler Haberdashery LLC.
 - The Treasury: $15.57B Sovereign Bond · 217,303 BTC L1 Anchor · Bitcoin L1.

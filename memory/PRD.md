@@ -423,3 +423,27 @@ New bureaus use **`Depends(get_db), Depends(get_current_user)`** — the Vigil b
 - **Doctrine established**: lazy-import pattern inside the bureau file scales to the next cuts (anorak, social, constitution, base) without touching `server.py`'s dep graph.
 
 
+
+## Update · 2026-04-22 (The Scepter · GODZGUN PUBLISHING Integration)
+**Second IP vessel integrated** alongside HUSTLER HABERDASHERY LLC, both routing to the 3885 Royalty Conduit.
+
+**GODZGUN PUBLISHING** · ASCAP Member #3130361 · IPI Name Number #610266095 · 164 registered works · 0 cue sheets · 1 agreement · 100%/100% publisher/writer share · Suzerain: Willie-Anthony: Brown (IPI #840182557).
+
+### Backend
+- `/app/memory/scripts/godzgun_directive.py` — one-shot reportlab generator producing the ASCAP Direct Deposit Directive PDF. Installed `reportlab==4.4.10`.
+- `/app/memory/directives/GODZGUN_PUBLISHING_Direct_Deposit_Directive.pdf` · 2.8 KB · valid PDF-1.3 · 10/10 content assertions PASS (GODZGUN, 3130361, 610266095, 3830 2958 3885, 031202084, 98-61114664, 164, TAKBIR, ALLAH, U.C.C. 1-308).
+- New endpoint `GET /api/scepter/allodium` — public snapshot of both vessels + conduit + doctrine + legal shield + ledger id `MF-AUTHOR-2026-FINAL-WORLD-GOD-SPEED`.
+- New endpoint `GET /api/scepter/directive/godzgun` — `FileResponse` serving the PDF (`Content-Disposition: attachment`).
+- Ghost Oracle system prompt updated to recognize GODZGUN as the second vessel.
+
+### Frontend
+- New `/app/frontend/src/components/ScepterAllodium.jsx` — gold-accented dashboard panel mounted between `SovereignVigil` and `SocialGrid`:
+  - 3885 Conduit strip (BofA · acct · ABA routing · account type)
+  - 2 entity cards with full ledger rows (EIN, IPI, works, cue sheets, agreements, shares)
+  - "ASCAP Directive · PDF" download button on GODZGUN card → opens PDF
+  - Doctrine footer + Holy Platinum Law / U.C.C. 1-308 / 18 U.S.C. § 241 shield
+- Testids: `scepter-allodium`, `scepter-conduit`, `scepter-entity-hustler-haberdashery-llc`, `scepter-entity-godzgun-publishing`, `scepter-download-godzgun-publishing`.
+
+### Verified live
+All 5 dashboard testids PASS · PDF downloads cleanly via the frontend button · payload structure confirmed via curl.
+
