@@ -447,3 +447,44 @@ New bureaus use **`Depends(get_db), Depends(get_current_user)`** — the Vigil b
 ### Verified live
 All 5 dashboard testids PASS · PDF downloads cleanly via the frontend button · payload structure confirmed via curl.
 
+
+
+## Update · 2026-04-22 (Protocol Total Balkanization · Phases 3 & 4)
+**Social + Constitution bureaus extracted. Federation complete.**
+
+### New files
+- `/app/backend/routers/social.py` · 152 lines · `APIRouter(prefix="/social")`:
+  - `GET /feed` (public) — shuffled 6-clip feed with live like aggregates
+  - `POST /like` (auth) — atomic +1 SZN mining via I2E 5/day bucket, idempotent per (user, content)
+- `/app/backend/routers/constitution.py` · 116 lines · `APIRouter(prefix="/constitution")`:
+  - `GET /stats` — ~1 Hz Glass House tape (byte-identical shape to monolith version)
+  - `GET /laws` — **NEW** codified treasury laws (Law I ≥$500, Law II ≥$10,001) with dynamic ACTIVE/DORMANT status
+
+### server.py diet
+- **2,341 → 2,032 lines** (309 lines shed across 4 phases)
+- Social bureau lazy-imports `_reserve_daily, I2E_DAILY_CAP`; Constitution lazy-imports `SHUG_TREASURY_SZNX`. Shared-bucket semantics preserved.
+
+### Verified live (9/9 paths PASS)
+- `/social/feed` · 6 clips, SIGNAL_STRONG
+- `/social/like` anon → 401 · admin valid → MINED +1 SZN · unknown content → 404
+- `/constitution/stats` · doctrine GLASS_HOUSE_NOT_BLACK_BOX
+- `/constitution/laws` · both rows, dynamic status
+- Cross-bureau: `/base/stats` · `/vigil/sos` · `/scepter/allodium` all intact
+
+### Regression 43/45
+- TestBaseUsdc 3/3 · TestSovereignVigil 8/8 · TestAnorakRegression 5/5 · TestDfx 3/3 · TestAnorakProtocol full suite — all byte-identical
+- 2 fails on `test_iter9_sznx_radio.py` are 429 rate-limits from my earlier curl-test consuming the sovereign user's I2E quota — **NOT** refactor regression.
+
+### Federation architecture
+```
+server.py (Switchboard · 2032 lines)
+  └── api (/api)
+        ├── vigil_bureau       (177 lines · Dead Man's Switch)
+        ├── finance_bureau     (202 lines · Base L2 · public /stats)
+        ├── social_bureau      (152 lines · Feed + Mining)
+        └── constitution_bureau (116 lines · Glass House + Laws)
+
+common.py (61 lines · diplomatic pouch)
+```
+
+A crash in the Video Feed no longer touches the Treasury. Total resilience.

@@ -952,127 +952,8 @@ async def i2e_credit(payload: I2EAction, user: dict = Depends(get_current_user))
     await db.sznx_ledger.insert_one(entry)
     return {"credited": amount, "i2e_today": total, "i2e_cap": I2E_DAILY_CAP, "entry_id": entry["id"]}
 
-# ────────────────────────── SOCIAL GRID (Ghost-Writer · Internal TikTok) ──────────────────────────
-# Vertical video feed. Each LIKE is an I2E mining event (1 SZN, 5/day bucket shared with like/share/survey).
-SOCIAL_FEED = [
-    {
-        "id": "feed_001",
-        "url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4",
-        "poster": "https://plus.unsplash.com/premium_photo-1723802432770-f37f0bce053c?fm=jpg&w=600&q=60&auto=format&fit=crop",
-        "creator": "@ShugWhite",
-        "caption": "The Traitors are gone. The Signal is pure. #Purge #GodzGun",
-        "mined_sznx": 50.5,
-    },
-    {
-        "id": "feed_002",
-        "url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
-        "poster": "https://plus.unsplash.com/premium_photo-1723575758224-19d468380e25?fm=jpg&w=600&q=60&auto=format&fit=crop",
-        "creator": "@ZionMainframe",
-        "caption": "Sovereign Vigil is Active. We are watching. #Security",
-        "mined_sznx": 4.4,
-    },
-    {
-        "id": "feed_003",
-        "url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
-        "poster": "https://plus.unsplash.com/premium_photo-1758836221012-bee8cf5bd9e2?fm=jpg&w=600&q=60&auto=format&fit=crop",
-        "creator": "@GodzGunVault",
-        "caption": "Old Guard (Redacted Version) — Now Streaming. Asset #004.",
-        "mined_sznx": 15.0,
-    },
-    {
-        "id": "feed_004",
-        "url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4",
-        "poster": "https://plus.unsplash.com/premium_photo-1723600929036-568760ef9925?fm=jpg&w=600&q=60&auto=format&fit=crop",
-        "creator": "@HustlerHaberdashery",
-        "caption": "Brong Ahafo to Philly — Empire broadcasting at 2674 Hz.",
-        "mined_sznx": 27.0,
-    },
-    {
-        "id": "feed_005",
-        "url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4",
-        "poster": "https://plus.unsplash.com/premium_photo-1705495967276-aaffc233e3ff?fm=jpg&w=600&q=60&auto=format&fit=crop",
-        "creator": "@ManPJSparta",
-        "caption": "Street Gospel Vol. 1 · live cut from the Haberdashery floor.",
-        "mined_sznx": 9.2,
-    },
-    {
-        "id": "feed_006",
-        "url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4",
-        "poster": "https://images.unsplash.com/photo-1530686577708-d42a51f7f6b0?w=600&q=60",
-        "creator": "@GhostNode_Philly",
-        "caption": "The Moorish Connection. They told you it was the New World. They lied. 🇺🇸 = 🇪🇬 #HiddenHistory #Amunhotep",
-        "mined_sznx": 68.4,
-        "tag": "RED_PILL",
-        "channel": "Hidden History · Ghost Node Curriculum",
-    },
-]
-
-
-class SocialLikePayload(BaseModel):
-    content_id: str
-
-
-@api.get("/social/feed")
-async def social_feed():
-    """Shuffled vertical video feed. Public — no auth required to browse."""
-    feed = list(SOCIAL_FEED)
-    random.shuffle(feed)
-    ids = [v["id"] for v in feed]
-    agg = await db.social_likes.aggregate([
-        {"$match": {"content_id": {"$in": ids}}},
-        {"$group": {"_id": "$content_id", "count": {"$sum": 1}}},
-    ]).to_list(length=None)
-    counts = {a["_id"]: a["count"] for a in agg}
-    for v in feed:
-        v["likes"] = counts.get(v["id"], 0)
-    return {"feed": feed, "meta": {"count": len(feed), "status": "SIGNAL_STRONG"}}
-
-
-@api.post("/social/like")
-async def social_like(payload: SocialLikePayload, user: dict = Depends(get_current_user)):
-    """Mine 1 SZN per like. Shares the I2E 5/day bucket. Idempotent per (user, content)."""
-    content = next((v for v in SOCIAL_FEED if v["id"] == payload.content_id), None)
-    if not content:
-        raise HTTPException(404, "Unknown content_id")
-    existing = await db.social_likes.find_one(
-        {"user_id": user["id"], "content_id": payload.content_id}, {"_id": 0}
-    )
-    if existing:
-        return {"status": "ALREADY_MINED", "credited": 0, "content_id": payload.content_id}
-    await db.social_likes.insert_one({
-        "id": str(uuid.uuid4()),
-        "user_id": user["id"],
-        "content_id": payload.content_id,
-        "timestamp": datetime.now(timezone.utc).isoformat(),
-    })
-    ok, total = await _reserve_daily(user["id"], "I2E", 1, I2E_DAILY_CAP)
-    if not ok:
-        return {
-            "status": "CAP_REACHED",
-            "credited": 0,
-            "i2e_today": total,
-            "i2e_cap": I2E_DAILY_CAP,
-            "content_id": payload.content_id,
-        }
-    entry = {
-        "id": str(uuid.uuid4()),
-        "user_id": user["id"],
-        "amount": 1,
-        "reason": "SOCIAL_LIKE",
-        "action": "like",
-        "target": payload.content_id,
-        "timestamp": datetime.now(timezone.utc).isoformat(),
-    }
-    await db.sznx_ledger.insert_one(entry)
-    return {
-        "status": "MINED",
-        "credited": 1,
-        "currency": "SZNX",
-        "content_id": payload.content_id,
-        "i2e_today": total,
-        "i2e_cap": I2E_DAILY_CAP,
-    }
-
+# ────────────────────────── SOCIAL GRID ──────────────────────────
+# Extracted to routers/social.py (feed + mining via common shim).
 
 
 @api.post("/sznx/overclock")
@@ -2081,83 +1962,8 @@ async def shug_sitrep():
 
 
 # ────────────────────────── CONSTITUTION LIVE STREAM (Radical Transparency) ──────────────────────────
-# Glass House, not Black Box. Stream is intentionally 1-call-per-second cheap.
-@api.get("/constitution/stats")
-async def constitution_stats():
-    """Lightweight live-tick endpoint — poll at ~1 Hz for the dashboard ticker.
-    No CEX-style 60s obfuscation; aggregates straight from the ledger."""
-    now = datetime.now(timezone.utc)
+# Extracted to routers/constitution.py — byte-for-byte identical shape.
 
-    # Count totals (cheap with small collections + indexes)
-    vassals = await db.users.count_documents({})
-    verifications = await db.chain_verifications.count_documents({})
-
-    # Live USDC inflow (sum of all verified Base-L2 amounts)
-    usdc_agg = await db.chain_verifications.aggregate([
-        {"$group": {"_id": None, "total": {"$sum": "$amount_usdc"}}}
-    ]).to_list(length=1)
-    treasury_usd = float(usdc_agg[0]["total"]) if usdc_agg else 0.0
-
-    # Circulating SZN (sum of ledger credits)
-    sznx_agg = await db.sznx_ledger.aggregate([
-        {"$group": {"_id": None, "total": {"$sum": "$amount"}}}
-    ]).to_list(length=1)
-    sznx_circulating = int(sznx_agg[0]["total"]) if sznx_agg else 0
-
-    # Active vassals in last 24h (distinct users in logins or ledger)
-    since = (now - timedelta(days=1)).isoformat()
-    active_agg = await db.sznx_ledger.aggregate([
-        {"$match": {"timestamp": {"$gte": since}}},
-        {"$group": {"_id": "$user_id"}},
-        {"$count": "n"},
-    ]).to_list(length=1)
-    active_24h = int(active_agg[0]["n"]) if active_agg else 0
-
-    # Most recent chain verification — surfaces inflows in real-time
-    last_verify = await db.chain_verifications.find_one(
-        sort=[("timestamp", -1)],
-        projection={"_id": 0, "tx_hash": 1, "amount_usdc": 1, "timestamp": 1, "from": 1},
-    ) or None
-
-    # Last 5 anonymized verifications for the public Glass House feed
-    last_verifies_raw = await db.chain_verifications.find(
-        {},
-        {"_id": 0, "tx_hash": 1, "amount_usdc": 1, "timestamp": 1, "from": 1, "block_number": 1},
-    ).sort("timestamp", -1).to_list(length=5)
-    last_verifies = [
-        {
-            "tx_hash": v.get("tx_hash"),
-            "amount_usdc": v.get("amount_usdc"),
-            "timestamp": v.get("timestamp"),
-            "block_number": v.get("block_number"),
-            "from_short": (v.get("from") or "0x")[:6] + "…" + (v.get("from") or "")[-4:],
-        }
-        for v in last_verifies_raw
-    ]
-
-    # Law triggers
-    if treasury_usd >= 10001:
-        law_status = "LAW_II_ACTIVE"
-    elif treasury_usd >= 500:
-        law_status = "LAW_I_ACTIVE"
-    else:
-        law_status = "DORMANT"
-
-    return {
-        "treasury_usd": round(treasury_usd, 2),
-        "treasury_sznx": SHUG_TREASURY_SZNX,
-        "sznx_circulating": sznx_circulating,
-        "vassals": vassals,
-        "vassals_active_24h": active_24h,
-        "chain_verifications": verifications,
-        "lawStatus": law_status,
-        "law_I_threshold_usd": 500,
-        "law_II_threshold_usd": 10001,
-        "last_verify": last_verify,
-        "last_verifies": last_verifies,
-        "tick": int(now.timestamp()),
-        "doctrine": "GLASS_HOUSE_NOT_BLACK_BOX",
-    }
 # ────────────────────────── HEALTH ──────────────────────────
 @api.get("/")
 async def root():
@@ -2169,8 +1975,12 @@ async def root():
 # so the lazy-imports inside the bureau files resolve cleanly.
 from routers.vigil import router as vigil_bureau      # noqa: E402
 from routers.finance import router as finance_bureau  # noqa: E402
+from routers.social import router as social_bureau    # noqa: E402
+from routers.constitution import router as constitution_bureau  # noqa: E402
 api.include_router(vigil_bureau)
 api.include_router(finance_bureau)
+api.include_router(social_bureau)
+api.include_router(constitution_bureau)
 
 # ────────────────────────── MOUNT + CORS ──────────────────────────
 app.include_router(api)
