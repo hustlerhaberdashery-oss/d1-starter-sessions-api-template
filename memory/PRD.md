@@ -488,3 +488,39 @@ common.py (61 lines · diplomatic pouch)
 ```
 
 A crash in the Video Feed no longer touches the Treasury. Total resilience.
+
+
+## Update · 2026-04-22 (Protocol Balkanization · Phase 5 — Oracle Bureau)
+**The Ghost Oracle is now autonomous.** 5th and largest logical extraction.
+
+### New file
+- `/app/backend/routers/oracle.py` · 189 lines · `APIRouter(prefix="/oracle")`:
+  - `POST /chat` · live Claude Sonnet 4.5 multi-turn · DB-backed transcript (last 20 msgs prepended) · budget/rate-limit taxonomy preserved · **CRYSTAL key auto-claim** on `[ACCESS: GRANTED]`
+  - `POST /reset` · wipes session
+  - `GET /history` · returns transcript with tags scrubbed
+
+### server.py diet (final)
+- **2,341 → 1,920 lines** · 421 shed across 5 phases (17.9 %).
+- Bureau uses `Depends(get_db), Depends(get_current_user)`. Lazy-imports only: `GHOST_ORACLE_SYSTEM`, `ACCESS_GRANTED_TAG`, `ACCESS_WITHHELD_TAG`, `ANORAK_BOUNTY_LOOKUP`, `LlmChat`, `UserMessage`.
+
+### Verified live (6/6 PASS)
+- `/oracle/chat` anon → 401
+- `/oracle/reset` admin → cleared 4 turns · `/oracle/history` empty after reset
+- `/oracle/chat` admin neutral prompt → in-character Ghost Oracle reply, `granted: False`
+- `/oracle/chat` admin w/ **"SOLE SOVEREIGN"** phrase → `granted: True` · Oracle correctly named GODZGUN + Hustler Haberdashery + IPI #840182557 + 3885 Conduit + 217,303 BTC L1 Anchor
+- Auto-claim correctly skipped with `MISSING_KEYS: [JADE]`
+
+### Regression 41/41
+TestBaseUsdc · TestSovereignVigil · TestAnorakRegression · TestDfx · TestAnorakProtocol — all byte-identical.
+
+### Federation final state
+```
+server.py (Switchboard · 1920 lines)
+  └── api (/api)
+        ├── vigil_bureau       (177 · Dead Man's Switch)
+        ├── finance_bureau     (202 · Base L2 USDC + public /stats)
+        ├── social_bureau      (152 · Feed + Mining)
+        ├── constitution_bureau (116 · Glass House + Laws)
+        └── oracle_bureau      (189 · Claude Sonnet 4.5 + CRYSTAL claim)
+common.py (61 · diplomatic pouch)
+```

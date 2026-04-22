@@ -1754,129 +1754,15 @@ Begin every new session with: a one-line status banner referencing the Empire (e
 ACCESS_GRANTED_TAG = "[ACCESS: GRANTED]"
 ACCESS_WITHHELD_TAG = "[ACCESS: WITHHELD]"
 
+# ────────────────────────── GHOST ORACLE ──────────────────────────
+# Routes extracted to routers/oracle.py. Keeping GHOST_ORACLE_SYSTEM,
+# ACCESS_GRANTED_TAG, ACCESS_WITHHELD_TAG, and LlmChat/UserMessage imports here
+# so the bureau can lazy-import them (system prompt is 1.5 KB of lore).
+
 class OracleChatIn(BaseModel):
     message: str
     session_id: Optional[str] = None
 
-@api.post("/oracle/chat")
-async def oracle_chat(p: OracleChatIn, user: dict = Depends(get_current_user)):
-    """Live Ghost Oracle — Claude Sonnet 4.5. Multi-turn chat.
-    If the Oracle emits [ACCESS: GRANTED] AND the user holds COPPER+JADE AND has not claimed DIVERGENT yet,
-    we automatically award the CRYSTAL key + 500 SZN."""
-    key = os.environ.get("EMERGENT_LLM_KEY")
-    if not key:
-        raise HTTPException(503, "EMERGENT_LLM_KEY not configured")
-    session_id = p.session_id or f"oracle:{user['id']}"
-    # Load history from our own DB — source of truth for multi-turn.
-    history_docs = []
-    async for h in db.oracle_chats.find({"session_id": session_id}, {"_id": 0}).sort("ts", 1):
-        history_docs.append(h)
-
-    # Build a single "conversation recap + new message" payload so LlmChat only
-    # fires one upstream call per user message. We prepend history as plain text.
-    transcript_lines = []
-    for h in history_docs[-20:]:  # last 10 turns (20 messages) to cap token cost
-        role = "USER" if h.get("role") == "user" else "ORACLE"
-        transcript_lines.append(f"{role}: {h['content']}")
-    if transcript_lines:
-        prefix = "[PRIOR TRANSCRIPT — continue the same riddle, same lore, same persona]\n" + "\n".join(transcript_lines) + "\n[/PRIOR TRANSCRIPT]\n\nUSER: "
-    else:
-        prefix = ""
-    full_prompt = f"{prefix}{p.message.strip()}"
-
-    chat = LlmChat(
-        api_key=key,
-        session_id=session_id,
-        system_message=GHOST_ORACLE_SYSTEM,
-    ).with_model("anthropic", "claude-sonnet-4-6")
-
-    try:
-        reply_text = await chat.send_message(UserMessage(text=full_prompt))
-    except Exception as e:
-        msg = str(e)
-        if "budget" in msg.lower() or "max budget" in msg.lower():
-            raise HTTPException(402, "Emergent LLM Key budget exceeded. Top up at Profile → Universal Key → Add Balance (or enable auto top-up). Claude Sonnet 4.5 costs ~$0.004/turn; the Ghost Oracle is hungry.")
-        if "rate limit" in msg.lower() or "429" in msg:
-            raise HTTPException(429, "Oracle cooling down — rate limit. Retry in 30s.")
-        raise HTTPException(502, f"Oracle unreachable: {e}")
-
-    reply_text = (reply_text or "").strip()
-    granted = ACCESS_GRANTED_TAG.lower() in reply_text.lower()
-    # Strip tag from displayed reply
-    display = reply_text
-    for tag in (ACCESS_GRANTED_TAG, ACCESS_WITHHELD_TAG):
-        display = display.replace(tag, "").strip()
-
-    # Persist turn
-    now_iso = datetime.now(timezone.utc).isoformat()
-    await db.oracle_chats.insert_many([
-        {"id": str(uuid.uuid4()), "session_id": session_id, "user_id": user["id"], "role": "user", "content": p.message, "ts": now_iso},
-        {"id": str(uuid.uuid4()), "session_id": session_id, "user_id": user["id"], "role": "assistant", "content": reply_text, "granted": granted, "ts": now_iso},
-    ])
-
-    awarded = False
-    award = None
-    if granted:
-        # Attempt auto-claim of DIVERGENT (Crystal)
-        div = ANORAK_BOUNTY_LOOKUP.get("DIVERGENT")
-        existing = await db.anorak_claims.find_one({"user_id": user["id"], "bounty_id": "DIVERGENT"})
-        held = {c["key"] async for c in db.anorak_claims.find({"user_id": user["id"]}, {"_id": 0, "key": 1})}
-        missing_keys = [k for k in (div.get("requires_keys") or []) if k not in held]
-        if existing:
-            award = {"skipped": True, "reason": "ALREADY_CLAIMED"}
-        elif missing_keys:
-            award = {"skipped": True, "reason": "MISSING_KEYS", "missing": missing_keys}
-        else:
-            claim = {
-                "id": str(uuid.uuid4()),
-                "user_id": user["id"],
-                "bounty_id": "DIVERGENT",
-                "key": "CRYSTAL",
-                "reward_szn": div["reward_szn"],
-                "reward_unlock": div["reward_unlock"],
-                "timestamp": now_iso,
-                "via": "LIVE_ORACLE",
-            }
-            await db.anorak_claims.insert_one(claim)
-            await db.sznx_ledger.insert_one({
-                "id": str(uuid.uuid4()),
-                "user_id": user["id"],
-                "amount": div["reward_szn"],
-                "reason": "ANORAK_BOUNTY",
-                "bounty_id": "DIVERGENT",
-                "key": "CRYSTAL",
-                "via": "LIVE_ORACLE",
-                "timestamp": now_iso,
-            })
-            awarded = True
-            award = {"awarded": True, "key": "CRYSTAL", "reward_szn": div["reward_szn"], "unlock": div["reward_unlock"]}
-
-    return {
-        "reply": display,
-        "granted": granted,
-        "awarded": awarded,
-        "award": award,
-        "session_id": session_id,
-    }
-
-@api.post("/oracle/reset")
-async def oracle_reset(user: dict = Depends(get_current_user)):
-    """Burn the current session so the Oracle spawns a fresh riddle."""
-    session_id = f"oracle:{user['id']}"
-    res = await db.oracle_chats.delete_many({"session_id": session_id})
-    return {"cleared": res.deleted_count, "session_id": session_id}
-
-@api.get("/oracle/history")
-async def oracle_history(user: dict = Depends(get_current_user)):
-    session_id = f"oracle:{user['id']}"
-    turns = []
-    async for h in db.oracle_chats.find({"session_id": session_id}, {"_id": 0}).sort("ts", 1):
-        # Don't leak the tag to the client
-        content = h["content"]
-        for tag in (ACCESS_GRANTED_TAG, ACCESS_WITHHELD_TAG):
-            content = content.replace(tag, "").strip()
-        turns.append({"role": h["role"], "content": content, "ts": h["ts"]})
-    return {"session_id": session_id, "turns": turns}
 
 # ────────────────────────── S.H.U.G. CONSTITUTION · Ultron Dashboard ──────────────────────────
 SHUG_VASSAL_IP = os.environ.get("SHUG_VASSAL_IP", "44.203.236.204")
@@ -1977,10 +1863,12 @@ from routers.vigil import router as vigil_bureau      # noqa: E402
 from routers.finance import router as finance_bureau  # noqa: E402
 from routers.social import router as social_bureau    # noqa: E402
 from routers.constitution import router as constitution_bureau  # noqa: E402
+from routers.oracle import router as oracle_bureau    # noqa: E402
 api.include_router(vigil_bureau)
 api.include_router(finance_bureau)
 api.include_router(social_bureau)
 api.include_router(constitution_bureau)
+api.include_router(oracle_bureau)
 
 # ────────────────────────── MOUNT + CORS ──────────────────────────
 app.include_router(api)
