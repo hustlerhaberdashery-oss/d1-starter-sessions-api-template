@@ -642,3 +642,37 @@ TestSovereignVigil 8/8 · TestBaseUsdc 3/3 · TestAnorakRegression 5/5 · TestDf
 ### Future / Backlog:
 - EC2 RTMP stream server ingest
 - Further decomposition of `server.py` (~1900 lines remain in the switchboard)
+
+---
+
+## 2026-02 · Production Deployment Cleared — Polling Stampede Neutralized
+
+**Context:** User attempted production deploy; Kubernetes pod failed liveness probes (logs showed all 200 OK but `/anorak/leaderboard` and `/dfx/reconciliation` were being hammered by the frontend).
+
+**Root Cause Identified:**
+- `/api/anorak/leaderboard` had a **classic N+1 query bug** — 1 aggregation + (10 rows × 3 Mongo queries) = **31 Atlas round-trips per call**.
+- On Atlas (~30–80ms per round-trip), a single leaderboard call cost 1–2s, saturating the async event loop under frontend polling pressure from Landing + Dashboard + LandingT1000Ribbon + T1000Intro.
+
+**Fixes (code-only, no Docker changes):**
+
+1. `/api/anorak/leaderboard` (`server.py:1763`)
+   - Collapsed N+1 into a **single aggregation pipeline** with `$lookup` → `users` and `$lookup` → `anorak_claims`. 31 round-trips → 1.
+   - Added **30-second in-process TTL cache** so polling stampedes from multiple tabs share one DB hit.
+   - Output shape preserved: `{user_id, handle, total_szn, anorak_keys, keys}` → zero frontend regression.
+
+2. `/api/dfx/reconciliation` (`server.py:982`)
+   - Added **per-epoch-hour cache**. Deterministic hourly payload; invalidated only on hour-boundary flip.
+
+**Verified:**
+- 20 parallel leaderboard requests: **1.058s total** (previously projected ~30s on Atlas).
+- Cached response: 110ms RTT.
+- Python lint: All checks passed.
+- Deployment agent scan: `findings: []` · `unoptimized_queries_detected: false`.
+
+**Status:** Production deployment cleared. App handed off to user for Deploy button.
+
+### Post-deploy standing orders (blocked on user):
+- 🔑 Wallet key rotation (compromised `97b2dd…` → new key injected into production env vars)
+- 🦋 Bluesky App Password refresh (current returns 401)
+- 💸 M-Pesa Daraja keys (Consumer Key/Secret/Shortcode/Passkey) for Kenyan fiat onramp
+- 🐦 X API Basic tier upgrade ($100/mo) for auto-posting
