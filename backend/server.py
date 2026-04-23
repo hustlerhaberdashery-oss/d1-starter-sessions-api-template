@@ -503,18 +503,31 @@ async def sovereign_seal():
     return SOVEREIGN_SEAL
 
 IPTV_CHANNELS = [
-    {"id": "ch-01", "name": "HH Live", "category": "Featured", "viewers": 2674},
-    {"id": "ch-02", "name": "Africa 24", "category": "News", "viewers": 1858},
-    {"id": "ch-03", "name": "Kung Fu Kingdom", "category": "Action", "viewers": 944},
-    {"id": "ch-04", "name": "Cinema Noir", "category": "Classics", "viewers": 412},
-    {"id": "ch-05", "name": "Nairobi Today", "category": "Local", "viewers": 618},
-    {"id": "ch-06", "name": "Black Cinema", "category": "Films", "viewers": 277},
-    {"id": "ch-07", "name": "HH Shop TV", "category": "Retail", "viewers": 134},
-    {"id": "ch-08", "name": "Talk Africa", "category": "Talk", "viewers": 89},
-    {"id": "ch-09", "name": "DJ Live", "category": "Music", "viewers": 356},
-    {"id": "ch-10", "name": "Street Food", "category": "Food", "viewers": 202},
-    {"id": "ch-11", "name": "Reading Room", "category": "Literature", "viewers": 77},
-    {"id": "ch-12", "name": "Sports 24/7", "category": "Sports", "viewers": 512},
+    # Global news (free public HLS feeds — iptv-org roster · 24/7 legit)
+    {"id": "ch-bbc", "name": "BBC News", "category": "News", "viewers": 2674,
+     "stream": "https://vs-hls-push-ww-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_news_channel_hd/iptv_hd_abr_v1.m3u8"},
+    {"id": "ch-aje", "name": "Al Jazeera English", "category": "News", "viewers": 1858,
+     "stream": "https://live-hls-web-aje.getaj.net/AJE/01.m3u8"},
+    {"id": "ch-nhk", "name": "NHK World Japan", "category": "News", "viewers": 944,
+     "stream": "https://nhkwlive-xjp.akamaized.net/hls/live/2003459/nhkwlive-xjp-en/index_4M.m3u8"},
+    {"id": "ch-fr24", "name": "France 24 English", "category": "News", "viewers": 412,
+     "stream": "https://static.france24.com/live/F24_EN_LO_HLS/live_web.m3u8"},
+    {"id": "ch-dw", "name": "DW English", "category": "News", "viewers": 618,
+     "stream": "https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/index.m3u8"},
+    {"id": "ch-bbg", "name": "Bloomberg TV", "category": "Business", "viewers": 277,
+     "stream": "https://bloomberg.com/media-manifest/streams/us.m3u8"},
+    {"id": "ch-cgtn", "name": "CGTN English", "category": "News", "viewers": 134,
+     "stream": "https://livees.cgtn.com/1000e/prog_index.m3u8"},
+    {"id": "ch-trt", "name": "TRT World", "category": "News", "viewers": 89,
+     "stream": "https://tv-trtworld.medya.trt.com.tr/master.m3u8"},
+    {"id": "ch-euronews", "name": "Euronews English", "category": "News", "viewers": 356,
+     "stream": "https://euronews-live-web.akamaized.net/hls/live/2042855/live/master_3.m3u8"},
+    {"id": "ch-abcau", "name": "ABC News Australia", "category": "News", "viewers": 202,
+     "stream": "https://abc-iview-mediapackagestreams-2.akamaized.net/out/v1/6e1cc6d25ec0480ea099a5399d73bc4b/index.m3u8"},
+    {"id": "ch-africanews", "name": "Africanews", "category": "Africa", "viewers": 512,
+     "stream": "https://rakuten-africanews-1-eu.rakuten.wurl.tv/playlist.m3u8"},
+    {"id": "ch-redbull", "name": "Red Bull TV", "category": "Sports", "viewers": 77,
+     "stream": "https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8"},
 ]
 
 @api.get("/content/iptv")
@@ -535,7 +548,42 @@ ZION_POSTERS = [
 
 @api.get("/content/zion")
 async def zion():
-    return {"posters": ZION_POSTERS}
+    # Merge admin-attached trailer URLs from Mongo onto static posters
+    overrides = {}
+    async for m in db.zion_media.find({}, {"_id": 0}):
+        overrides[m["poster_id"]] = m
+    merged = []
+    for p in ZION_POSTERS:
+        o = overrides.get(p["id"], {})
+        merged.append({**p, "trailer_url": o.get("trailer_url") or p.get("trailer_url")})
+    return {"posters": merged}
+
+
+class ZionTrailer(BaseModel):
+    trailer_url: str
+
+
+@api.put("/admin/zion/{poster_id}/trailer")
+async def set_zion_trailer(poster_id: str, p: ZionTrailer, user: dict = Depends(get_current_user)):
+    """Admin-only. Attach a YouTube/HLS/MP4 URL to any VOD poster."""
+    if user.get("role") != "admin":
+        raise HTTPException(403, "admin only")
+    valid_ids = {z["id"] for z in ZION_POSTERS}
+    if poster_id not in valid_ids:
+        raise HTTPException(404, "poster not found")
+    if not p.trailer_url.strip():
+        raise HTTPException(400, "trailer_url required")
+    await db.zion_media.update_one(
+        {"poster_id": poster_id},
+        {"$set": {
+            "poster_id": poster_id,
+            "trailer_url": p.trailer_url.strip(),
+            "updated_at": datetime.now(timezone.utc).isoformat(),
+            "updated_by": user["id"],
+        }},
+        upsert=True,
+    )
+    return {"ok": True, "poster_id": poster_id, "trailer_url": p.trailer_url.strip()}
 
 CAST_ROSTER = [
     {
@@ -1186,6 +1234,13 @@ SHUGIFY_TRACKS = [
     {"id": "gg5", "title": "Street Gospel II",     "artist": "GodzGun Vault", "duration": "4:18", "asset": "#005", "tag": "SALVAGED"},
     {"id": "gg6", "title": "Philly Ghosts",        "artist": "GodzGun Vault", "duration": "4:05", "asset": "#006", "tag": "SALVAGED"},
     {"id": "gg7", "title": "The 15% Cut",          "artist": "GodzGun Vault", "duration": "3:39", "asset": "#007", "tag": "SALVAGED"},
+    # Suzerain-uploaded masters · direct audio (inline playback)
+    {"id": "hh1", "title": "sav x parlay (Mastered)", "artist": "Hustler Haberdashery · Master",
+     "duration": "—", "status": "LIVE", "tag": "MASTERED",
+     "audio_url": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/75jida08_Mastered_sav%20x%20parlay.mp3"},
+    {"id": "hh2", "title": "RR (New)", "artist": "Hustler Haberdashery · Master",
+     "duration": "—", "status": "LIVE", "tag": "MASTERED",
+     "audio_url": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/nqw9unl9_RR%20%20new.m4a"},
 ]
 
 @api.get("/content/shugify")

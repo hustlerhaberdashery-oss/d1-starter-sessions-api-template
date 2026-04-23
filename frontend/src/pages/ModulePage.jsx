@@ -96,34 +96,83 @@ function CerebroBody() {
   );
 }
 
+function HlsVideo({ src, className }) {
+  const videoRef = useRef(null);
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !src) return;
+    let hls;
+    // Safari + iOS: native HLS
+    if (video.canPlayType("application/vnd.apple.mpegurl")) {
+      video.src = src;
+    } else {
+      // Everyone else: hls.js
+      (async () => {
+        const { default: Hls } = await import("hls.js");
+        if (Hls.isSupported()) {
+          hls = new Hls({ lowLatencyMode: true });
+          hls.loadSource(src);
+          hls.attachMedia(video);
+        } else {
+          video.src = src; // last-ditch
+        }
+      })();
+    }
+    return () => { if (hls) hls.destroy(); };
+  }, [src]);
+  return <video ref={videoRef} className={className} controls autoPlay playsInline muted />;
+}
+
 function IPTVBody() {
   const [channels, setChannels] = useState([]);
   const [active, setActive] = useState(null);
-  useEffect(() => { api.get("/content/iptv").then(r => { setChannels(r.data.channels); setActive(r.data.channels[0]); }); }, []);
+  const [err, setErr] = useState(null);
+  useEffect(() => {
+    api.get("/content/iptv").then(r => {
+      setChannels(r.data.channels);
+      setActive(r.data.channels[0]);
+    });
+  }, []);
   return (
     <div className="grid lg:grid-cols-3 gap-px bg-white/5">
-      <div className="lg:col-span-2 bg-[#0A0A0E] p-0 aspect-video relative overflow-hidden corners">
-        <div className="absolute inset-0 grid-bg opacity-50" />
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-5">
-          <Signal size={60} className="text-[#FF2A2A]" />
-          <div className="font-display font-black text-3xl text-white">{active?.name || "—"}</div>
-          <div className="font-mono text-xs text-[#8A8A93]">{active?.category} · {active?.viewers} viewers</div>
-          <Badge className="bg-[#FF2A2A] text-white rounded-none font-mono uppercase tracking-widest">● LIVE</Badge>
-        </div>
+      <div className="lg:col-span-2 bg-black p-0 aspect-video relative overflow-hidden corners">
+        {active?.stream ? (
+          <>
+            <HlsVideo
+              key={active.id}
+              src={active.stream}
+              className="absolute inset-0 w-full h-full bg-black"
+              data-testid="iptv-video"
+            />
+            <div className="absolute top-3 left-3 inline-flex items-center gap-2 rounded bg-black/70 backdrop-blur px-2.5 py-1 font-mono text-[10px] uppercase tracking-widest">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#FF2A2A] animate-pulse" />
+              <span className="text-white">{active.name}</span>
+              <span className="text-white/50">· {active.category}</span>
+            </div>
+          </>
+        ) : (
+          <div className="absolute inset-0 grid place-items-center text-white/50 font-mono text-xs">
+            Select a channel
+          </div>
+        )}
       </div>
       <div className="bg-[#0A0A0E] max-h-[480px] overflow-y-auto divide-y divide-white/5">
         {channels.map(ch => (
-          <button key={ch.id} onClick={()=>setActive(ch)}
+          <button key={ch.id} onClick={()=>{setActive(ch); setErr(null);}}
             className={`w-full text-left px-5 py-4 flex items-center justify-between hover:bg-white/5 transition ${active?.id===ch.id ? "bg-[#FF2A2A]/10" : ""}`}
             data-testid={`iptv-channel-${ch.id}`}>
             <div>
               <div className="font-display font-bold text-sm">{ch.name}</div>
               <div className="font-mono text-[10px] text-[#8A8A93] uppercase tracking-widest">{ch.category}</div>
             </div>
-            <div className="font-mono text-xs text-[#FF2A2A]">{ch.viewers}</div>
+            <div className="flex items-center gap-2">
+              {ch.stream && <span className="w-1.5 h-1.5 rounded-full bg-[#22C55E]" title="HLS ready" />}
+              <div className="font-mono text-xs text-[#FF2A2A]">{ch.viewers}</div>
+            </div>
           </button>
         ))}
       </div>
+      {err && <div className="col-span-3 text-xs text-[#FF2A2A] font-mono p-3">{err}</div>}
     </div>
   );
 }
@@ -355,23 +404,120 @@ function HiveBody() {
 }
 
 function ZionBody() {
+  const { user } = useAuth();
+  const isAdmin = user?.role === "admin";
   const [posters, setPosters] = useState([]);
-  useEffect(() => { api.get("/content/zion").then(r => setPosters(r.data.posters)); }, []);
+  const [active, setActive] = useState(null);
+  const [editing, setEditing] = useState(null);
+  const [trailerUrl, setTrailerUrl] = useState("");
+
+  const reload = () => api.get("/content/zion").then(r => setPosters(r.data.posters));
+  useEffect(() => { reload(); }, []);
+
+  const saveTrailer = async () => {
+    if (!editing || !trailerUrl.trim()) return;
+    try {
+      await api.put(`/admin/zion/${editing}/trailer`, { trailer_url: trailerUrl.trim() });
+      toast.success("Trailer attached");
+      setEditing(null); setTrailerUrl("");
+      await reload();
+    } catch (e) {
+      toast.error(e?.response?.data?.detail || "Failed to save");
+    }
+  };
+
+  const ytEmbed = (url) => {
+    // Support youtube.com/watch?v=X · youtu.be/X · youtube.com/embed/X
+    const m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+    return m ? `https://www.youtube.com/embed/${m[1]}?autoplay=1&rel=0` : null;
+  };
+
   return (
-    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-px bg-white/5">
-      {posters.map(p => (
-        <div key={p.id} className="bg-[#0A0A0E] group relative" data-testid={`zion-poster-${p.id}`}>
-          <div className="aspect-[2/3] overflow-hidden">
-            <img src={p.image} alt={p.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+    <>
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-px bg-white/5">
+        {posters.map(p => (
+          <div key={p.id} className="bg-[#0A0A0E] group relative" data-testid={`zion-poster-${p.id}`}>
+            <button onClick={() => p.trailer_url && setActive(p)} className="w-full text-left">
+              <div className="aspect-[2/3] overflow-hidden">
+                <img src={p.image} alt={p.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              </div>
+              <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent opacity-90" />
+              {p.trailer_url && (
+                <div className="absolute inset-0 grid place-items-center opacity-0 group-hover:opacity-100 transition">
+                  <div className="w-14 h-14 rounded-full bg-[#E50914] grid place-items-center shadow-xl">
+                    <Play size={22} fill="white" className="text-white translate-x-0.5" />
+                  </div>
+                </div>
+              )}
+              <div className="absolute bottom-0 left-0 right-0 p-4">
+                <div className="font-display font-bold text-sm flex items-center gap-2">
+                  {p.title}
+                  {p.trailer_url ? (
+                    <span className="text-[9px] px-1.5 py-0.5 rounded bg-[#22C55E]/20 text-[#22C55E] font-mono">PLAY</span>
+                  ) : (
+                    <span className="text-[9px] px-1.5 py-0.5 rounded bg-white/10 text-white/50 font-mono">SOON</span>
+                  )}
+                </div>
+                <div className="font-mono text-[10px] text-[#8A8A93] mt-1">{p.genre} · {p.year}</div>
+              </div>
+            </button>
+            {isAdmin && (
+              <button
+                onClick={() => { setEditing(p.id); setTrailerUrl(p.trailer_url || ""); }}
+                className="absolute top-2 right-2 w-8 h-8 rounded-md bg-black/70 backdrop-blur border border-white/15 text-white/70 hover:text-[#CCFF00] grid place-items-center"
+                data-testid={`zion-attach-${p.id}`}
+                title="Attach trailer URL (YouTube or HLS)"
+              >
+                <Link2 size={14} />
+              </button>
+            )}
           </div>
-          <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent opacity-90" />
-          <div className="absolute bottom-0 left-0 right-0 p-4">
-            <div className="font-display font-bold text-sm">{p.title}</div>
-            <div className="font-mono text-[10px] text-[#8A8A93] mt-1">{p.genre} · {p.year}</div>
+        ))}
+      </div>
+
+      {/* Player modal */}
+      {active && (
+        <div className="fixed inset-0 z-[100] bg-black/95 grid place-items-center p-4" onClick={() => setActive(null)} data-testid="zion-player-modal">
+          <div className="w-full max-w-5xl aspect-video bg-black rounded-xl overflow-hidden relative" onClick={e => e.stopPropagation()}>
+            <button onClick={() => setActive(null)} className="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-black/60 hover:bg-black text-white grid place-items-center" data-testid="zion-close-player">
+              <ArrowLeft size={16} />
+            </button>
+            <div className="absolute top-3 left-3 z-10 inline-flex items-center gap-2 rounded bg-black/70 backdrop-blur px-3 py-1 font-mono text-[10px] uppercase tracking-widest text-white">
+              {active.title} · {active.year}
+            </div>
+            {ytEmbed(active.trailer_url) ? (
+              <iframe
+                src={ytEmbed(active.trailer_url)}
+                className="absolute inset-0 w-full h-full"
+                allow="accelerometer; autoplay; encrypted-media; picture-in-picture"
+                allowFullScreen
+                title={active.title}
+              />
+            ) : active.trailer_url.match(/\.m3u8(\?|$)/) ? (
+              <HlsVideo src={active.trailer_url} className="absolute inset-0 w-full h-full bg-black" />
+            ) : (
+              <video src={active.trailer_url} className="absolute inset-0 w-full h-full bg-black" controls autoPlay playsInline />
+            )}
           </div>
         </div>
-      ))}
-    </div>
+      )}
+
+      {/* Admin trailer attach */}
+      {editing && (
+        <div className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm grid place-items-center p-4" onClick={() => setEditing(null)}>
+          <div className="rounded-xl border border-[#E50914]/40 bg-[#0A0A0E] p-6 w-full max-w-lg" onClick={e => e.stopPropagation()} data-testid="zion-attach-modal">
+            <div className="text-[10px] uppercase tracking-[0.3em] text-[#E50914] font-bold">Attach Trailer · Admin</div>
+            <h3 className="font-display font-black text-xl mt-2">VOD Source</h3>
+            <p className="text-xs text-[#8A8A93] mt-1 font-mono">Paste a YouTube URL, an HLS playlist (.m3u8), or a direct MP4 URL. Plays inline when viewers click the poster.</p>
+            <input value={trailerUrl} onChange={e => setTrailerUrl(e.target.value)} placeholder="https://youtu.be/… · https://cdn/…/master.m3u8 · https://…/film.mp4" className="mt-4 w-full bg-black/60 border border-white/15 rounded-md px-3 py-2 text-sm font-mono text-white" data-testid="zion-attach-url" />
+            <div className="mt-6 flex items-center justify-end gap-2">
+              <button onClick={() => setEditing(null)} className="h-10 px-4 rounded-md hover:bg-white/5 text-white/70 text-xs font-mono uppercase tracking-widest" data-testid="zion-attach-cancel">Cancel</button>
+              <button onClick={saveTrailer} className="h-10 px-5 rounded-md bg-[#E50914] hover:bg-[#E50914]/90 text-white text-xs font-bold uppercase tracking-widest" data-testid="zion-attach-save">Attach</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 }
 
