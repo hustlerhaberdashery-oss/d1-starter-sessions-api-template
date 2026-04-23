@@ -766,6 +766,17 @@ async def shoppe():
                     edges = data.get("data", {}).get("products", {}).get("edges", [])
                     if edges:
                         products = []
+                        # Probe once whether the custom domain resolves; fall back to myshopify if it doesn't.
+                        # Shopify custom domains commonly break at Cloudflare DNS (HTTP 530) — we never want
+                        # to route customers to a dead URL. myshopify subdomain is always live.
+                        use_custom = True
+                        try:
+                            async with httpx.AsyncClient(timeout=3) as probe:
+                                pr = await probe.head(f"https://{SHOPIFY_DOMAIN}/", follow_redirects=True)
+                                use_custom = 200 <= pr.status_code < 400
+                        except Exception:
+                            use_custom = False
+                        store_host = SHOPIFY_DOMAIN if use_custom else SHOPIFY_MYSHOPIFY
                         for e in edges:
                             n = e["node"]
                             amt = float(n["priceRange"]["minVariantPrice"]["amount"])
@@ -777,9 +788,9 @@ async def shoppe():
                                 "price": f"${amt:.2f}",
                                 "currency": f"{cur} · USDT · SZN",
                                 "image": (n.get("featuredImage") or {}).get("url") or "",
-                                "url": f"https://{SHOPIFY_DOMAIN}/products/{n['handle']}",
+                                "url": f"https://{store_host}/products/{n['handle']}",
                             })
-                        return {"products": products, "source": "shopify"}
+                        return {"products": products, "source": "shopify", "store_host": store_host}
         except Exception:
             pass
     # Fallback
