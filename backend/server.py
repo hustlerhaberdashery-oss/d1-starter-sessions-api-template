@@ -539,9 +539,9 @@ ZION_POSTERS = [
     {"id": "bab", "title": "Brong Ahafo Badness", "year": 2026, "genre": "Drama · Street Gospel",
      "image": "https://images.unsplash.com/photo-1627740660376-bc7506720b8a?w=800&q=80",
      "featured": True},
-    {"id": "sts", "title": "Survive the Summer EP", "year": 2018, "genre": "EP · Apple Music",
-     "image": "https://images.unsplash.com/photo-1641650265007-b2db704cd9f3?w=800&q=80",
-     "trailer_url": "https://music.apple.com/us/album/survive-the-summer-ep/1445895479",
+    {"id": "sts", "title": "Survive the Summer", "year": 2018, "genre": "Album · Spotify",
+     "image": "https://image-cdn-fa.spotifycdn.com/image/ab67616d0000b273fa1744eec5058572d589c65e",
+     "trailer_url": "https://open.spotify.com/album/55hzNQROc1LDUXXGSr6Zef",
      "featured": True},
     {"id": "z2", "title": "Black History: Uncut", "year": 2026, "genre": "Documentary", "image": "https://images.unsplash.com/photo-1641650265007-b2db704cd9f3"},
     {"id": "z3", "title": "Kung Fu Classics", "year": 2025, "genre": "Action", "image": "https://images.pexels.com/photos/7513460/pexels-photo-7513460.jpeg"},
@@ -1229,7 +1229,7 @@ SHUGIFY_TRACKS = [
     # Verified released discography (distributor UPC-registered · 11/18/2018)
     {"id": "rl1", "title": "Badder Than Bad", "artist": "Man PJ Sparta", "duration": "3:24",
      "release_date": "2018-11-18", "upc": "859729640772", "physical_upc": "192112843245", "status": "LIVE", "tag": "VERIFIED",
-     "link": "https://music.apple.com/us/album/survive-the-summer-ep/1445895479"},
+     "link": "https://open.spotify.com/album/55hzNQROc1LDUXXGSr6Zef"},
     {"id": "rl2", "title": "True Love (feat. Kakra Jay)", "artist": "Chakadan", "duration": "3:58",
      "release_date": "2018-11-18", "upc": "859729635297", "physical_upc": "192112842989", "status": "LIVE", "tag": "VERIFIED",
      "alt_credit": "Also credited as Shakadan",
@@ -1274,10 +1274,11 @@ SHUGIFY_TRACKS = [
     {"id": "hh10", "title": "Sit Pon Mi Tin", "artist": "Man PJ Sparta ft. Starboy Catom",
      "duration": "—", "status": "LIVE", "tag": "MASTERED",
      "audio_url": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/t40aqmla_SIT%20PON%20MI%20TIN%20by%20MAN%20PJ%20SPARTA%20ft%20STARBOY%20CATOM.mp3"},
-    # Featured album · distro link (Apple Music · Survive the Summer EP)
-    {"id": "hh11", "title": "Survive the Summer EP", "artist": "Suzerain Catalog · Apple Music",
-     "duration": "EP", "status": "LIVE", "tag": "FEATURED",
-     "link": "https://music.apple.com/us/album/survive-the-summer-ep/1445895479"},
+    # Featured album · distro link (Spotify · Survive the Summer)
+    {"id": "hh11", "title": "Survive the Summer", "artist": "Suzerain Catalog",
+     "duration": "Album", "status": "LIVE", "tag": "FEATURED",
+     "link": "https://open.spotify.com/album/55hzNQROc1LDUXXGSr6Zef",
+     "artwork": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02fa1744eec5058572d589c65e"},
 ]
 
 @api.get("/content/shugify")

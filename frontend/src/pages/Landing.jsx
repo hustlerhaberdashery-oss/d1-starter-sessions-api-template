@@ -184,49 +184,46 @@ export default function Landing() {
         </HorizontalStrip>
       </Section>
 
-      {/* ──────────────── CATALOG BELL COW · Survive the Summer EP (Apple Music) ──────────────── */}
+      {/* ──────────────── CATALOG BELL COW · Survive the Summer (Spotify) ──────────────── */}
       <section id="bell-cow" className="relative mx-auto max-w-[1440px] px-4 sm:px-10 py-10" data-testid="landing-bellcow">
         <div className="relative overflow-hidden rounded-xl border border-[#F5C518]/40 bg-gradient-to-br from-[#F5C518]/15 via-black to-black">
-          <div className="grid lg:grid-cols-2 gap-8 p-8 sm:p-12 items-center">
+          <div className="grid lg:grid-cols-[340px_1fr] gap-8 p-8 sm:p-12 items-center">
+            {/* Album artwork (real Spotify CDN cover) */}
+            <div className="relative aspect-square rounded-xl overflow-hidden border border-[#F5C518]/30 shadow-2xl shadow-[#F5C518]/10">
+              <img
+                src="https://image-cdn-fa.spotifycdn.com/image/ab67616d0000b273fa1744eec5058572d589c65e"
+                alt="Survive the Summer album artwork"
+                className="w-full h-full object-cover"
+                data-testid="landing-bellcow-artwork"
+              />
+              <div className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded bg-[#F5C518] text-black px-2 py-0.5 font-mono text-[9px] font-black uppercase tracking-widest">★ Bell Cow</div>
+            </div>
             <div>
               <div className="flex items-start gap-2 mb-4 flex-wrap">
-                <span className="inline-flex items-center gap-1.5 rounded bg-[#F5C518] text-black px-2.5 py-1 font-mono text-[10px] font-black uppercase tracking-[0.2em]">★ Bell Cow</span>
-                <span className="inline-flex items-center gap-1.5 rounded bg-white/5 border border-white/10 text-white/70 px-2.5 py-1 font-mono text-[10px] uppercase tracking-widest">Suzerain Catalog · Apple Music</span>
+                <span className="inline-flex items-center gap-1.5 rounded bg-white/5 border border-white/10 text-white/70 px-2.5 py-1 font-mono text-[10px] uppercase tracking-widest">Suzerain Catalog · Featured Album</span>
               </div>
-              <h2 className="font-display font-black text-4xl sm:text-6xl tracking-tighter">Survive the Summer <span className="text-[#F5C518]">EP</span></h2>
-              <p className="mt-5 text-[#B3B3B3] text-base max-w-lg leading-relaxed">
-                The catalog cornerstone. Distributor-verified release, Apple ID 1445895479. Full EP streaming on Apple Music and mirrored on Spotify. Preview every track right here.
+              <h2 className="font-display font-black text-4xl sm:text-6xl tracking-tighter">Survive the <span className="text-[#F5C518]">Summer</span></h2>
+              <p className="mt-4 text-[#B3B3B3] text-base max-w-lg leading-relaxed">
+                The catalog cornerstone. Full album streaming on Spotify — press play below to preview every track without leaving the Federation.
               </p>
-              <div className="mt-6 flex flex-wrap gap-3">
-                <a
-                  href="https://music.apple.com/us/album/survive-the-summer-ep/1445895479"
-                  target="_blank" rel="noreferrer"
-                  className="inline-flex items-center gap-2 h-11 px-6 rounded-md bg-[#F5C518] hover:bg-[#E0AF00] text-black font-mono text-[12px] font-bold uppercase tracking-widest"
-                  data-testid="landing-bellcow-apple"
-                >
-                  Open on Apple Music →
-                </a>
-                <a
-                  href="https://open.spotify.com/album/67oad4NIEIIZ2WtsRxbRN4"
-                  target="_blank" rel="noreferrer"
-                  className="inline-flex items-center gap-2 h-11 px-6 rounded-md bg-[#1DB954] hover:bg-[#1AA34A] text-black font-mono text-[12px] font-bold uppercase tracking-widest"
-                  data-testid="landing-bellcow-spotify"
-                >
-                  Spotify Mirror →
+              <div className="mt-5 rounded-lg overflow-hidden border border-white/10 bg-black">
+                <iframe
+                  title="Survive the Summer · Spotify"
+                  src="https://open.spotify.com/embed/album/55hzNQROc1LDUXXGSr6Zef?utm_source=generator&theme=0"
+                  className="w-full"
+                  style={{ height: 352, background: "#000" }}
+                  allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                  loading="lazy"
+                  data-testid="landing-bellcow-embed"
+                />
+              </div>
+              <div className="mt-5 flex flex-wrap gap-3">
+                <a href="https://open.spotify.com/album/55hzNQROc1LDUXXGSr6Zef" target="_blank" rel="noreferrer"
+                   className="inline-flex items-center gap-2 h-11 px-6 rounded-md bg-[#1DB954] hover:bg-[#1AA34A] text-black font-mono text-[12px] font-bold uppercase tracking-widest"
+                   data-testid="landing-bellcow-spotify">
+                  Open on Spotify →
                 </a>
               </div>
-            </div>
-            <div className="rounded-xl overflow-hidden border border-white/10 bg-black">
-              <iframe
-                title="Survive the Summer EP · Apple Music"
-                src="https://embed.music.apple.com/us/album/survive-the-summer-ep/1445895479"
-                className="w-full"
-                style={{ height: 450, background: "transparent" }}
-                allow="autoplay *; encrypted-media *; clipboard-write"
-                sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation"
-                frameBorder="0"
-                data-testid="landing-bellcow-embed"
-              />
             </div>
           </div>
         </div>
