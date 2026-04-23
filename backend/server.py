@@ -1241,6 +1241,21 @@ SHUGIFY_TRACKS = [
     {"id": "hh2", "title": "RR (New)", "artist": "Hustler Haberdashery · Master",
      "duration": "—", "status": "LIVE", "tag": "MASTERED",
      "audio_url": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/nqw9unl9_RR%20%20new.m4a"},
+    {"id": "hh3", "title": "Ligidi", "artist": "Fareed-Fareed",
+     "duration": "—", "status": "LIVE", "tag": "MASTERED",
+     "audio_url": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/dj2rc6rv_LIGIDI%20by%20FAREED-FAREED.mp3"},
+    {"id": "hh4", "title": "I'm Tripping", "artist": "Hustler Haberdashery",
+     "duration": "—", "status": "LIVE", "tag": "MASTERED",
+     "audio_url": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/mmcnp73m_IM%20TRIPPING_1.mp3"},
+    {"id": "hh5", "title": "I Dey Crazy", "artist": "Man PJ Sparta ft. Starboy Catom",
+     "duration": "—", "status": "LIVE", "tag": "MASTERED",
+     "audio_url": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/4xzh148b_I%20DEY%20CRAZY%20by%20MAN%20PJ%20SPARTA%20ft%2C%20STARBOY%20CATOM_1.mp3"},
+    {"id": "hh6", "title": "Gbozin", "artist": "feat. BriefCase One S",
+     "duration": "—", "status": "LIVE", "tag": "MASTERED",
+     "audio_url": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/0gt57xch_GBOZIN%20ft.%20BriefCase%20One%20S.mp3"},
+    {"id": "hh7", "title": "Ewurama", "artist": "King Chevy ft. Rootikal",
+     "duration": "—", "status": "LIVE", "tag": "MASTERED",
+     "audio_url": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/i0d26zjy_EWURAMA%20by%20KING%20CHEVY%20ft%20ROOTIKAL_1.mp3"},
 ]
 
 @api.get("/content/shugify")
