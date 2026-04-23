@@ -133,12 +133,65 @@ export default function Landing() {
                 <Play size={18} className="mr-2 fill-black"/> Play
               </Button>
             </Link>
+            <a href="#shop-hero" data-testid="hero-cta-shop">
+              <Button className="bg-[#F5C518] hover:bg-[#E0AF00] text-black rounded-md h-12 px-8 font-bold text-base">
+                <ShoppingBag size={18} className="mr-2"/> Shop the Empire
+              </Button>
+            </a>
             <Button variant="outline" className="bg-white/10 hover:bg-white/20 border-white/20 text-white rounded-md h-12 px-8 font-bold text-base" data-testid="hero-cta-info">
               <Info size={18} className="mr-2"/> More Info
             </Button>
-            <Button variant="ghost" className="text-white hover:bg-white/10 rounded-md h-12 px-5 font-semibold" data-testid="hero-cta-list">
-              <Plus size={18} className="mr-2"/> My List
-            </Button>
+          </div>
+        </div>
+      </section>
+
+      {/* ──────────────── HUSTLER HABERDASHERY · SHOP HERO (hoisted above-the-fold) ──────────────── */}
+      <section id="shop-hero" className="relative mx-auto max-w-[1440px] px-4 sm:px-10 py-10" data-testid="shop-hero">
+        <div className="relative overflow-hidden rounded-xl border border-[#F5C518]/40 bg-gradient-to-br from-[#F5C518]/10 via-black to-black">
+          <div className="grid lg:grid-cols-[380px_1fr] gap-8 p-8 sm:p-10 items-center">
+            <div>
+              <div className="flex items-start gap-2 mb-4 flex-wrap">
+                <span className="inline-flex items-center gap-1.5 rounded bg-[#F5C518] text-black px-2.5 py-1 font-mono text-[10px] font-black uppercase tracking-[0.2em]"><ShoppingBag size={11}/> Live Storefront</span>
+                <span className="inline-flex items-center gap-1.5 rounded bg-white/5 border border-white/10 text-white/70 px-2.5 py-1 font-mono text-[10px] uppercase tracking-widest">Shopify · {products.length} Products</span>
+              </div>
+              <h2 className="font-display font-black text-4xl sm:text-5xl tracking-tighter">Hustler <span className="text-[#F5C518]">Haberdashery</span></h2>
+              <p className="mt-4 text-[#B3B3B3] text-base leading-relaxed max-w-lg">
+                Streetwear, outerwear, essentials and gear — shipped direct from the Federation's retail arm. Pay in <strong className="text-white">USDC on Base</strong>, <strong className="text-white">USDT</strong>, <strong className="text-white">SZN</strong> or mobile money.
+              </p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <a href="#shop" data-testid="shop-hero-browse">
+                  <Button className="bg-[#F5C518] hover:bg-[#E0AF00] text-black rounded-md h-11 px-6 font-mono text-[12px] font-bold uppercase tracking-widest">
+                    ↓ Browse All {products.length} Products
+                  </Button>
+                </a>
+                <a href={`https://${(products[0]?.url || "").split("/products/")[0].replace(/^https?:\/\//,"") || "thehustlerhaberdashery.com"}`}
+                   target="_blank" rel="noreferrer" data-testid="shop-hero-shopify">
+                  <Button variant="outline" className="bg-transparent hover:bg-white/5 border-white/20 text-white rounded-md h-11 px-6 font-mono text-[12px] font-bold uppercase tracking-widest">
+                    <ExternalLink size={13} className="mr-2"/> Open on Shopify
+                  </Button>
+                </a>
+              </div>
+              <div className="mt-6 flex items-center gap-4 text-[10px] font-mono uppercase tracking-widest text-[#B3B3B3]">
+                <span className="inline-flex items-center gap-1.5"><Zap size={10} className="text-[#4D8BFF]"/> USDC · Base L2</span>
+                <span className="inline-flex items-center gap-1.5"><ShieldCheck size={10} className="text-[#22C55E]"/> 1:1 fulfillment</span>
+              </div>
+            </div>
+            {/* Featured product preview · first 4 live Shopify products */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {products.slice(0, 4).map((p) => (
+                <a key={p.id} href="#shop" className="group block" data-testid={`shop-hero-preview-${p.id}`}>
+                  <div className="aspect-square rounded-md overflow-hidden bg-[#141414] border border-white/5 group-hover:border-[#F5C518]/60 transition">
+                    {p.image ? (
+                      <img src={p.image} alt={p.title} className="w-full h-full object-cover group-hover:scale-110 transition duration-500" />
+                    ) : (
+                      <div className="w-full h-full grid place-items-center text-[#6B6B6B] text-xs">No image</div>
+                    )}
+                  </div>
+                  <div className="mt-2 font-display font-bold text-xs line-clamp-1">{p.title}</div>
+                  <div className="text-[10px] font-mono text-[#F5C518] mt-0.5">{p.price}</div>
+                </a>
+              ))}
+            </div>
           </div>
         </div>
       </section>
