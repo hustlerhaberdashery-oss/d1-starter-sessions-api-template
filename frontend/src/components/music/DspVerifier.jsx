@@ -5,7 +5,7 @@ import { ExternalLink, Shield, BadgeCheck } from "lucide-react";
  * DspVerifier — Forensic Interoperability Layer.
  *
  * Turns a Universal Product Code into a Jurisdictional Bridge by auto-resolving
- * the asset into the legacy DSP databases (Apple Music, Spotify) + the public
+ * the asset into the legacy DSP databases (Apple Music) + the public
  * audit registries (MusicBrainz, Odesli). Each link forces the corporate
  * platform to display the matching record — establishing an undeniable paper
  * trail of ownership and commercial validity.
@@ -30,13 +30,6 @@ export default function DspVerifier({ upc, isrc, title }) {
       url: `https://music.apple.com/us/search?term=${encodeURIComponent(upc)}`,
       dot: "bg-[#FA233B]",
       hint: "Cupertino Registry",
-    },
-    {
-      id: "spotify",
-      label: "Spotify",
-      url: `https://open.spotify.com/search/${encodeURIComponent(upc)}`,
-      dot: "bg-[#1DB954]",
-      hint: "Stockholm Registry",
     },
     {
       id: "odesli",

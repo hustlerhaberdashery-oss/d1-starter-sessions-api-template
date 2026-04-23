@@ -588,46 +588,40 @@ function ShugifyBody() {
     <div className="space-y-px">
       <audio ref={audioRef} preload="none" onEnded={() => setPlaying(false)} data-testid="shugify-audio" />
 
-      {/* ★ CATALOG BELL COW · Survive the Summer — Spotify hero with real artwork */}
+      {/* ★ CATALOG BELL COW · Survive the Summer — Shugify sovereign hero */}
       <div className="bg-gradient-to-br from-[#F5C518]/15 via-black to-black border border-[#F5C518]/40 p-6 lg:p-8" data-testid="shugify-featured-album">
         <div className="grid lg:grid-cols-[280px_1fr] gap-6 items-start">
           <div className="relative aspect-square rounded-xl overflow-hidden border border-[#F5C518]/30 shadow-2xl shadow-[#F5C518]/10">
             <img
-              src="https://image-cdn-fa.spotifycdn.com/image/ab67616d0000b273fa1744eec5058572d589c65e"
+              src="/assets/survive-the-summer-cover.jpg"
               alt="Survive the Summer album artwork"
               className="w-full h-full object-cover"
               data-testid="shugify-bellcow-artwork"
             />
             <div className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded bg-[#F5C518] text-black px-2 py-0.5 font-mono text-[9px] font-black uppercase tracking-widest">★ Bell Cow</div>
+            <div className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded bg-black/75 backdrop-blur border border-[#22C55E]/40 text-[#22C55E] px-2 py-0.5 font-mono text-[9px] font-black uppercase tracking-widest">Shugify Native</div>
           </div>
           <div>
             <div className="flex items-start gap-2 mb-3 flex-wrap">
-              <span className="inline-flex items-center gap-1.5 rounded bg-white/5 border border-white/10 text-white/70 px-2.5 py-1 font-mono text-[10px] uppercase tracking-widest">Suzerain Catalog · Featured Album</span>
+              <span className="inline-flex items-center gap-1.5 rounded bg-white/5 border border-white/10 text-white/70 px-2.5 py-1 font-mono text-[10px] uppercase tracking-widest">Suzerain Catalog · Sovereign Distribution</span>
             </div>
             <h2 className="font-display font-black text-3xl lg:text-4xl tracking-tighter">Survive the <span className="text-[#F5C518]">Summer</span></h2>
             <p className="text-sm text-[#B3B3B3] mt-3 leading-relaxed font-mono max-w-lg">
-              The catalog cornerstone. Preview every track in the Spotify player below — flip to the full album when you're ready.
+              The Federation's flagship album. Distributed exclusively through Shugify — the Suzerain's own music bureau. No DSPs. No cuts. Scroll down to play every mastered track in the catalog.
             </p>
-            <div className="mt-4 rounded-lg overflow-hidden border border-white/10 bg-black">
-              <iframe
-                title="Survive the Summer · Spotify"
-                src="https://open.spotify.com/embed/album/55hzNQROc1LDUXXGSr6Zef?utm_source=generator&theme=0"
-                className="w-full"
-                style={{ height: 352, background: "#000" }}
-                allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-                loading="lazy"
-                data-testid="shugify-bellcow-embed"
-              />
-            </div>
-            <div className="mt-5 flex items-center gap-2 flex-wrap">
-              <a
-                href="https://open.spotify.com/album/55hzNQROc1LDUXXGSr6Zef"
-                target="_blank" rel="noreferrer"
-                className="inline-flex items-center gap-2 h-10 px-5 rounded-md bg-[#1DB954] hover:bg-[#1AA34A] text-black font-mono text-[11px] font-bold uppercase tracking-widest"
-                data-testid="shugify-bellcow-spotify"
-              >
-                <ExternalLink size={13}/> Open on Spotify
-              </a>
+            <div className="mt-5 grid grid-cols-3 gap-2 max-w-md text-center">
+              <div className="rounded border border-white/10 bg-black/40 py-2.5">
+                <div className="text-[9px] uppercase tracking-widest text-[#B3B3B3] font-mono">Tracks</div>
+                <div className="font-display font-black text-xl text-[#F5C518] mt-0.5">{tracks.filter(t => t.tag === "MASTERED").length}</div>
+              </div>
+              <div className="rounded border border-white/10 bg-black/40 py-2.5">
+                <div className="text-[9px] uppercase tracking-widest text-[#B3B3B3] font-mono">Cut</div>
+                <div className="font-display font-black text-xl text-[#22C55E] mt-0.5">100%</div>
+              </div>
+              <div className="rounded border border-white/10 bg-black/40 py-2.5">
+                <div className="text-[9px] uppercase tracking-widest text-[#B3B3B3] font-mono">DSPs</div>
+                <div className="font-display font-black text-xl text-[#E50914] mt-0.5">0</div>
+              </div>
             </div>
           </div>
         </div>
@@ -684,7 +678,7 @@ function ShugifyBody() {
           <div className="font-mono text-xs text-[#8A8A93]">{active?.artist}</div>
           {active && !active.audio_url && active.link && (
             <a href={active.link} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 mt-3 text-[11px] font-mono text-[#F5C518] hover:text-white" data-testid="shugify-active-distro">
-              <ExternalLink size={12} /> Listen on Spotify / Apple / Tidal
+              <ExternalLink size={12} /> Listen on external distro
             </a>
           )}
           {active && !active.audio_url && !active.link && (
@@ -707,12 +701,12 @@ function ShugifyBody() {
           <div className="rounded-xl border border-[#CCFF00]/40 bg-[#0A0A0E] p-6 w-full max-w-lg" onClick={e => e.stopPropagation()} data-testid="shugify-attach-modal">
             <div className="text-[10px] uppercase tracking-[0.3em] text-[#CCFF00] font-bold">Attach Media · Admin</div>
             <h3 className="font-display font-black text-xl mt-2">Broadcast source</h3>
-            <p className="text-xs text-[#8A8A93] mt-1 font-mono">Paste a direct audio URL (MP3/WAV/OGG) for in-app playback, or a distribution link (album.link, piff.me, Spotify, Apple Music) to open in a new tab.</p>
+            <p className="text-xs text-[#8A8A93] mt-1 font-mono">Paste a direct audio URL (MP3/WAV/OGG) for in-app playback, or a distribution link (album.link, piff.me) to open in a new tab.</p>
 
             <label className="block mt-5 text-[10px] uppercase tracking-widest text-[#B3B3B3] font-mono">Direct audio URL</label>
             <input value={audioUrl} onChange={e => setAudioUrl(e.target.value)} placeholder="https://cdn.example.com/track.mp3" className="mt-1 w-full bg-black/60 border border-white/15 rounded-md px-3 py-2 text-sm font-mono text-white" data-testid="shugify-attach-audio-url" />
 
-            <label className="block mt-4 text-[10px] uppercase tracking-widest text-[#B3B3B3] font-mono">Distribution link (album.link / Spotify)</label>
+            <label className="block mt-4 text-[10px] uppercase tracking-widest text-[#B3B3B3] font-mono">Distribution link (album.link / piff.me)</label>
             <input value={linkUrl} onChange={e => setLinkUrl(e.target.value)} placeholder="https://album.link/..." className="mt-1 w-full bg-black/60 border border-white/15 rounded-md px-3 py-2 text-sm font-mono text-white" data-testid="shugify-attach-link-url" />
 
             <div className="mt-6 flex items-center justify-end gap-2">

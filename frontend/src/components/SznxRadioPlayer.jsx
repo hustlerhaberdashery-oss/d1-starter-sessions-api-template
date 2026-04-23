@@ -318,7 +318,7 @@ export default function SznxRadioPlayer() {
               rel="noreferrer"
               className="hidden md:inline-flex items-center gap-1.5 h-9 px-3 rounded-md bg-[#22C55E]/15 border border-[#22C55E]/40 hover:bg-[#22C55E]/25 text-[#22C55E] font-mono text-[10px] uppercase tracking-widest"
               data-testid="sznx-radio-distro-link"
-              title="Listen on Spotify / Apple / Tidal (distro link)"
+              title="Listen on distro link (external)"
             >
               <Radio size={12} /> Listen · Distro
             </a>

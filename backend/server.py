@@ -539,9 +539,9 @@ ZION_POSTERS = [
     {"id": "bab", "title": "Brong Ahafo Badness", "year": 2026, "genre": "Drama · Street Gospel",
      "image": "https://images.unsplash.com/photo-1627740660376-bc7506720b8a?w=800&q=80",
      "featured": True},
-    {"id": "sts", "title": "Survive the Summer", "year": 2018, "genre": "Album · Spotify",
-     "image": "https://image-cdn-fa.spotifycdn.com/image/ab67616d0000b273fa1744eec5058572d589c65e",
-     "trailer_url": "https://open.spotify.com/album/55hzNQROc1LDUXXGSr6Zef",
+    {"id": "sts", "title": "Survive the Summer", "year": 2018, "genre": "Album · Shugify",
+     "image": "/assets/survive-the-summer-cover.jpg",
+     "trailer_url": "/module/ShugifyPlayer",
      "featured": True},
     {"id": "z2", "title": "Black History: Uncut", "year": 2026, "genre": "Documentary", "image": "https://images.unsplash.com/photo-1641650265007-b2db704cd9f3"},
     {"id": "z3", "title": "Kung Fu Classics", "year": 2025, "genre": "Action", "image": "https://images.pexels.com/photos/7513460/pexels-photo-7513460.jpeg"},
@@ -1228,12 +1228,10 @@ SHUGIFY_TRACKS = [
     {"id": "sg4", "title": "Trenches to Throne", "artist": "Chakadan", "duration": "4:27"},
     # Verified released discography (distributor UPC-registered · 11/18/2018)
     {"id": "rl1", "title": "Badder Than Bad", "artist": "Man PJ Sparta", "duration": "3:24",
-     "release_date": "2018-11-18", "upc": "859729640772", "physical_upc": "192112843245", "status": "LIVE", "tag": "VERIFIED",
-     "link": "https://open.spotify.com/album/55hzNQROc1LDUXXGSr6Zef"},
+     "release_date": "2018-11-18", "upc": "859729640772", "physical_upc": "192112843245", "status": "LIVE", "tag": "VERIFIED"},
     {"id": "rl2", "title": "True Love (feat. Kakra Jay)", "artist": "Chakadan", "duration": "3:58",
      "release_date": "2018-11-18", "upc": "859729635297", "physical_upc": "192112842989", "status": "LIVE", "tag": "VERIFIED",
-     "alt_credit": "Also credited as Shakadan",
-     "link": "https://open.spotify.com/album/67oad4NIEIIZ2WtsRxbRN4"},
+     "alt_credit": "Also credited as Shakadan"},
     {"id": "rl3", "title": "To Koro (Album)", "artist": "Kooko GH", "duration": "LP",
      "link": "https://album.link/streamtokrobykooko", "followers": "53K", "status": "LIVE", "tag": "VERIFIED"},
     {"id": "rl4", "title": "I Dey Crazy (feat. Man PJ Sparta)", "artist": "Arch Angel", "duration": "3:46",
@@ -1274,11 +1272,10 @@ SHUGIFY_TRACKS = [
     {"id": "hh10", "title": "Sit Pon Mi Tin", "artist": "Man PJ Sparta ft. Starboy Catom",
      "duration": "—", "status": "LIVE", "tag": "MASTERED",
      "audio_url": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/t40aqmla_SIT%20PON%20MI%20TIN%20by%20MAN%20PJ%20SPARTA%20ft%20STARBOY%20CATOM.mp3"},
-    # Featured album · distro link (Spotify · Survive the Summer)
-    {"id": "hh11", "title": "Survive the Summer", "artist": "Suzerain Catalog",
+    # Featured album · Shugify sovereign distribution
+    {"id": "hh11", "title": "Survive the Summer", "artist": "Suzerain Catalog · Shugify",
      "duration": "Album", "status": "LIVE", "tag": "FEATURED",
-     "link": "https://open.spotify.com/album/55hzNQROc1LDUXXGSr6Zef",
-     "artwork": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02fa1744eec5058572d589c65e"},
+     "artwork": "/assets/survive-the-summer-cover.jpg"},
 ]
 
 @api.get("/content/shugify")
@@ -1306,7 +1303,7 @@ class TrackMedia(BaseModel):
 @api.put("/admin/track/{track_id}/media")
 async def set_track_media(track_id: str, p: TrackMedia, user: dict = Depends(get_current_user)):
     """Admin-only. Attach a direct audio_url (MP3/WAV/OGG) or a distribution link
-    (album.link / piff.me / Spotify / Apple Music) to any track in the catalog.
+    (album.link / piff.me / direct MP3) to any track in the catalog.
     audio_url is preferred — it plays inline. link opens in a new tab."""
     if user.get("role") != "admin":
         raise HTTPException(403, "admin only")
