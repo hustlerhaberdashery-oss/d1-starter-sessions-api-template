@@ -6,9 +6,10 @@ import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
-import { Play, Pause, ArrowLeft, Radio, Signal, Zap, ShoppingCart, Users, Volume2, SkipForward, SkipBack, Disc3 } from "lucide-react";
+import { Play, Pause, ArrowLeft, Radio, Signal, Zap, ShoppingCart, Users, Volume2, SkipForward, SkipBack, Disc3, ExternalLink, Link2 } from "lucide-react";
 import { toast } from "sonner";
 import UsdcBaseCheckoutModal from "@/components/UsdcBaseCheckoutModal";
+import { useAuth } from "@/context/AuthContext";
 
 const MODULE_META = {
   CerebroLiveNode: { title: "Live Stream", sub: "Your home stream node · Cloudflare Warp Tunnel · 10.0.0.92", color: "#29ABE2" },
@@ -375,27 +376,101 @@ function ZionBody() {
 }
 
 function ShugifyBody() {
+  const { user } = useAuth();
+  const isAdmin = user?.role === "admin";
   const [tracks, setTracks] = useState([]);
   const [active, setActive] = useState(null);
   const [playing, setPlaying] = useState(false);
-  useEffect(() => { api.get("/content/shugify").then(r => { setTracks(r.data.tracks); setActive(r.data.tracks[0]); }); }, []);
+  const [editing, setEditing] = useState(null);   // track_id being edited
+  const [audioUrl, setAudioUrl] = useState("");
+  const [linkUrl, setLinkUrl] = useState("");
+  const audioRef = useRef(null);
+
+  const reload = () => api.get("/content/shugify").then(r => {
+    setTracks(r.data.tracks);
+    setActive(prev => {
+      if (!prev) return r.data.tracks[0];
+      return r.data.tracks.find(t => t.id === prev.id) || prev;
+    });
+  });
+  useEffect(() => { reload(); }, []);
+
+  // Drive the real <audio> element
+  useEffect(() => {
+    if (!active || !audioRef.current) return;
+    if (active.audio_url) {
+      if (audioRef.current.src !== active.audio_url) audioRef.current.src = active.audio_url;
+      if (playing) audioRef.current.play().catch(()=>{}); else audioRef.current.pause();
+    } else {
+      audioRef.current.pause();
+    }
+  }, [active, playing]);
+
+  const onPlayToggle = () => {
+    if (!active) return;
+    if (!active.audio_url && active.link) {
+      window.open(active.link, "_blank", "noopener");
+      toast("Opened on distribution platform", { icon: "♫" });
+      return;
+    }
+    if (!active.audio_url) {
+      toast.error("No audio attached yet — admin can click the link icon to paste an MP3 URL");
+      return;
+    }
+    setPlaying(p => !p);
+  };
+
+  const saveMedia = async () => {
+    if (!editing) return;
+    if (!audioUrl && !linkUrl) { toast.error("Paste an audio URL or a distro link"); return; }
+    try {
+      await api.put(`/admin/track/${editing}/media`, { audio_url: audioUrl || null, link: linkUrl || null });
+      toast.success("Media attached — broadcasting now");
+      setEditing(null); setAudioUrl(""); setLinkUrl("");
+      await reload();
+    } catch (e) {
+      toast.error(e?.response?.data?.detail || "Failed to save");
+    }
+  };
+
   return (
     <div className="grid lg:grid-cols-3 gap-px bg-white/5">
+      <audio ref={audioRef} preload="none" onEnded={() => setPlaying(false)} data-testid="shugify-audio" />
       <div className="lg:col-span-2 bg-[#0A0A0E]">
         <div className="divide-y divide-white/5">
           {tracks.map((t, i) => (
-            <button key={t.id} onClick={()=>{setActive(t); setPlaying(true);}}
-              className={`w-full text-left px-5 py-4 flex items-center justify-between hover:bg-white/5 transition ${active?.id===t.id ? "bg-[#CCFF00]/5" : ""}`}
-              data-testid={`shugify-track-${t.id}`}>
-              <div className="flex items-center gap-4">
+            <div key={t.id} className={`px-5 py-4 flex items-center justify-between gap-3 ${active?.id===t.id ? "bg-[#CCFF00]/5" : ""}`} data-testid={`shugify-track-${t.id}`}>
+              <button onClick={()=>{setActive(t); setPlaying(true);}} className="flex items-center gap-4 flex-1 text-left hover:opacity-90">
                 <span className="font-mono text-[10px] text-[#505058] w-6">0{i+1}</span>
-                <div>
-                  <div className="font-display font-bold text-sm">{t.title}</div>
+                <div className="min-w-0">
+                  <div className="font-display font-bold text-sm flex items-center gap-2">
+                    {t.title}
+                    {t.audio_url && <span className="text-[9px] px-1.5 py-0.5 rounded bg-[#22C55E]/20 text-[#22C55E] font-mono">LIVE</span>}
+                    {!t.audio_url && t.link && <span className="text-[9px] px-1.5 py-0.5 rounded bg-[#F5C518]/20 text-[#F5C518] font-mono">DISTRO</span>}
+                    {!t.audio_url && !t.link && <span className="text-[9px] px-1.5 py-0.5 rounded bg-white/10 text-white/50 font-mono">NO AUDIO</span>}
+                  </div>
                   <div className="font-mono text-[10px] text-[#8A8A93]">{t.artist}</div>
                 </div>
+              </button>
+              <div className="flex items-center gap-2 shrink-0">
+                {t.link && !t.audio_url && (
+                  <a href={t.link} target="_blank" rel="noreferrer" className="text-[#F5C518] hover:text-white" data-testid={`shugify-distro-${t.id}`} title="Listen on distribution platform">
+                    <ExternalLink size={14} />
+                  </a>
+                )}
+                {isAdmin && (
+                  <button
+                    onClick={() => { setEditing(t.id); setAudioUrl(t.audio_url || ""); setLinkUrl(t.link || ""); }}
+                    className="text-white/50 hover:text-[#CCFF00]"
+                    data-testid={`shugify-attach-${t.id}`}
+                    title="Attach MP3 URL or distro link"
+                  >
+                    <Link2 size={14} />
+                  </button>
+                )}
+                <span className="font-mono text-xs text-[#8A8A93]">{t.duration}</span>
               </div>
-              <span className="font-mono text-xs text-[#8A8A93]">{t.duration}</span>
-            </button>
+            </div>
           ))}
         </div>
       </div>
@@ -409,16 +484,46 @@ function ShugifyBody() {
           <div className="overline">Now Playing</div>
           <div className="font-display font-bold text-xl mt-2">{active?.title || "—"}</div>
           <div className="font-mono text-xs text-[#8A8A93]">{active?.artist}</div>
+          {active && !active.audio_url && active.link && (
+            <a href={active.link} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 mt-3 text-[11px] font-mono text-[#F5C518] hover:text-white" data-testid="shugify-active-distro">
+              <ExternalLink size={12} /> Listen on Spotify / Apple / Tidal
+            </a>
+          )}
+          {active && !active.audio_url && !active.link && (
+            <div className="mt-3 text-[11px] font-mono text-white/40">No media attached yet.</div>
+          )}
         </div>
         <div className="mt-6 flex items-center justify-between">
           <Button variant="ghost" size="icon" className="hover:text-[#CCFF00]"><SkipBack size={16}/></Button>
-          <Button onClick={()=>setPlaying(p=>!p)} className="rounded-full w-12 h-12 bg-[#CCFF00] hover:bg-[#B8E800] text-black" data-testid="shugify-play-toggle">
+          <Button onClick={onPlayToggle} className="rounded-full w-12 h-12 bg-[#CCFF00] hover:bg-[#B8E800] text-black" data-testid="shugify-play-toggle">
             {playing ? <Pause size={18}/> : <Play size={18}/>}
           </Button>
           <Button variant="ghost" size="icon" className="hover:text-[#CCFF00]"><SkipForward size={16}/></Button>
           <Volume2 size={16} className="text-[#8A8A93]" />
         </div>
       </div>
+
+      {/* Admin media-attach modal */}
+      {editing && (
+        <div className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm grid place-items-center p-4" onClick={() => setEditing(null)}>
+          <div className="rounded-xl border border-[#CCFF00]/40 bg-[#0A0A0E] p-6 w-full max-w-lg" onClick={e => e.stopPropagation()} data-testid="shugify-attach-modal">
+            <div className="text-[10px] uppercase tracking-[0.3em] text-[#CCFF00] font-bold">Attach Media · Admin</div>
+            <h3 className="font-display font-black text-xl mt-2">Broadcast source</h3>
+            <p className="text-xs text-[#8A8A93] mt-1 font-mono">Paste a direct audio URL (MP3/WAV/OGG) for in-app playback, or a distribution link (album.link, piff.me, Spotify, Apple Music) to open in a new tab.</p>
+
+            <label className="block mt-5 text-[10px] uppercase tracking-widest text-[#B3B3B3] font-mono">Direct audio URL</label>
+            <input value={audioUrl} onChange={e => setAudioUrl(e.target.value)} placeholder="https://cdn.example.com/track.mp3" className="mt-1 w-full bg-black/60 border border-white/15 rounded-md px-3 py-2 text-sm font-mono text-white" data-testid="shugify-attach-audio-url" />
+
+            <label className="block mt-4 text-[10px] uppercase tracking-widest text-[#B3B3B3] font-mono">Distribution link (album.link / Spotify)</label>
+            <input value={linkUrl} onChange={e => setLinkUrl(e.target.value)} placeholder="https://album.link/..." className="mt-1 w-full bg-black/60 border border-white/15 rounded-md px-3 py-2 text-sm font-mono text-white" data-testid="shugify-attach-link-url" />
+
+            <div className="mt-6 flex items-center justify-end gap-2">
+              <button onClick={() => setEditing(null)} className="h-10 px-4 rounded-md hover:bg-white/5 text-white/70 text-xs font-mono uppercase tracking-widest" data-testid="shugify-attach-cancel">Cancel</button>
+              <button onClick={saveMedia} className="h-10 px-5 rounded-md bg-[#CCFF00] hover:bg-[#B8E800] text-black text-xs font-bold uppercase tracking-widest" data-testid="shugify-attach-save">Broadcast</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

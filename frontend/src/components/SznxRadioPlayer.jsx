@@ -42,14 +42,21 @@ export default function SznxRadioPlayer() {
   const [jammed, setJammed] = useState(false);
   const [sznCreditedTotal, setSznCreditedTotal] = useState(0);
   const timeoutRef = useRef(null);
+  const audioRef = useRef(null);
   const lastPingAtRef = useRef(0);
 
   // Load tracks
   useEffect(() => {
     Promise.all([api.get("/content/shugify"), api.get("/content/dj-vault")])
       .then(([s, d]) => {
-        const shug = (s.data?.tracks || []).map((t) => ({ id: t.id, title: t.title, artist: t.artist, src: "shugify" }));
-        const mixes = (d.data?.mixes || []).map((m) => ({ id: m.id, title: m.title, artist: "DJ Soundwave", src: "dj-vault" }));
+        const shug = (s.data?.tracks || []).map((t) => ({
+          id: t.id, title: t.title, artist: t.artist,
+          audio_url: t.audio_url, link: t.link, src: "shugify",
+        }));
+        const mixes = (d.data?.mixes || []).map((m) => ({
+          id: m.id, title: m.title, artist: "DJ Soundwave",
+          audio_url: m.audio_url, link: m.link, src: "dj-vault",
+        }));
         const all = [...shug, ...mixes];
         setTracks(all);
         setQueue(shuffle(all));
@@ -144,9 +151,22 @@ export default function SznxRadioPlayer() {
     }, ANNOUNCE_DURATION + TRACK_DURATION);
   }, [queue, idx, speak]);
 
-  // When playing or index changes, trigger announcement
+  // When playing or index changes, trigger announcement + real-audio playback if available
   useEffect(() => {
     if (!playing) return;
+    const track = queue[idx % Math.max(1, queue.length)];
+    // Real audio first — if the track has an MP3/stream URL, play it and skip the fake timer
+    if (track?.audio_url && audioRef.current) {
+      try {
+        audioRef.current.src = track.audio_url;
+        audioRef.current.muted = muted;
+        audioRef.current.play().catch(() => {});
+      } catch {}
+      // Light DJ intro, then real audio carries the session
+      if (!muted) speak(`Now spinning: ${track.title}, by ${track.artist}. Frequency 2674.`);
+      return () => {};
+    }
+    // Otherwise, speech-synthesis DJ announcements (no audio_url attached yet)
     announceAndAdvance();
     return () => clearTimeout(timeoutRef.current);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -170,11 +190,13 @@ export default function SznxRadioPlayer() {
       // resume: reset the current window's clock
       setStartedAt(Date.now());
       setPlaying(true);
+      if (audioRef.current && audioRef.current.src) audioRef.current.play().catch(() => {});
     } else {
       // pause: fold this window into cumulative active time
       if (startedAt) setActiveMs((ms) => ms + (Date.now() - startedAt));
       setStartedAt(null);
       setPlaying(false);
+      if (audioRef.current) audioRef.current.pause();
       if (typeof window !== "undefined" && window.speechSynthesis) window.speechSynthesis.cancel();
       clearTimeout(timeoutRef.current);
     }
@@ -182,6 +204,7 @@ export default function SznxRadioPlayer() {
 
   const skip = () => {
     if (typeof window !== "undefined" && window.speechSynthesis) window.speechSynthesis.cancel();
+    if (audioRef.current) { audioRef.current.pause(); audioRef.current.currentTime = 0; }
     clearTimeout(timeoutRef.current);
     setIdx((i) => i + 1);
   };
@@ -241,6 +264,14 @@ export default function SznxRadioPlayer() {
       className="fixed bottom-0 left-0 right-0 z-[80] border-t border-[#22C55E]/25 bg-black/95 backdrop-blur-md overflow-hidden"
       data-testid="sznx-radio-player"
     >
+      {/* Real audio element — plays when current track has an audio_url */}
+      <audio
+        ref={audioRef}
+        preload="none"
+        onEnded={() => setIdx((i) => i + 1)}
+        data-testid="sznx-radio-audio"
+      />
+
       {/* Collapsed shoulder */}
       <div className="mx-auto max-w-[1440px] px-4 sm:px-10 py-3 flex items-center gap-4 flex-wrap">
         <div className="flex items-center gap-3 min-w-0 flex-1">
@@ -277,9 +308,21 @@ export default function SznxRadioPlayer() {
           <button onClick={reshuffle} className="w-9 h-9 rounded-md hover:bg-white/10 text-white grid place-items-center" data-testid="sznx-radio-shuffle" title="Reshuffle rotation">
             <Shuffle size={16} />
           </button>
-          <button onClick={() => setMuted((m) => !m)} className="w-9 h-9 rounded-md hover:bg-white/10 text-white grid place-items-center" data-testid="sznx-radio-mute" title={muted ? "Unmute DJ" : "Mute DJ"}>
+          <button onClick={() => { setMuted((m) => { const next = !m; if (audioRef.current) audioRef.current.muted = next; return next; }); }} className="w-9 h-9 rounded-md hover:bg-white/10 text-white grid place-items-center" data-testid="sznx-radio-mute" title={muted ? "Unmute DJ" : "Mute DJ"}>
             {muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
           </button>
+          {current?.link && !current?.audio_url && (
+            <a
+              href={current.link}
+              target="_blank"
+              rel="noreferrer"
+              className="hidden md:inline-flex items-center gap-1.5 h-9 px-3 rounded-md bg-[#22C55E]/15 border border-[#22C55E]/40 hover:bg-[#22C55E]/25 text-[#22C55E] font-mono text-[10px] uppercase tracking-widest"
+              data-testid="sznx-radio-distro-link"
+              title="Listen on Spotify / Apple / Tidal (distro link)"
+            >
+              <Radio size={12} /> Listen · Distro
+            </a>
+          )}
           <button onClick={share} className="w-9 h-9 rounded-md hover:bg-white/10 text-white grid place-items-center" data-testid="sznx-radio-share" title="Share stream">
             <Share2 size={16} />
           </button>

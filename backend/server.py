@@ -1190,7 +1190,47 @@ SHUGIFY_TRACKS = [
 
 @api.get("/content/shugify")
 async def shugify():
-    return {"tracks": SHUGIFY_TRACKS}
+    # Merge admin-attached media (audio_url / link) from Mongo onto the static catalog.
+    overrides = {}
+    async for m in db.track_media.find({}, {"_id": 0}):
+        overrides[m["track_id"]] = m
+    merged = []
+    for t in SHUGIFY_TRACKS:
+        o = overrides.get(t["id"], {})
+        merged.append({
+            **t,
+            "audio_url": o.get("audio_url") or t.get("audio_url"),
+            "link": o.get("link") or t.get("link"),
+        })
+    return {"tracks": merged}
+
+
+class TrackMedia(BaseModel):
+    audio_url: Optional[str] = None
+    link: Optional[str] = None
+
+
+@api.put("/admin/track/{track_id}/media")
+async def set_track_media(track_id: str, p: TrackMedia, user: dict = Depends(get_current_user)):
+    """Admin-only. Attach a direct audio_url (MP3/WAV/OGG) or a distribution link
+    (album.link / piff.me / Spotify / Apple Music) to any track in the catalog.
+    audio_url is preferred — it plays inline. link opens in a new tab."""
+    if user.get("role") != "admin":
+        raise HTTPException(403, "admin only")
+    valid_ids = {t["id"] for t in SHUGIFY_TRACKS}
+    if track_id not in valid_ids:
+        raise HTTPException(404, "track not found")
+    if not (p.audio_url or p.link):
+        raise HTTPException(400, "provide audio_url or link")
+    doc = {
+        "track_id": track_id,
+        "audio_url": (p.audio_url or "").strip() or None,
+        "link": (p.link or "").strip() or None,
+        "updated_at": datetime.now(timezone.utc).isoformat(),
+        "updated_by": user["id"],
+    }
+    await db.track_media.update_one({"track_id": track_id}, {"$set": doc}, upsert=True)
+    return {"ok": True, "track_id": track_id, "audio_url": doc["audio_url"], "link": doc["link"]}
 
 CEREBRO_STATUS = {
     "node": "CEREBRO_NODE",
