@@ -585,8 +585,57 @@ function ShugifyBody() {
   };
 
   return (
-    <div className="grid lg:grid-cols-3 gap-px bg-white/5">
+    <div className="space-y-px">
       <audio ref={audioRef} preload="none" onEnded={() => setPlaying(false)} data-testid="shugify-audio" />
+
+      {/* ★ CATALOG BELL COW · Survive the Summer EP — Apple Music hero */}
+      <div className="bg-gradient-to-br from-[#F5C518]/15 via-black to-black border border-[#F5C518]/40 p-6 lg:p-8" data-testid="shugify-featured-album">
+        <div className="flex items-start gap-2 mb-4 flex-wrap">
+          <span className="inline-flex items-center gap-1.5 rounded bg-[#F5C518] text-black px-2.5 py-1 font-mono text-[10px] font-black uppercase tracking-[0.2em]">★ Bell Cow</span>
+          <span className="inline-flex items-center gap-1.5 rounded bg-white/5 border border-white/10 text-white/70 px-2.5 py-1 font-mono text-[10px] uppercase tracking-widest">Suzerain Catalog · Featured Album</span>
+        </div>
+        <div className="grid lg:grid-cols-2 gap-6 items-start">
+          <div>
+            <div className="overline text-[#F5C518]">Apple Music · id 1445895479</div>
+            <h2 className="font-display font-black text-3xl lg:text-4xl tracking-tighter mt-2">Survive the Summer <span className="text-[#F5C518]">EP</span></h2>
+            <p className="text-sm text-[#B3B3B3] mt-3 leading-relaxed font-mono max-w-lg">
+              The Suzerain's catalog cornerstone. Distributor-verified release. Preview every track in the embedded player — flip to the full EP on your service of choice.
+            </p>
+            <div className="mt-5 flex items-center gap-2 flex-wrap">
+              <a
+                href="https://music.apple.com/us/album/survive-the-summer-ep/1445895479"
+                target="_blank" rel="noreferrer"
+                className="inline-flex items-center gap-2 h-10 px-5 rounded-md bg-[#F5C518] hover:bg-[#E0AF00] text-black font-mono text-[11px] font-bold uppercase tracking-widest"
+                data-testid="shugify-bellcow-apple"
+              >
+                <ExternalLink size={13}/> Open on Apple Music
+              </a>
+              <a
+                href="https://open.spotify.com/album/67oad4NIEIIZ2WtsRxbRN4"
+                target="_blank" rel="noreferrer"
+                className="inline-flex items-center gap-2 h-10 px-5 rounded-md bg-[#1DB954] hover:bg-[#1AA34A] text-black font-mono text-[11px] font-bold uppercase tracking-widest"
+                data-testid="shugify-bellcow-spotify"
+              >
+                <ExternalLink size={13}/> Spotify Mirror
+              </a>
+            </div>
+          </div>
+          <div className="rounded-xl overflow-hidden border border-white/10 bg-black">
+            <iframe
+              title="Survive the Summer EP · Apple Music"
+              src="https://embed.music.apple.com/us/album/survive-the-summer-ep/1445895479"
+              className="w-full"
+              style={{ height: 450, background: "transparent" }}
+              allow="autoplay *; encrypted-media *; clipboard-write"
+              sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation"
+              frameBorder="0"
+              data-testid="shugify-bellcow-embed"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div className="grid lg:grid-cols-3 gap-px bg-white/5">
       <div className="lg:col-span-2 bg-[#0A0A0E]">
         <div className="divide-y divide-white/5">
           {tracks.map((t, i) => (
@@ -675,6 +724,7 @@ function ShugifyBody() {
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 }
