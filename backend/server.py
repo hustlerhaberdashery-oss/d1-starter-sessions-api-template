@@ -979,14 +979,22 @@ DECREE_TEXT = (
     "#WatuTV #SZN #BrongAhafoBadness #SovereignStack"
 )
 
+_DFX_CACHE: dict = {"epoch_hour": -1, "payload": None}
+
 @api.get("/dfx/reconciliation")
 async def dfx_reconciliation():
-    """Hourly BTC audit pulse. Returns last reconciled timestamp + next reconcile in seconds."""
+    """Hourly BTC audit pulse. Returns last reconciled timestamp + next reconcile in seconds.
+
+    [OPTIMIZATION] Deterministic hourly payload — cached per epoch_hour so
+    polling stampedes from multiple clients are served without recomputing.
+    """
     now = datetime.now(timezone.utc)
     epoch_hour = int(now.timestamp() // 3600)
+    if _DFX_CACHE["epoch_hour"] == epoch_hour and _DFX_CACHE["payload"] is not None:
+        return _DFX_CACHE["payload"]
     last_reconciled = datetime.fromtimestamp(epoch_hour * 3600, tz=timezone.utc)
     next_reconcile = datetime.fromtimestamp((epoch_hour + 1) * 3600, tz=timezone.utc)
-    return {
+    payload = {
         "btc_anchor_units": BOND["btc_anchor_units"],
         "stat_label": "217,303 BTC L1",
         "status": "RECONCILED",
@@ -998,6 +1006,9 @@ async def dfx_reconciliation():
         "war_chest_usd": BOND["guarantee_usd"],
         "anchor_id": "SZN-2674-858946",
     }
+    _DFX_CACHE["epoch_hour"] = epoch_hour
+    _DFX_CACHE["payload"] = payload
+    return payload
 
 class I2EAction(BaseModel):
     action: str  # "like" | "share" | "survey"
@@ -1760,29 +1771,64 @@ async def anorak_event(p: AnorakEvent, user: dict = Depends(get_current_user)):
     count = await db.anorak_events.count_documents({"user_id": user["id"], "type": p.type})
     return {"recorded": True, "type": p.type, "count": count}
 
+_LEADERBOARD_CACHE: dict = {"at": 0.0, "payload": None}
+_LEADERBOARD_TTL_SEC = 30.0
+
 @api.get("/anorak/leaderboard")
 async def anorak_leaderboard():
-    """Top 10 Gunters by total SZN balance."""
+    """Top 10 Gunters by total SZN balance.
+
+    [OPTIMIZATION] Collapses previous N+1 (31 round-trips) into a single
+    aggregation pipeline with $lookup, plus a 30s in-process TTL cache so a
+    polling stampede from multiple tabs is served by one DB round-trip.
+    Critical for production — on Atlas each round-trip is 30–80ms; the old
+    path was saturating the event loop and failing K8s liveness probes.
+    """
+    import time as _t
+    now = _t.monotonic()
+    if _LEADERBOARD_CACHE["payload"] is not None and (now - _LEADERBOARD_CACHE["at"]) < _LEADERBOARD_TTL_SEC:
+        return _LEADERBOARD_CACHE["payload"]
+
     pipeline = [
         {"$group": {"_id": "$user_id", "total": {"$sum": "$amount"}}},
         {"$sort": {"total": -1}},
         {"$limit": 10},
+        {"$lookup": {
+            "from": "users",
+            "localField": "_id",
+            "foreignField": "id",
+            "as": "user",
+            "pipeline": [{"$project": {"_id": 0, "name": 1, "email": 1}}],
+        }},
+        {"$lookup": {
+            "from": "anorak_claims",
+            "localField": "_id",
+            "foreignField": "user_id",
+            "as": "claims",
+            "pipeline": [{"$project": {"_id": 0, "key": 1}}],
+        }},
     ]
     rows = []
     async for r in db.sznx_ledger.aggregate(pipeline):
-        u = await db.users.find_one({"id": r["_id"]}, {"_id": 0, "name": 1, "email": 1})
-        if u:
-            handle = u.get("name") or u.get("email", "").split("@")[0]
-            kc = await db.anorak_claims.count_documents({"user_id": r["_id"]})
-            keys = [c["key"] async for c in db.anorak_claims.find({"user_id": r["_id"]}, {"_id": 0, "key": 1})]
-            rows.append({
-                "user_id": r["_id"],
-                "handle": handle,
-                "total_szn": r["total"],
-                "anorak_keys": kc,
-                "keys": sorted(set(keys)),
-            })
-    return {"leaderboard": rows}
+        user_list = r.get("user") or []
+        if not user_list:
+            continue
+        u = user_list[0]
+        handle = u.get("name") or (u.get("email") or "").split("@")[0]
+        claims = r.get("claims") or []
+        keys = sorted({c.get("key") for c in claims if c.get("key")})
+        rows.append({
+            "user_id": r["_id"],
+            "handle": handle,
+            "total_szn": r["total"],
+            "anorak_keys": len(claims),
+            "keys": keys,
+        })
+
+    payload = {"leaderboard": rows}
+    _LEADERBOARD_CACHE["payload"] = payload
+    _LEADERBOARD_CACHE["at"] = now
+    return payload
 
 @api.get("/anorak/oracle")
 async def anorak_oracle():
