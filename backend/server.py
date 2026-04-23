@@ -535,7 +535,14 @@ async def iptv():
     return {"channels": IPTV_CHANNELS}
 
 ZION_POSTERS = [
-    {"id": "z1", "title": "Brong Ahafo Badness", "year": 2026, "genre": "Drama", "image": "https://images.unsplash.com/photo-1627740660376-bc7506720b8a"},
+    # Flagship · The throne content
+    {"id": "bab", "title": "Brong Ahafo Badness", "year": 2026, "genre": "Drama · Street Gospel",
+     "image": "https://images.unsplash.com/photo-1627740660376-bc7506720b8a?w=800&q=80",
+     "featured": True},
+    {"id": "sts", "title": "Survive the Summer EP", "year": 2018, "genre": "EP · Apple Music",
+     "image": "https://images.unsplash.com/photo-1641650265007-b2db704cd9f3?w=800&q=80",
+     "trailer_url": "https://music.apple.com/us/album/survive-the-summer-ep/1445895479",
+     "featured": True},
     {"id": "z2", "title": "Black History: Uncut", "year": 2026, "genre": "Documentary", "image": "https://images.unsplash.com/photo-1641650265007-b2db704cd9f3"},
     {"id": "z3", "title": "Kung Fu Classics", "year": 2025, "genre": "Action", "image": "https://images.pexels.com/photos/7513460/pexels-photo-7513460.jpeg"},
     {"id": "z4", "title": "Cinema Noir", "year": 2024, "genre": "Thriller", "image": "https://images.pexels.com/photos/5869890/pexels-photo-5869890.jpeg"},
@@ -709,7 +716,7 @@ async def cast_detail(cast_id: str):
         "role": member["role"],
     }]
     # Also include ZION_POSTERS that match Ghana / Africa themes (dedupe by id)
-    thematic_ids = {"z1", "z5", "z6"}  # Watu Africa OTT, Nairobi Nights, Hustle Diaries
+    thematic_ids = {"bab", "z5", "z6"}  # Brong Ahafo Badness, Nairobi Nights, Hustle Diaries
     seen_ids = {FEATURED_STREAM["id"]}
     for z in ZION_POSTERS:
         if z["id"] in thematic_ids and z["id"] not in seen_ids:
@@ -1243,19 +1250,32 @@ SHUGIFY_TRACKS = [
      "audio_url": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/nqw9unl9_RR%20%20new.m4a"},
     {"id": "hh3", "title": "Ligidi", "artist": "Fareed-Fareed",
      "duration": "—", "status": "LIVE", "tag": "MASTERED",
-     "audio_url": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/dj2rc6rv_LIGIDI%20by%20FAREED-FAREED.mp3"},
-    {"id": "hh4", "title": "I'm Tripping", "artist": "Hustler Haberdashery",
+     "audio_url": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/d2h7xk9p_LIGIDI%20by%20FAREED-FAREED.mp3"},
+    {"id": "hh4", "title": "I'm Tripping", "artist": "FOET SAV",
      "duration": "—", "status": "LIVE", "tag": "MASTERED",
-     "audio_url": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/mmcnp73m_IM%20TRIPPING_1.mp3"},
+     "audio_url": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/i6k7awrw_IM%20TRIPPING_1.mp3"},
     {"id": "hh5", "title": "I Dey Crazy", "artist": "Man PJ Sparta ft. Starboy Catom",
      "duration": "—", "status": "LIVE", "tag": "MASTERED",
      "audio_url": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/4xzh148b_I%20DEY%20CRAZY%20by%20MAN%20PJ%20SPARTA%20ft%2C%20STARBOY%20CATOM_1.mp3"},
-    {"id": "hh6", "title": "Gbozin", "artist": "feat. BriefCase One S",
+    {"id": "hh6", "title": "Gbozin", "artist": "Ligidy · feat. BriefCase One S",
      "duration": "—", "status": "LIVE", "tag": "MASTERED",
      "audio_url": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/0gt57xch_GBOZIN%20ft.%20BriefCase%20One%20S.mp3"},
     {"id": "hh7", "title": "Ewurama", "artist": "King Chevy ft. Rootikal",
      "duration": "—", "status": "LIVE", "tag": "MASTERED",
      "audio_url": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/i0d26zjy_EWURAMA%20by%20KING%20CHEVY%20ft%20ROOTIKAL_1.mp3"},
+    {"id": "hh8", "title": "Like My Thing", "artist": "Arch Angel",
+     "duration": "—", "status": "LIVE", "tag": "MASTERED",
+     "audio_url": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/gbl4qo4x_LIKE%20MY%20THING%20by%20ARCH%20ANGEL.mp3"},
+    {"id": "hh9", "title": "sav-jacka (Recovered)", "artist": "Young Mugga",
+     "duration": "—", "status": "LIVE", "tag": "MASTERED",
+     "audio_url": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/g3cyhfax_sav-jacka.recovered%20good.recovered.mp3"},
+    {"id": "hh10", "title": "Sit Pon Mi Tin", "artist": "Man PJ Sparta ft. Starboy Catom",
+     "duration": "—", "status": "LIVE", "tag": "MASTERED",
+     "audio_url": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/t40aqmla_SIT%20PON%20MI%20TIN%20by%20MAN%20PJ%20SPARTA%20ft%20STARBOY%20CATOM.mp3"},
+    # Featured album · distro link (Apple Music · Survive the Summer EP)
+    {"id": "hh11", "title": "Survive the Summer EP", "artist": "Suzerain Catalog · Apple Music",
+     "duration": "EP", "status": "LIVE", "tag": "FEATURED",
+     "link": "https://music.apple.com/us/album/survive-the-summer-ep/1445895479"},
 ]
 
 @api.get("/content/shugify")

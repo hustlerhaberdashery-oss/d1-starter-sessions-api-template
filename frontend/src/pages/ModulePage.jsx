@@ -436,12 +436,17 @@ function ZionBody() {
     <>
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-px bg-white/5">
         {posters.map(p => (
-          <div key={p.id} className="bg-[#0A0A0E] group relative" data-testid={`zion-poster-${p.id}`}>
+          <div key={p.id} className={`bg-[#0A0A0E] group relative ${p.featured ? "ring-2 ring-[#F5C518]/60 ring-inset" : ""}`} data-testid={`zion-poster-${p.id}`}>
             <button onClick={() => p.trailer_url && setActive(p)} className="w-full text-left">
               <div className="aspect-[2/3] overflow-hidden">
                 <img src={p.image} alt={p.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
               </div>
               <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent opacity-90" />
+              {p.featured && (
+                <div className="absolute top-2 left-2 inline-flex items-center gap-1 rounded bg-[#F5C518] text-black px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-widest">
+                  ★ Featured
+                </div>
+              )}
               {p.trailer_url && (
                 <div className="absolute inset-0 grid place-items-center opacity-0 group-hover:opacity-100 transition">
                   <div className="w-14 h-14 rounded-full bg-[#E50914] grid place-items-center shadow-xl">
