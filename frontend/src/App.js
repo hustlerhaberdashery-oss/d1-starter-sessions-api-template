@@ -9,6 +9,7 @@ import Dashboard from "@/pages/Dashboard";
 import ModulePage from "@/pages/ModulePage";
 import CastDetail from "@/pages/CastDetail";
 import Transparency from "@/pages/Transparency";
+import Help from "@/pages/Help";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import SznxRadioPlayer from "@/components/SznxRadioPlayer";
 import { Toaster } from "@/components/ui/sonner";
@@ -24,6 +25,7 @@ export default function App() {
             <Route path="/register" element={<Register />} />
             <Route path="/cast/:id" element={<CastDetail />} />
             <Route path="/transparency" element={<Transparency />} />
+            <Route path="/help" element={<Help />} />
             <Route element={<ProtectedRoute />}>
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/module/:moduleKey" element={<ModulePage />} />

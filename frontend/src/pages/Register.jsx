@@ -22,7 +22,7 @@ export default function Register() {
     setLoading(true);
     try {
       await register(email, password, name || email.split("@")[0]);
-      nav("/dashboard");
+      nav("/help?onboard=1");
     } catch (err) {
       setError(formatApiError(err.response?.data?.detail) || err.message);
     } finally {

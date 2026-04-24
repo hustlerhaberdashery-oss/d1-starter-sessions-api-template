@@ -492,6 +492,32 @@ export default function Landing() {
       </section>
 
       {/* ──────────────── GLASS HOUSE STRIP ──────────────── */}
+      <section className="relative mx-auto max-w-[1440px] px-4 sm:px-10 pb-8" data-testid="help-strip">
+        <Link
+          to="/help"
+          className="group flex flex-wrap items-center justify-between gap-6 rounded-xl border border-[#F5C518]/30 bg-gradient-to-r from-[#F5C518]/10 via-[#0A0A0A] to-[#0A0A0A] p-6 sm:p-8 hover:border-[#F5C518]/60 transition"
+          data-testid="landing-help-link"
+        >
+          <div className="flex items-center gap-5">
+            <div className="w-12 h-12 rounded-full bg-[#F5C518]/15 border border-[#F5C518]/40 grid place-items-center font-display font-black text-[#F5C518] text-xl">?</div>
+            <div>
+              <div className="text-[10px] font-mono uppercase tracking-[0.3em] text-[#F5C518] font-bold">
+                New here?
+              </div>
+              <div className="font-display font-black text-xl mt-1">
+                How to Engage the <span className="text-[#F5C518]">T-1000</span>
+              </div>
+              <p className="text-xs text-white/55 mt-1 max-w-xl">
+                Full onboarding · login flow · how to climb the leaderboard · full Federation nav map.
+              </p>
+            </div>
+          </div>
+          <span className="text-[10px] font-mono uppercase tracking-[0.3em] text-white/60 group-hover:text-[#F5C518] transition">
+            Open /help →
+          </span>
+        </Link>
+      </section>
+
       <section className="relative mx-auto max-w-[1440px] px-4 sm:px-10 pb-16" data-testid="transparency-strip">
         <Link
           to="/transparency"
