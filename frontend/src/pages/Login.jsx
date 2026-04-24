@@ -10,8 +10,8 @@ import { formatApiError } from "@/lib/api";
 export default function Login() {
   const { login } = useAuth();
   const nav = useNavigate();
-  const [email, setEmail] = useState("sovereign@flixx.engine");
-  const [password, setPassword] = useState("FLIXX2674");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
