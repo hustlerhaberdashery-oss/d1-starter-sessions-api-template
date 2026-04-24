@@ -546,16 +546,15 @@ function ShugifyBody() {
   });
   useEffect(() => { reload(); }, []);
 
-  // Drive the real <audio> element
+  // Keep <audio> paused/unpaused in sync if active track changes externally
   useEffect(() => {
-    if (!active || !audioRef.current) return;
-    if (active.audio_url) {
-      if (audioRef.current.src !== active.audio_url) audioRef.current.src = active.audio_url;
-      if (playing) audioRef.current.play().catch(()=>{}); else audioRef.current.pause();
-    } else {
-      audioRef.current.pause();
+    const a = audioRef.current;
+    if (!a || !active) return;
+    if (active.audio_url && a.src !== active.audio_url) {
+      a.src = active.audio_url;
     }
-  }, [active, playing]);
+    if (!active.audio_url) a.pause();
+  }, [active]);
 
   const onPlayToggle = () => {
     if (!active) return;
@@ -568,7 +567,32 @@ function ShugifyBody() {
       toast.error("No audio attached yet — admin can click the link icon to paste an MP3 URL");
       return;
     }
-    setPlaying(p => !p);
+    const a = audioRef.current;
+    if (!a) return;
+    // IMPORTANT: call .play()/.pause() synchronously inside the click handler
+    // so the browser's autoplay policy sees a valid user gesture.
+    if (a.paused) {
+      if (a.src !== active.audio_url) a.src = active.audio_url;
+      a.play().then(() => setPlaying(true)).catch((err) => {
+        console.error("[shugify] play blocked", err);
+        toast.error("Playback blocked by browser — click Play once more");
+      });
+    } else {
+      a.pause();
+      setPlaying(false);
+    }
+  };
+
+  // Clicking a track row should start playback too (user gesture)
+  const selectAndPlay = (t) => {
+    setActive(t);
+    const a = audioRef.current;
+    if (!a || !t?.audio_url) { setPlaying(false); return; }
+    a.src = t.audio_url;
+    a.play().then(() => setPlaying(true)).catch((err) => {
+      console.error("[shugify] play blocked on select", err);
+      setPlaying(false);
+    });
   };
 
   const saveMedia = async () => {
@@ -586,7 +610,14 @@ function ShugifyBody() {
 
   return (
     <div className="space-y-px">
-      <audio ref={audioRef} preload="none" onEnded={() => setPlaying(false)} data-testid="shugify-audio" />
+      <audio
+        ref={audioRef}
+        preload="none"
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        onEnded={() => setPlaying(false)}
+        data-testid="shugify-audio"
+      />
 
       {/* ★ CATALOG BELL COW · Survive the Summer — Shugify sovereign hero */}
       <div className="bg-gradient-to-br from-[#F5C518]/15 via-black to-black border border-[#F5C518]/40 p-6 lg:p-8" data-testid="shugify-featured-album">
@@ -632,7 +663,7 @@ function ShugifyBody() {
         <div className="divide-y divide-white/5">
           {tracks.map((t, i) => (
             <div key={t.id} className={`px-5 py-4 flex items-center justify-between gap-3 ${active?.id===t.id ? "bg-[#CCFF00]/5" : ""}`} data-testid={`shugify-track-${t.id}`}>
-              <button onClick={()=>{setActive(t); setPlaying(true);}} className="flex items-center gap-4 flex-1 text-left hover:opacity-90">
+              <button onClick={() => selectAndPlay(t)} className="flex items-center gap-4 flex-1 text-left hover:opacity-90">
                 <span className="font-mono text-[10px] text-[#505058] w-6">0{i+1}</span>
                 <div className="min-w-0">
                   <div className="font-display font-bold text-sm flex items-center gap-2">
