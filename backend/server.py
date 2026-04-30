@@ -2178,7 +2178,10 @@ app.include_router(api)
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
-    allow_origins=["*"],
+    # IMPORTANT: CORS spec forbids `allow_origins=["*"]` when allow_credentials=True
+    # — browsers silently reject the Access-Control-Allow-Origin: * header and
+    # every XHR fails. Must use allow_origin_regex to echo the caller's origin.
+    allow_origin_regex=".*",
     allow_methods=["*"],
     allow_headers=["*"],
     expose_headers=["*"],
