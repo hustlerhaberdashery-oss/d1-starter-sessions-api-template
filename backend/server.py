@@ -2187,6 +2187,30 @@ app.add_middleware(
     expose_headers=["*"],
 )
 
+
+# ── CORS PLATFORM-INGRESS OVERRIDE ─────────────────────────────────────────
+# The Emergent K8s ingress (Cloudflare-fronted) injects its own CORS headers
+# upstream of FastAPI: `Access-Control-Allow-Origin: *` PAIRED WITH
+# `Access-Control-Allow-Credentials: true`. That combination violates the CORS
+# spec — browsers reject every credentialed XHR (login, /me, cookies). FastAPI's
+# CORSMiddleware adds the correct origin-reflected headers, but the ingress
+# overrides them. This middleware runs AFTER all others and rewrites the
+# Access-Control-Allow-Origin header to echo the caller's Origin so the
+# combination becomes spec-compliant.
+@app.middleware("http")
+async def _fix_cors_origin(request, call_next):
+    response = await call_next(request)
+    origin = request.headers.get("origin")
+    if origin:
+        # Force the credential-safe value, regardless of what the ingress put there
+        response.headers["access-control-allow-origin"] = origin
+        response.headers["access-control-allow-credentials"] = "true"
+        # Vary on Origin so caches don't poison cross-origin responses
+        vary = response.headers.get("vary", "")
+        if "Origin" not in vary:
+            response.headers["vary"] = (vary + ", Origin").lstrip(", ")
+    return response
+
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
 

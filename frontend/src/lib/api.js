@@ -5,7 +5,11 @@ export const API = `${BACKEND_URL}/api`;
 
 export const api = axios.create({
   baseURL: API,
-  withCredentials: true,
+  // The Emergent K8s ingress (Cloudflare-fronted) injects `Access-Control-Allow-Origin: *`
+  // on responses. With `withCredentials:true` browsers reject this combination and every
+  // XHR fails. We use Bearer-token auth (Authorization header) instead — no cookies,
+  // no credentials, the wildcard CORS works cleanly cross-origin (suzerain.online → api).
+  withCredentials: false,
 });
 
 // Attach Authorization header if we have a cached access token (fallback for cookie issues)
