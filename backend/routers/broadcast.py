@@ -134,6 +134,62 @@ async def broadcast_toggle(
     return {"ok": True, "state": await _current_state(db)}
 
 
+# ────────────────────────── SINGULARITY OG CARD ──────────────────────────
+@qr_bureau.get("/og/flixx.png")
+async def og_flixx_card():
+    """Branded 1200×630 Open Graph card for every link shared on X/Discord/
+    Telegram/iMessage. Rendered on this pod so it can never 404. Cached 24h
+    on the edge."""
+    from PIL import Image, ImageDraw, ImageFont
+    W, H = 1200, 630
+    bg = Image.new("RGB", (W, H), "#050505")
+    draw = ImageDraw.Draw(bg)
+    # Gold accent corner glow (manual gradient via concentric circles)
+    for r in range(0, 420, 6):
+        alpha = int(max(0, 40 - r * 0.08))
+        overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        ImageDraw.Draw(overlay).ellipse(
+            [W - 420 - r, -200 - r, W + r, 260 + r],
+            fill=(245, 197, 24, alpha),
+        )
+        bg.paste(overlay, (0, 0), overlay)
+    # Fonts — fall back to default if DejaVu isn't installed
+    try:
+        font_display = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 72)
+        font_tag = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 22)
+        font_body = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 28)
+        font_foot = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", 18)
+    except Exception:
+        font_display = ImageFont.load_default()
+        font_tag = font_body = font_foot = font_display
+    # Top eyebrow pill
+    draw.rounded_rectangle([60, 70, 430, 118], radius=24, outline="#22C55E", width=2)
+    draw.text((80, 82), "FLIXX ENGINE · SOVEREIGN", font=font_tag, fill="#22C55E")
+    # Headline
+    draw.text((60, 160), "Watch. Earn.", font=font_display, fill="white")
+    draw.text((60, 244), "Verify On-Chain.", font=font_display, fill="#F5C518")
+    # Subhead
+    draw.text(
+        (60, 360),
+        "Netflix-style streaming · Watch-to-Earn SZN\nGlass House treasury verified on Base L2",
+        font=font_body,
+        fill="#A1A1AA",
+    )
+    # Footer rail
+    draw.line([60, 530, W - 60, 530], fill="#27272A", width=1)
+    draw.text((60, 555), "SUZERAIN.ONLINE · ROKU 858946 · @SUZERAINTY98", font=font_foot, fill="#71717A")
+    draw.text((60, 585), "DFX × SZNX/2674 · BLOCK 944,418 · DUAL_WIELD SEAL", font=font_foot, fill="#F5C518")
+    # Serve
+    buf = io.BytesIO()
+    bg.save(buf, format="PNG", optimize=True)
+    buf.seek(0)
+    return StreamingResponse(
+        buf,
+        media_type="image/png",
+        headers={"Cache-Control": "public, max-age=86400"},
+    )
+
+
 # ────────────────────────── SINGULARITY QR CODE ──────────────────────────
 @qr_bureau.get("/qr/singularity.png")
 async def singularity_qr(url: Optional[str] = None, handle: Optional[str] = None):
