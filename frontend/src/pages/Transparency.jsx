@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import ConstitutionTicker from "@/components/ConstitutionTicker";
 import useConstitutionStream from "@/hooks/useConstitutionStream";
 import SovereignSeal from "@/components/SovereignSeal";
+import SimulcastRibbon from "@/components/SimulcastRibbon";
 import { api } from "@/lib/api";
 import {
   ArrowUpRight,
@@ -31,6 +32,7 @@ export default function Transparency() {
 
   return (
     <div className="min-h-screen bg-[#050505] text-zinc-100 font-sans selection:bg-emerald-900">
+      <SimulcastRibbon />
       {/* Sticky live ticker */}
       <div className="sticky top-0 z-50">
         <ConstitutionTicker />

@@ -12,6 +12,11 @@ import Transparency from "@/pages/Transparency";
 import Help from "@/pages/Help";
 import ForgotPassword from "@/pages/ForgotPassword";
 import ResetPassword from "@/pages/ResetPassword";
+import Trial from "@/pages/Trial";
+import Live from "@/pages/Live";
+import AdminDispatch from "@/pages/AdminDispatch";
+import AdminBroadcast from "@/pages/AdminBroadcast";
+import AdminMagicLinks from "@/pages/AdminMagicLinks";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import SznxRadioPlayer from "@/components/SznxRadioPlayer";
 import { Toaster } from "@/components/ui/sonner";
@@ -23,6 +28,8 @@ export default function App() {
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<Landing />} />
+            <Route path="/trial" element={<Trial />} />
+            <Route path="/live" element={<Live />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
             <Route path="/cast/:id" element={<CastDetail />} />
@@ -33,6 +40,9 @@ export default function App() {
             <Route element={<ProtectedRoute />}>
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/module/:moduleKey" element={<ModulePage />} />
+              <Route path="/admin/dispatch" element={<AdminDispatch />} />
+              <Route path="/admin/broadcast" element={<AdminBroadcast />} />
+              <Route path="/admin/magic-links" element={<AdminMagicLinks />} />
             </Route>
           </Routes>
           <SznxRadioPlayer />

@@ -731,3 +731,94 @@ TestSovereignVigil 8/8 · TestBaseUsdc 3/3 · TestAnorakRegression 5/5 · TestDf
 - 🟡 **P2** — EC2 RTMP ingest for custom stream server
 - 🟡 **P2** — Cold-storage wallet key rotation (compromised `97b2dd…`)
 
+
+
+## What's Been Implemented (2026-05-01) · Iter 14 · OPERATION: THE SINGULARITY
+
+Mission: collapse the 18-domain mesh into a single kinetic vector at
+**`https://suzerain.online/`**. Every node, ribbon, QR and referral link now
+funnels to the `/trial` gateway.
+
+**Pillar 1 · Domain Convergence**
+- ✅ OG / Twitter Card meta retargeted to `https://suzerain.online/`
+  (`og:url`, `twitter:url`, `rel="canonical"` all aligned).
+- ✅ **`START FREE TRIAL`** hero CTA on Landing — emerald pill with cyan glow,
+  `data-testid="start-free-trial-btn"`, routes to `/trial` which honors
+  `?magic=<jwt>` + `?ref=<handle>` and forwards to `/register?src=singularity`.
+- ✅ `/trial` React route minted (`pages/Trial.jsx`) as the single convergence
+  gateway for every external link.
+
+**Pillar 2 · Broadcast Hijack**
+- ✅ New bureau `/app/backend/routers/broadcast.py`:
+  - `GET /api/broadcast/state` (public ribbon reader, default OFFLINE)
+  - `POST /api/broadcast/toggle` (admin manual override)
+  - `POST /api/broadcast/restream-hook` (Restream webhook,
+    `X-Restream-Secret` gated when `RESTREAM_WEBHOOK_SECRET` is set)
+  - `GET /api/qr/singularity.png` (1200-px QR → `suzerain.online`, 1hr cache)
+- ✅ `SimulcastRibbon.jsx` — polls every 20s, renders red-pulse LIVE NOW strip
+  on Landing + Dashboard + Transparency when state is LIVE, with the
+  single-CTA "Claim SZN →" funnel to `/trial`.
+- ✅ `/live` page (`pages/Live.jsx`) with iframe slot + downloadable
+  "15-minute Singularity Hook" QR overlay for Restream cut-to-black cards.
+- ✅ `/admin/broadcast` manual toggle page.
+
+**Pillar 3 · Content & Commerce Lure**
+- ✅ **Originals Bureau** (`routers/originals.py`) seeds the Genesis Trinity
+  on first hit: `BINGE_AWARDS_001`, `CHAINFLOWER_LIVE`, `POET_SAAV_01` with
+  provenance `source_path` pointing at the Suzerain's local
+  `/Volumes/Sovereign_Core/01_Originals/...` disk. Each entry is `gated:true`,
+  `stream_url:null` until `POST /api/originals/upsert` wires an HLS URL.
+- ✅ `OriginalsRow.jsx` on Dashboard — "COMING SOON · Singularity Uplink"
+  tiles with amber lock badges; click → `/trial`.
+- ✅ **Haberdashery Magic Link Loop** (`routers/magiclink.py`):
+  - `POST /api/shopify/webhook/order-paid` — HMAC-verified when
+    `SHOPIFY_WEBHOOK_SECRET` is set (trust-mode otherwise); mints JWT magic
+    link, grants 600-SZN premium bundle, attempts Resend email, always logs
+    to admin console fallback.
+  - `POST /api/magic-links/consume` — passwordless bootstrap that auto-creates
+    the user shell, applies parked SZN grants, issues Bearer token.
+  - `GET /api/magic-links/recent` — admin fallback console surfaced at
+    `/admin/magic-links` (copy-link UI when Resend isn't wired).
+
+**Pillar 4 · CEREBRO Sovereign Dispatch**
+- ✅ New bureau `routers/cerebro.py` (admin-only, env-gated on `ELEVENLABS_API_KEY`):
+  - `GET /api/cerebro/status` — reports key config + registered voice
+  - `POST /api/cerebro/clone` — uploads 1-min sample → ElevenLabs IVC
+  - `POST /api/cerebro/dispatch` — text → MP3 (base64 data URL) + history log
+  - `GET /api/cerebro/dispatches` — recent sovereign broadcasts
+- ✅ `/admin/dispatch` composer page with voice upload, text input,
+  in-browser playback, MP3 download, and recent-dispatches list.
+
+**Dependencies added** (pinned into `requirements.txt`):
+- `elevenlabs==2.45.0`  · Sovereign voice clone
+- `qrcode[pil]==8.2`    · Singularity Hook QR
+- `resend==2.29.0`      · Haberdashery magic-link email
+
+**Test coverage** · `/app/backend/tests/test_iter14_singularity.py` — **13 tests, all passing**
+(plus iter13's 8 tests = 21/21 green across the Singularity stack):
+- Broadcast: state / toggle auth / admin LIVE-OFFLINE cycle / Restream webhook
+- QR: default + `?url=` override, PNG magic-bytes, non-empty
+- Originals: Trinity seeded with Sovereign_Core paths + gated:true
+- Magic Link: Shopify webhook → link + SZN grant visible in admin console
+- Magic Link: expired/bad token rejected with 401
+- CEREBRO: admin-gated, `api_key_configured` contract, 503 (not 500) when
+  ElevenLabs key is missing
+
+**Credentials / env flags to inject (user-side, no code change needed):**
+- `ELEVENLABS_API_KEY=` — activates CEREBRO clone + dispatch
+- `ELEVENLABS_VOICE_ID=` — optional pin for sovereign voice
+- `RESEND_API_KEY=` + `SENDER_EMAIL=` — activates Haberdashery auto-email
+- `SHOPIFY_WEBHOOK_SECRET=` — HMAC verification on orders/paid
+- `RESTREAM_WEBHOOK_SECRET=` — gate the Restream hook
+- `TRIAL_REDIRECT_URL=https://suzerain.online/` (already default)
+
+## Backlog after Iter 14
+- 🟠 **P1** — 15-min preview gate wrapper on Originals playback (activates when
+  streamable URLs are uploaded via `/api/originals/upsert`).
+- 🟠 **P1** — Wise webhook listener (auto-ingest future deposits).
+- 🟡 **P2** — SZN redemption at Shopify checkout (discount-code API).
+- 🟡 **P2** — Bio-template generator page (`/admin/bio-template`).
+- 🟡 **P2** — Auto-cross-post CEREBRO dispatches to Bluesky decrees.
+- 🟡 **P2** — M-Pesa Daraja keys (blocked on user)
+- 🟡 **P2** — X API Basic tier upgrade + OAuth1 keys (blocked on user)
+- 🟡 **P2** — Cold-storage wallet key rotation (`97b2dd…`)

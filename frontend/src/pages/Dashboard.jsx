@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import SovereignSeal from "@/components/SovereignSeal";
+import SimulcastRibbon from "@/components/SimulcastRibbon";
+import OriginalsRow from "@/components/OriginalsRow";
 import T1000Intro from "@/components/T1000Intro";
 import CouncilWidget from "@/components/CouncilWidget";
 import BondStrip from "@/components/BondStrip";
@@ -75,6 +77,7 @@ export default function Dashboard() {
   return (
     <div className="min-h-screen bg-[#0A0A0A] text-white">
       {showIntro && <T1000Intro onDone={onIntroDone}/>}
+      <SimulcastRibbon />
       <Navbar />
       <ConstitutionTicker />
       <SystemHealth />
@@ -145,6 +148,9 @@ export default function Dashboard() {
 
       {/* The Council */}
       <CouncilWidget />
+
+      {/* Singularity Originals · Genesis Trinity */}
+      <OriginalsRow />
 
       {/* WAR ROOM · Reconciliation + Tetrahedron + Golden Link */}
       <section className="mx-auto max-w-[1440px] px-4 sm:px-10 pb-8" data-testid="war-room-section">

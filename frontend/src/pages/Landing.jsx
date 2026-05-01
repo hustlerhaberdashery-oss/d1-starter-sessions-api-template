@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import Navbar from "@/components/Navbar";
 import SovereignSeal from "@/components/SovereignSeal";
 import LandingT1000Ribbon from "@/components/LandingT1000Ribbon";
+import SimulcastRibbon from "@/components/SimulcastRibbon";
 import CastGrid from "@/components/CastGrid";
 import UsdcBaseCheckoutModal from "@/components/UsdcBaseCheckoutModal";
 import { api } from "@/lib/api";
@@ -44,6 +45,7 @@ export default function Landing() {
 
   return (
     <div className="min-h-screen bg-[#0A0A0A] text-white">
+      <SimulcastRibbon />
       <Navbar />
       <LandingT1000Ribbon />
 
@@ -128,6 +130,11 @@ export default function Landing() {
           )}
 
           <div className="mt-9 flex flex-wrap gap-3">
+            <Link to="/trial" data-testid="start-free-trial-btn">
+              <Button className="bg-emerald-500 hover:bg-emerald-400 text-black rounded-md h-12 px-8 font-mono font-black text-[13px] uppercase tracking-[0.18em] shadow-[0_0_40px_-8px_rgba(34,197,94,0.8)]">
+                <Zap size={16} className="mr-2"/> Start Free Trial
+              </Button>
+            </Link>
             <Link to="/register" data-testid="hero-cta-play">
               <Button className="bg-white hover:bg-white/90 text-black rounded-md h-12 px-8 font-bold text-base">
                 <Play size={18} className="mr-2 fill-black"/> Play

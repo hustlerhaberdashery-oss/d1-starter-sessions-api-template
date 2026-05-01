@@ -2366,12 +2366,21 @@ from routers.social import router as social_bureau    # noqa: E402
 from routers.constitution import router as constitution_bureau  # noqa: E402
 from routers.oracle import router as oracle_bureau    # noqa: E402
 from routers.decree import router as decree_bureau    # noqa: E402
+from routers.broadcast import broadcast_bureau, qr_bureau  # noqa: E402
+from routers.originals import originals_bureau        # noqa: E402
+from routers.cerebro import cerebro_bureau            # noqa: E402
+from routers.magiclink import magic_link_bureau       # noqa: E402
 api.include_router(vigil_bureau)
 api.include_router(finance_bureau)
 api.include_router(social_bureau)
 api.include_router(constitution_bureau)
 api.include_router(oracle_bureau)
 api.include_router(decree_bureau)
+api.include_router(broadcast_bureau)
+api.include_router(qr_bureau)
+api.include_router(originals_bureau)
+api.include_router(cerebro_bureau)
+api.include_router(magic_link_bureau)
 
 # ────────────────────────── MOUNT + CORS ──────────────────────────
 app.include_router(api)
