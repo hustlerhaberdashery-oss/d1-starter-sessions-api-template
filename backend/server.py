@@ -394,22 +394,27 @@ async def census_level_lookup(user: dict = Depends(get_current_user)):
 
 # ────────────────────────── REFERRAL / GOLDEN LINK ──────────────────────────
 @api.get("/r/{handle}")
-async def referral_redirect(handle: str):
-    """Tracks a click on /r/<handle> and redirects to Landing. The referrer handle
-    is cookie-stamped so a subsequent /auth/register attributes the Golden Link
-    1% lifetime share to the referrer. Used for social-media link tracking."""
+async def referral_redirect(handle: str, next: str = ""):
+    """Tracks a click on /r/<handle> and redirects to Landing (default) or the
+    Singularity trial gateway (?next=trial). The referrer handle is
+    cookie-stamped so a subsequent /auth/register attributes the Golden Link
+    1% lifetime share to the referrer. Used for social-media link tracking +
+    per-handle QR overlays."""
     clean = (handle or "").strip().lower()[:40]
     if not clean:
         raise HTTPException(404, "Handle required")
     try:
         await db.referral_clicks.insert_one({
             "handle": clean,
+            "next": next,
             "at": datetime.now(timezone.utc).isoformat(),
         })
     except Exception:
         pass
-    # Attach cookie to the actual RedirectResponse (not the unused injected Response)
-    redirect = RedirectResponse(url=f"/?ref={clean}", status_code=302)
+    # Route selector: default lands on Landing (softer funnel), ?next=trial
+    # sends straight into the Singularity gateway for personalized QR scans.
+    target = f"/trial?ref={clean}" if next == "trial" else f"/?ref={clean}"
+    redirect = RedirectResponse(url=target, status_code=302)
     redirect.set_cookie(
         "golden_ref", clean,
         max_age=7 * 24 * 3600, samesite="lax", httponly=False, secure=True,

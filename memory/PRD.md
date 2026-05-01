@@ -822,3 +822,43 @@ funnels to the `/trial` gateway.
 - 🟡 **P2** — M-Pesa Daraja keys (blocked on user)
 - 🟡 **P2** — X API Basic tier upgrade + OAuth1 keys (blocked on user)
 - 🟡 **P2** — Cold-storage wallet key rotation (`97b2dd…`)
+
+
+## What's Been Implemented (2026-05-01) · Iter 15 · Per-Handle Singularity — The Distributed Weapon
+
+Every vassal now gets a personal overlay card. Scans attribute the 1% Golden
+Link lifetime share *before* the viewer ever hits `suzerain.online`.
+
+**Backend:**
+- ✅ `GET /api/r/{handle}?next=trial` — new query param routes the redirect to
+  `/trial?ref=<handle>` (the Singularity gateway) instead of the default
+  Landing (`/?ref=<handle>`). Fully backwards-compatible — `?next` omitted
+  still lands on Landing.
+- ✅ `GET /api/qr/singularity.png?handle=<vassal>` — generates a QR whose
+  target is `{APP_PUBLIC_URL}/api/r/<handle>?next=trial`. An
+  `X-Singularity-Target` response header exposes the embedded URL so admins
+  can verify the target at a glance.
+
+**Frontend:**
+- ✅ New admin page `/admin/qr` (`pages/AdminQR.jsx`) — mint per-handle QR,
+  copy target URL, download PNG, live click/signup stats polled every 20s.
+- ✅ Landing's `START FREE TRIAL` button now carries `?ref=` from the current
+  URL into `/trial`, so QR scans (`/r/<h>` → `/?ref=<h>` → Landing) funnel
+  attribution through to `/register?src=singularity&ref=<h>` without loss.
+
+**Tests** · `/app/backend/tests/test_iter15_per_handle_qr.py` — **4 tests, all passing**
+(total suite across iters 13+14+15 = **25/25 green**):
+- `?next=trial` redirects to `/trial?ref=<h>` with golden_ref cookie
+- default (no `?next`) still redirects to `/?ref=<h>` (backwards-compat)
+- `GET /api/qr/singularity.png?handle=<h>` returns PNG + correct
+  `X-Singularity-Target` header
+- click counter increments through the new route
+
+## Backlog after Iter 15
+- 🟠 **P1** — 15-min preview gate wrapper on Originals playback
+- 🟠 **P1** — Wise webhook listener (auto-ingest future deposits)
+- 🟡 **P2** — SZN redemption at Shopify checkout
+- 🟡 **P2** — Auto-cross-post CEREBRO dispatches to Bluesky decree feed
+- 🟡 **P2** — Bulk per-handle QR sheet export (PDF grid for cast rosters)
+- 🟡 **P2** — M-Pesa / X API / Wallet key rotation (user-blocked)
+

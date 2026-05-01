@@ -20,6 +20,13 @@ export default function Landing() {
   const [products, setProducts] = useState([]);
   const [tracks, setTracks] = useState([]);
   const [mixes, setMixes] = useState([]);
+  // Carry ?ref= from inbound QR scans into the /trial gateway so Golden Link
+  // attribution survives the Landing bounce without a refresh.
+  const refFromUrl =
+    typeof window !== "undefined"
+      ? new URLSearchParams(window.location.search).get("ref") || ""
+      : "";
+  const trialHref = refFromUrl ? `/trial?ref=${encodeURIComponent(refFromUrl)}` : "/trial";
   const [tiers, setTiers] = useState(null);
   const [usdcProduct, setUsdcProduct] = useState(null);
 
@@ -130,7 +137,7 @@ export default function Landing() {
           )}
 
           <div className="mt-9 flex flex-wrap gap-3">
-            <Link to="/trial" data-testid="start-free-trial-btn">
+            <Link to={trialHref} data-testid="start-free-trial-btn">
               <Button className="bg-emerald-500 hover:bg-emerald-400 text-black rounded-md h-12 px-8 font-mono font-black text-[13px] uppercase tracking-[0.18em] shadow-[0_0_40px_-8px_rgba(34,197,94,0.8)]">
                 <Zap size={16} className="mr-2"/> Start Free Trial
               </Button>

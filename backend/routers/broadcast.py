@@ -136,10 +136,25 @@ async def broadcast_toggle(
 
 # ────────────────────────── SINGULARITY QR CODE ──────────────────────────
 @qr_bureau.get("/qr/singularity.png")
-async def singularity_qr(url: Optional[str] = None):
+async def singularity_qr(url: Optional[str] = None, handle: Optional[str] = None):
     """15-minute Singularity hook · overlay asset for Restream.
-    Defaults to TRIAL_URL, accepts ?url= override for per-handle deep links."""
-    target = (url or TRIAL_URL).strip()
+
+    Modes:
+      - default:             QR → TRIAL_URL (e.g. https://suzerain.online/)
+      - ?url=<any>:          QR → explicit override
+      - ?handle=<vassal>:    QR → APP_PUBLIC_URL/api/r/<handle>?next=trial
+                             (increments click counter, stamps golden_ref
+                             cookie, lands on /trial for conversion)
+    """
+    from routers.magiclink import APP_PUBLIC_URL  # reuse the same public base
+    if handle:
+        clean = handle.strip().lower()[:40]
+        if clean:
+            target = f"{APP_PUBLIC_URL}/api/r/{clean}?next=trial"
+        else:
+            target = TRIAL_URL
+    else:
+        target = (url or TRIAL_URL).strip()
     qr = qrcode.QRCode(
         version=None,
         error_correction=qrcode.constants.ERROR_CORRECT_H,
@@ -155,7 +170,10 @@ async def singularity_qr(url: Optional[str] = None):
     return StreamingResponse(
         buf,
         media_type="image/png",
-        headers={"Cache-Control": "public, max-age=3600"},
+        headers={
+            "Cache-Control": "public, max-age=3600",
+            "X-Singularity-Target": target,  # debug header for admin verification
+        },
     )
 
 
