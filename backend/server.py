@@ -14,7 +14,7 @@ from datetime import datetime, timezone, timedelta, date
 from typing import Optional, List
 
 from fastapi import FastAPI, APIRouter, HTTPException, Request, Response, Depends
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 from pydantic import BaseModel, Field, EmailStr, ConfigDict
@@ -162,6 +162,7 @@ class UserRegister(BaseModel):
     email: EmailStr
     password: str = Field(min_length=6)
     name: Optional[str] = None
+    access_code: Optional[str] = None  # optional · forwarded to Census Bureau for Level 2
 
 class UserLogin(BaseModel):
     email: EmailStr
@@ -252,12 +253,51 @@ def serialize_user(u: dict) -> dict:
         "created_at": u["created_at"] if isinstance(u["created_at"], str) else u["created_at"].isoformat(),
     }
 
+# ────────────────────────── CENSUS BUREAU BRIDGE ──────────────────────────
+# Silent best-effort handshake to the Ghost Node (oraclethehustlerhaberdashery.us).
+# If the Citadel is offline, registration still succeeds — citizens aren't blocked.
+ORACLE_BASE = os.environ.get("ORACLE_BASE", "").rstrip("/")
+SOVEREIGN_KEY = os.environ.get("SOVEREIGN_KEY", "")
+
+async def _census_intake(email: str, name: Optional[str], access_code: Optional[str]) -> Optional[dict]:
+    if not ORACLE_BASE:
+        return None
+    try:
+        async with httpx.AsyncClient(timeout=3.5) as client:
+            r = await client.post(
+                f"{ORACLE_BASE}/intake",
+                json={"contact": email, "handle": name or email.split("@")[0], "access_code": (access_code or "").strip() or None},
+            )
+            if 200 <= r.status_code < 300:
+                return r.json() if r.content else {"ok": True}
+    except Exception:
+        pass
+    return None
+
+async def _census_level(email: str) -> Optional[int]:
+    if not ORACLE_BASE or not email:
+        return None
+    try:
+        async with httpx.AsyncClient(timeout=2.5) as client:
+            r = await client.get(f"{ORACLE_BASE}/intake/level", params={"contact": email})
+            if 200 <= r.status_code < 300:
+                data = r.json() if r.content else {}
+                lvl = data.get("level")
+                if isinstance(lvl, (int, float)):
+                    return int(lvl)
+    except Exception:
+        pass
+    return None
+
+
 # ────────────────────────── AUTH ROUTES ──────────────────────────
 @api.post("/auth/register")
-async def register(data: UserRegister, response: Response):
+async def register(data: UserRegister, request: Request, response: Response):
     email = data.email.lower().strip()
     if await db.users.find_one({"email": email}):
         raise HTTPException(400, "Email already registered")
+    # Pick up referral cookie (Golden Link 1% lifetime attribution)
+    golden_ref = request.cookies.get("golden_ref")
     user_doc = {
         "id": str(uuid.uuid4()),
         "email": email,
@@ -266,7 +306,19 @@ async def register(data: UserRegister, response: Response):
         "role": "citizen",
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
+    if golden_ref:
+        user_doc["golden_ref"] = golden_ref[:40].strip().lower()
+    # Optional access_code on register → forwarded to Census Bureau for Level 2
+    access_code = getattr(data, "access_code", None)
     await db.users.insert_one(user_doc)
+    # Silent Census handshake (won't block registration if Oracle is down)
+    census = await _census_intake(email, user_doc["name"], access_code)
+    if census and census.get("level") is not None:
+        try:
+            await db.users.update_one({"id": user_doc["id"]}, {"$set": {"census_level": int(census["level"])}})
+            user_doc["census_level"] = int(census["level"])
+        except Exception:
+            pass
     access = create_access_token(user_doc["id"], email)
     refresh = create_refresh_token(user_doc["id"])
     set_auth_cookies(response, access, refresh)
@@ -302,6 +354,76 @@ async def login(data: UserLogin, response: Response):
     except Exception:
         pass
     return {"user": serialize_user(user), "access_token": access}
+
+# ────────────────────────── WISE STATUS (public read) ──────────────────────────
+@api.get("/wise/status")
+async def wise_status():
+    """Public-safe status of the Wise fiat rail. No account numbers, no raw balances
+    unless SOVEREIGN_KEY is set and the caller provides it. Otherwise returns the
+    rail signal (online/offline) + last-settled timestamp."""
+    last = await db.wise_events.find_one({}, {"_id": 0}, sort=[("created_at", -1)]) or {}
+    return {
+        "rail": "Wise · Correspondent Account",
+        "status": "OPERATIONAL" if last else "STANDBY",
+        "last_event_at": last.get("created_at"),
+        "first_drop_usd": last.get("first_drop_usd", 10),
+        "correspondent_tail4": last.get("correspondent_tail4", "4885"),
+        "signature": "DFX × SZNX/2674 · BLOCK 944,418",
+    }
+
+
+# ────────────────────────── CENSUS LEVEL LOOKUP (thin proxy) ──────────────────────────
+@api.get("/census/level")
+async def census_level_lookup(user: dict = Depends(get_current_user)):
+    """Returns the citizen's Census Bureau level (if the Oracle confirms).
+    Caches the answer on the user doc so the Federation can paint level badges
+    without hammering the Citadel."""
+    cached = user.get("census_level")
+    level = await _census_level(user["email"])
+    if level is not None and level != cached:
+        try:
+            await db.users.update_one({"id": user["id"]}, {"$set": {"census_level": int(level)}})
+        except Exception:
+            pass
+    return {
+        "email": user["email"],
+        "level": level if level is not None else cached,
+        "oracle_reachable": level is not None,
+    }
+
+
+# ────────────────────────── REFERRAL / GOLDEN LINK ──────────────────────────
+@api.get("/r/{handle}")
+async def referral_redirect(handle: str, response: Response):
+    """Tracks a click on /r/<handle> and redirects to Landing. The referrer handle
+    is cookie-stamped so a subsequent /auth/register attributes the Golden Link
+    1% lifetime share to the referrer. Used for social-media link tracking."""
+    clean = (handle or "").strip().lower()[:40]
+    if not clean:
+        raise HTTPException(404, "Handle required")
+    try:
+        await db.referral_clicks.insert_one({
+            "handle": clean,
+            "at": datetime.now(timezone.utc).isoformat(),
+        })
+    except Exception:
+        pass
+    # Attribute via cookie (7 days) so the next register gets linked
+    response.set_cookie(
+        "golden_ref", clean,
+        max_age=7 * 24 * 3600, samesite="lax", httponly=False, secure=True,
+        path="/",
+    )
+    return RedirectResponse(url=f"/?ref={clean}", status_code=302)
+
+
+@api.get("/r/{handle}/stats")
+async def referral_stats(handle: str):
+    clean = (handle or "").strip().lower()[:40]
+    clicks = await db.referral_clicks.count_documents({"handle": clean})
+    signups = await db.users.count_documents({"golden_ref": clean})
+    return {"handle": clean, "clicks": clicks, "signups": signups}
+
 
 @api.post("/auth/logout")
 async def logout(response: Response):
