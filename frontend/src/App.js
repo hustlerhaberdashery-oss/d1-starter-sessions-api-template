@@ -10,6 +10,8 @@ import ModulePage from "@/pages/ModulePage";
 import CastDetail from "@/pages/CastDetail";
 import Transparency from "@/pages/Transparency";
 import Help from "@/pages/Help";
+import ForgotPassword from "@/pages/ForgotPassword";
+import ResetPassword from "@/pages/ResetPassword";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import SznxRadioPlayer from "@/components/SznxRadioPlayer";
 import { Toaster } from "@/components/ui/sonner";
@@ -26,6 +28,8 @@ export default function App() {
             <Route path="/cast/:id" element={<CastDetail />} />
             <Route path="/transparency" element={<Transparency />} />
             <Route path="/help" element={<Help />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
             <Route element={<ProtectedRoute />}>
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/module/:moduleKey" element={<ModulePage />} />

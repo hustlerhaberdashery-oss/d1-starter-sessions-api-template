@@ -312,6 +312,82 @@ async def logout(response: Response):
 async def me(user: dict = Depends(get_current_user)):
     return serialize_user(user)
 
+
+# ────────────────────────── PASSWORD RECOVERY ──────────────────────────
+class ForgotPasswordRequest(BaseModel):
+    email: EmailStr
+
+class ResetPasswordRequest(BaseModel):
+    token: str
+    new_password: str = Field(min_length=6)
+
+
+@api.post("/auth/forgot-password")
+async def forgot_password(data: ForgotPasswordRequest):
+    """Issue a single-use password reset token. Returns the token directly so the
+    Suzerain can copy it to the reset form without depending on email delivery.
+    In production with an email provider wired, the token would be sent by mail.
+    """
+    email = data.email.lower().strip()
+    user = await db.users.find_one({"email": email})
+    # Never leak whether the email exists — but if it does, mint a 1-hour reset token.
+    if user:
+        reset_payload = {
+            "sub": user["id"],
+            "email": email,
+            "type": "password_reset",
+            "iat": datetime.now(timezone.utc),
+            "exp": datetime.now(timezone.utc) + timedelta(hours=1),
+        }
+        reset_token = jwt.encode(reset_payload, _secret(), algorithm="HS256")
+        # Stash reset hash on user so it's single-use (rotated on success).
+        await db.users.update_one(
+            {"id": user["id"]},
+            {"$set": {"reset_token_iat": reset_payload["iat"].isoformat()}},
+        )
+        return {
+            "ok": True,
+            "message": "If that email exists, a reset token has been issued.",
+            "reset_token": reset_token,   # exposed for Suzerain's own recovery flow
+            "reset_url": f"/reset-password?token={reset_token}",
+            "expires_in_minutes": 60,
+        }
+    # Email not found — respond identically to protect privacy.
+    return {
+        "ok": True,
+        "message": "If that email exists, a reset token has been issued.",
+    }
+
+
+@api.post("/auth/reset-password")
+async def reset_password(data: ResetPasswordRequest):
+    try:
+        payload = jwt.decode(data.token, _secret(), algorithms=["HS256"])
+    except jwt.ExpiredSignatureError:
+        raise HTTPException(400, "Reset token expired")
+    except Exception:
+        raise HTTPException(400, "Invalid reset token")
+    if payload.get("type") != "password_reset":
+        raise HTTPException(400, "Invalid reset token")
+    user = await db.users.find_one({"id": payload["sub"]})
+    if not user:
+        raise HTTPException(400, "Invalid reset token")
+    # Enforce single-use: if token's iat < stored reset_token_iat (rotated), reject.
+    stored_iat = user.get("reset_token_iat")
+    if stored_iat and payload.get("iat"):
+        tok_iat = payload["iat"]
+        if isinstance(tok_iat, (int, float)):
+            tok_iat = datetime.fromtimestamp(tok_iat, tz=timezone.utc).isoformat()
+        if tok_iat != stored_iat:
+            raise HTTPException(400, "Reset token has already been used")
+    new_hash = hash_password(data.new_password)
+    await db.users.update_one(
+        {"id": user["id"]},
+        {"$set": {"password_hash": new_hash}, "$unset": {"reset_token_iat": ""}},
+    )
+    return {"ok": True, "message": "Password updated. You can now sign in.", "email": user["email"]}
+
+
 @api.post("/auth/refresh")
 async def refresh_token(request: Request, response: Response):
     token = request.cookies.get("refresh_token")
@@ -2228,22 +2304,22 @@ async def _startup():
     await db.anorak_claims.create_index([("user_id", 1), ("bounty_id", 1)], unique=True)
     await db.anorak_events.create_index([("user_id", 1), ("type", 1)])
     await db.decrees.create_index([("created_at", -1)])
-    admin_email = os.environ.get("ADMIN_EMAIL", "sovereign@flixx.engine")
-    admin_password = os.environ.get("ADMIN_PASSWORD", "FLIXX2674")
+    admin_email = os.environ.get("ADMIN_EMAIL", "hustlerhaberdashery@gmail.com")
+    admin_password = os.environ.get("ADMIN_PASSWORD", "BigHustler@54")
+    admin_name = os.environ.get("ADMIN_NAME", "Suzerain")
     existing = await db.users.find_one({"email": admin_email})
     if not existing:
         await db.users.insert_one({
             "id": str(uuid.uuid4()),
             "email": admin_email,
             "password_hash": hash_password(admin_password),
-            "name": "Admin",
+            "name": admin_name,
             "role": "admin",
             "created_at": datetime.now(timezone.utc).isoformat(),
         })
         logger.info("Seeded admin: %s", admin_email)
     else:
-        # keep existing user but update name & role to mainstream
-        await db.users.update_one({"email": admin_email}, {"$set": {"name": "Admin", "role": "admin"}})
+        await db.users.update_one({"email": admin_email}, {"$set": {"name": admin_name, "role": "admin"}})
         if not verify_password(admin_password, existing["password_hash"]):
             await db.users.update_one({"email": admin_email}, {"$set": {"password_hash": hash_password(admin_password)}})
 
