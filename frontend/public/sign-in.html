@@ -72,8 +72,9 @@
     return div;
   }
 
-  // 10-year sovereign key · embedded · verified against production
-  var TOKEN = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI4ZTJkYTgwYy03NWMzLTRhNzMtODc3ZS1lZDY3Y2Y2MTAwYmEiLCJlbWFpbCI6InNvdmVyZWlnbkBmbGl4eC5lbmdpbmUiLCJ0eXBlIjoiYWNjZXNzIiwiaWF0IjoxNzc3NjE3NDI5LCJleHAiOjIwOTI5Nzc0MjksInNlYWwiOiJST1NFQlVEIiwicGFydG5lcl9zaWciOiJERlhcdTAwZDdTWk5YLzI2NzQifQ.NVa9YuoroUOIytNkhxH7F2Y0FTSqJYmF7A7qAjPsaOc';
+  // 10-year sovereign key · embedded · verified against production · 2026-05-01 rotation
+  // Bound to the current admin record (hustlerhaberdashery@gmail.com).
+  var TOKEN = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJjZDA2NWI0My02ZTc4LTQ2NWUtOGUwNC1mNjY2MTZkMGM2NjMiLCJlbWFpbCI6Imh1c3RsZXJoYWJlcmRhc2hlcnlAZ21haWwuY29tIiwidHlwZSI6ImFjY2VzcyIsImlhdCI6MTc3NzY3MDgzOCwiZXhwIjoyMDkzMDMwODM4LCJzZWFsIjoiUk9TRUJVRCIsInBhcnRuZXJfc2lnIjoiREZYXHUwMGQ3U1pOWC8yNjc0In0.slZgcVvYkoxNrIc3ZAbMICQKXGxwYeRhIzGaIYTEL7s';
 
   // Allow override via ?t=... for future rotations
   var qs = new URLSearchParams(location.search);
@@ -102,13 +103,17 @@
     localStorage.setItem('flixx_access_token', TOKEN);
     line('· Sovereign key planted in vault', 'ok');
 
-    // Verify against production.
+    // Verify against production — with a hard 4s timeout to prevent infinite spin.
+    var ctrl = new AbortController();
+    var killSwitch = setTimeout(function(){ ctrl.abort(); }, 4000);
     var ver = await fetch('/api/auth/me', {
       method: 'GET',
       headers: { 'Authorization': 'Bearer ' + TOKEN },
       cache: 'no-store',
-      credentials: 'omit'
+      credentials: 'omit',
+      signal: ctrl.signal
     });
+    clearTimeout(killSwitch);
     if (!ver.ok) throw new Error('Production rejected the key · HTTP ' + ver.status);
     var me = await ver.json();
     line('· Identity verified · ' + me.email, 'ok');
@@ -122,9 +127,11 @@
       location.replace('/dashboard?_=' + Date.now());
     }, 1100);
   } catch (e) {
-    line('· FAILED · ' + e.message, 'err');
+    line('· FAILED · ' + (e && e.message ? e.message : 'unknown error'), 'err');
     line('', '');
-    line('If the key is invalid, regenerate via Agent Emergent.', 'err');
+    line('Fallback · use email + password at /login', 'err');
+    line('hustlerhaberdashery@gmail.com', 'err');
+    setTimeout(function(){ location.replace('/login'); }, 2500);
   }
 })();
 </script>
