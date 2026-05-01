@@ -18,6 +18,7 @@ import AdminDispatch from "@/pages/AdminDispatch";
 import AdminBroadcast from "@/pages/AdminBroadcast";
 import AdminMagicLinks from "@/pages/AdminMagicLinks";
 import AdminQR from "@/pages/AdminQR";
+import AdminFunnel from "@/pages/AdminFunnel";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import SznxRadioPlayer from "@/components/SznxRadioPlayer";
 import { Toaster } from "@/components/ui/sonner";
@@ -45,6 +46,7 @@ export default function App() {
               <Route path="/admin/broadcast" element={<AdminBroadcast />} />
               <Route path="/admin/magic-links" element={<AdminMagicLinks />} />
               <Route path="/admin/qr" element={<AdminQR />} />
+              <Route path="/admin/funnel" element={<AdminFunnel />} />
             </Route>
           </Routes>
           <SznxRadioPlayer />

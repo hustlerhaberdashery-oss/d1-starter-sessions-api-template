@@ -862,3 +862,65 @@ Link lifetime share *before* the viewer ever hits `suzerain.online`.
 - 🟡 **P2** — Bulk per-handle QR sheet export (PDF grid for cast rosters)
 - 🟡 **P2** — M-Pesa / X API / Wallet key rotation (user-blocked)
 
+
+## What's Been Implemented (2026-05-01) · Iter 16 · FLIXX-TROJAN-HORSE-001
+
+**Two-tier broadcast funnel** — Web2 simulcast (bait) caps at 45:00 with hard
+fade to blackout card; Roku 858946 + suzerain.online stay 4K uncut (premium).
+
+**Backend** · new `routers/funnel.py`:
+- `GET /api/player/tier` — auth-aware tier resolver. Returns `{tier: "bait"|"premium",
+  reasons: [...], cutoff_seconds, premium_runtime_seconds, blackout_hold_seconds}`.
+  Premium gates: SZNX hold ≥1 · Free Trial within 3 days of register · Roku
+  device-link via `X-Roku-Device-Id` header · Admin role.
+- `GET /api/funnel/blackout-card` — public · serves the 45:00 card spec
+  (headline "THE FREE SIGNAL ENDS HERE", Roku 858946 + suzerain.online CTAs,
+  CEREBRO voice cue text ready for `/admin/dispatch`).
+- `POST /api/earn` — alias of `/api/sznx/watch-ping` matching the external
+  `services/watch_earn.js` heartbeat path; mirrors the canonical ledger so
+  watch-to-earn doesn't fork.
+- `POST /api/auth/roku-link` (admin) — binds a Roku ESN/serial → user.
+- `GET /api/auth/roku-link/me` — self · current device links.
+
+**Frontend:**
+- `BlackoutOverlay.jsx` — reusable component. Polls `/api/player/tier` +
+  `/api/funnel/blackout-card`, full-screens the cut-to-black card the moment
+  `secondsWatched >= cutoff_seconds` for bait viewers. Drop into any player:
+  `<BlackoutOverlay secondsWatched={playerRef.current.currentTime} />`.
+- `/admin/funnel` (`pages/AdminFunnel.jsx`) — Trojan Horse console. Live tier
+  card, cutoff config (45:00 / 2h 07m / 5s hold), Roku device-link manager,
+  CEREBRO voice-cue snippet panel.
+
+**Env knobs (all optional, sensible defaults):**
+- `BAIT_CUTOFF_SECONDS=2700` (45:00)
+- `PREMIUM_RUNTIME_SECONDS=7620` (2h 07m)
+- `BLACKOUT_HOLD_SECONDS=5`
+- `FREE_TRIAL_DAYS=3`
+- `SZNX_PREMIUM_THRESHOLD=1`
+- `ROKU_CHANNEL=858946`
+
+**Tests** · `test_iter16_trojan_horse.py` (9) → **34/34 across iters 13+14+15+16**:
+- Anonymous = bait + 2700s cutoff
+- Admin = premium passthrough
+- `X-Roku-Device-Id` of a linked device promotes to premium
+- Unknown Roku id stays bait
+- Blackout card contract (headline + CTAs + voice cue + cutoff)
+- `/api/earn` requires auth, credits SZN identically to `watch-ping`
+- Roku link is admin-gated, 404s on unknown email
+
+**Operational checklist for the Suzerain pre-deploy:**
+1. ✅ `/admin/funnel` console up — link any vassal's Roku ESN here
+2. ✅ Mint the CEREBRO blackout MP3 at `/admin/dispatch` after dropping
+   `ELEVENLABS_API_KEY` in .env
+3. ⏳ Wire your external `services/watch_earn.js` 60s heartbeat to
+   `POST {APP}/api/earn` (drops the spec's exact path)
+4. ⏳ Cloudflare Worker: read `GET {APP}/api/player/tier` with
+   `Authorization: Bearer <user>` + `X-Roku-Device-Id` (when applicable),
+   set `X-Sovereign-Tier: premium` on premium responses
+5. ⏳ Restream Studio: schedule the 1920×1080 blackout card overlay at T+44:30
+   with a 5-second hard hold, then channel terminate (matches the
+   `cutoff_seconds` + `blackout_hold_seconds` you read from `/api/funnel/blackout-card`)
+6. ⏳ Bait-tier publishing rule (operational): every external upload cut to 44:30
+   with the blackout card baked into seconds 44:30–45:00.
+
+
