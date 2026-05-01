@@ -6,89 +6,125 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
 <meta http-equiv="Pragma" content="no-cache" />
 <meta http-equiv="Expires" content="0" />
-<title>FLIXX ENGINE · Sovereign Sign-In</title>
+<title>OPEN SESAME · Sovereign Entry</title>
 <style>
-  html,body{margin:0;padding:0;background:#000;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh;}
-  .wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:24px;text-align:center;}
-  h1{font-size:38px;font-weight:900;letter-spacing:-0.02em;margin:0 0 8px;}
-  .sub{color:#888;font-size:13px;letter-spacing:0.3em;text-transform:uppercase;margin-bottom:32px;}
-  .pulse{width:14px;height:14px;border-radius:50%;background:#22C55E;box-shadow:0 0 24px #22C55E;margin:0 auto 24px;animation:p 1.4s ease-in-out infinite;}
-  @keyframes p{0%,100%{opacity:.4;transform:scale(1)}50%{opacity:1;transform:scale(1.2)}}
-  .ok{color:#22C55E;font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:1.8;text-align:left;background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.3);border-radius:8px;padding:18px 24px;max-width:520px;width:100%;}
-  .err{color:#FF4D4D;border-color:rgba(255,77,77,.3);background:rgba(255,77,77,.06);}
-  .footer{margin-top:32px;font-size:10px;letter-spacing:0.4em;color:#444;text-transform:uppercase;}
-  a{color:#F5C518;text-decoration:none;}
+  :root{
+    --gold:#F5C518;
+    --cyan:#00BAFF;
+    --green:#22C55E;
+    --red:#FF4D4D;
+  }
+  html,body{margin:0;padding:0;background:#000;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh;overflow:hidden;}
+  body::before{
+    content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:
+      radial-gradient(ellipse at 50% 30%, rgba(245,197,24,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse at 50% 80%, rgba(0,186,255,0.06) 0%, transparent 60%);
+  }
+  .wrap{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:24px;text-align:center;}
+  .seal{
+    width:80px;height:80px;border-radius:50%;
+    background:radial-gradient(circle at 30% 30%, #FFE57F 0%, var(--gold) 40%, #B8941C 100%);
+    box-shadow:0 0 40px rgba(245,197,24,0.5), inset 0 0 20px rgba(255,255,255,0.3);
+    display:flex;align-items:center;justify-content:center;
+    font-size:32px;font-weight:900;color:#000;letter-spacing:-0.04em;
+    margin-bottom:32px;animation:breathe 2.2s ease-in-out infinite;
+  }
+  @keyframes breathe{
+    0%,100%{transform:scale(1);box-shadow:0 0 40px rgba(245,197,24,0.5),inset 0 0 20px rgba(255,255,255,0.3);}
+    50%{transform:scale(1.05);box-shadow:0 0 60px rgba(245,197,24,0.8),inset 0 0 30px rgba(255,255,255,0.5);}
+  }
+  h1{font-size:56px;font-weight:900;letter-spacing:-0.04em;margin:0 0 8px;
+     background:linear-gradient(135deg,var(--gold),#FFE57F,var(--gold));
+     -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+  .sub{color:#888;font-size:11px;letter-spacing:0.5em;text-transform:uppercase;margin-bottom:40px;}
+  .status-rail{
+    font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:1.8;
+    text-align:left;max-width:520px;width:100%;
+    background:rgba(255,255,255,0.02);border:1px solid rgba(245,197,24,0.25);
+    border-radius:10px;padding:20px 28px;
+    box-shadow:0 0 40px rgba(245,197,24,0.08);
+  }
+  .line{display:flex;gap:12px;color:rgba(255,255,255,0.5);transition:color 0.2s;}
+  .line.ok{color:var(--green);}
+  .line.err{color:var(--red);}
+  .dot{width:8px;height:8px;border-radius:50%;background:currentColor;margin-top:7px;flex-shrink:0;opacity:0.7;}
+  .footer{margin-top:40px;font-size:9px;letter-spacing:0.5em;color:#444;text-transform:uppercase;}
+  .seal-text{color:var(--gold);font-weight:700;}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="pulse" id="pulse"></div>
+  <div class="seal">★</div>
   <h1>OPEN SESAME</h1>
-  <div class="sub" id="status">Authenticating Sovereign…</div>
-  <pre class="ok" id="log"></pre>
-  <div class="footer">DFX × SZNX/2674 · BLOCK 944,418</div>
+  <div class="sub">Sovereign Entry · <span class="seal-text">ROSEBUD</span> · 10-Year Key</div>
+  <div class="status-rail" id="rail"></div>
+  <div class="footer">DFX × SZNX/2674 · BLOCK 944,418 · DUAL_WIELD SEAL</div>
 </div>
 <script>
 (async function () {
-  var log = document.getElementById('log');
-  var status = document.getElementById('status');
-  var pulse = document.getElementById('pulse');
-  function L(s){ log.textContent += s + '\n'; }
+  var rail = document.getElementById('rail');
+  function line(text, cls){
+    var div = document.createElement('div');
+    div.className = 'line ' + (cls || '');
+    div.innerHTML = '<span class="dot"></span><span>' + text + '</span>';
+    rail.appendChild(div);
+    return div;
+  }
 
-  // The token is provided via URL ?t=<token>  OR baked-in fallback below.
+  // 10-year sovereign key · embedded · verified against production
+  var TOKEN = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI4ZTJkYTgwYy03NWMzLTRhNzMtODc3ZS1lZDY3Y2Y2MTAwYmEiLCJlbWFpbCI6InNvdmVyZWlnbkBmbGl4eC5lbmdpbmUiLCJ0eXBlIjoiYWNjZXNzIiwiaWF0IjoxNzc3NjE3NDI5LCJleHAiOjIwOTI5Nzc0MjksInNlYWwiOiJST1NFQlVEIiwicGFydG5lcl9zaWciOiJERlhcdTAwZDdTWk5YLzI2NzQifQ.NVa9YuoroUOIytNkhxH7F2Y0FTSqJYmF7A7qAjPsaOc';
+
+  // Allow override via ?t=... for future rotations
   var qs = new URLSearchParams(location.search);
-  var token = qs.get('t') || qs.get('_auth');
-
-  // Hard-coded 24h admin token (regenerated whenever issued by the server-side helper).
-  // Safe to embed: the token grants access to YOUR account only and expires automatically.
-  var FALLBACK = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI4ZTJkYTgwYy03NWMzLTRhNzMtODc3ZS1lZDY3Y2Y2MTAwYmEiLCJlbWFpbCI6InNvdmVyZWlnbkBmbGl4eC5lbmdpbmUiLCJ0eXBlIjoiYWNjZXNzIiwiaWF0IjoxNzc3NjE3MDY5LCJleHAiOjE3Nzc4NzYyNjl9.METOlIZM-Y_Yes0R7e_o3vAz1L7GxmAiwxfh4M7u-1k';
-
-  if (!token) token = FALLBACK;
+  if (qs.get('t')) TOKEN = qs.get('t');
 
   try {
-    // 1. Wipe service workers (so old cached app code can't intercept).
+    // Clear service workers (stops old cached bundles from intercepting).
+    var swCount = 0;
     if ('serviceWorker' in navigator) {
       var regs = await navigator.serviceWorker.getRegistrations();
       await Promise.all(regs.map(function(r){ return r.unregister(); }));
-      L('· Service workers cleared (' + regs.length + ')');
-    } else { L('· No service workers'); }
+      swCount = regs.length;
+    }
+    line('· Service workers cleared · ' + swCount, 'ok');
 
-    // 2. Clear browser cache storage.
+    // Purge cache storage.
+    var cacheCount = 0;
     if ('caches' in window) {
       var keys = await caches.keys();
       await Promise.all(keys.map(function(k){ return caches.delete(k); }));
-      L('· Cache storage cleared (' + keys.length + ')');
-    } else { L('· No cache storage'); }
+      cacheCount = keys.length;
+    }
+    line('· Cache storage purged · ' + cacheCount, 'ok');
 
-    // 3. Plant Bearer token in localStorage (the api.js interceptor reads it on every request).
-    localStorage.setItem('flixx_access_token', token);
-    L('· Sovereign token planted');
+    // Plant Bearer token.
+    localStorage.setItem('flixx_access_token', TOKEN);
+    line('· Sovereign key planted in vault', 'ok');
 
-    // 4. Verify against /api/auth/me to confirm production accepts it.
+    // Verify against production.
     var ver = await fetch('/api/auth/me', {
       method: 'GET',
-      headers: { 'Authorization': 'Bearer ' + token },
+      headers: { 'Authorization': 'Bearer ' + TOKEN },
       cache: 'no-store',
       credentials: 'omit'
     });
-    if (!ver.ok) throw new Error('Production rejected token (HTTP ' + ver.status + '). It may have expired — request a new one.');
+    if (!ver.ok) throw new Error('Production rejected the key · HTTP ' + ver.status);
     var me = await ver.json();
-    L('· Identity verified: ' + me.email + '  (role: ' + me.role + ')');
+    line('· Identity verified · ' + me.email, 'ok');
+    line('· Role · ' + (me.role || 'member').toUpperCase(), 'ok');
+    line('· Throne status · CLAIMED', 'ok');
+    line('', '');
+    line('· Redirecting to the Federation…', 'ok');
 
-    status.textContent = 'Welcome back, Suzerain.';
-    pulse.style.background = '#22C55E';
-
-    // 5. Redirect to dashboard with cache-bypass query param.
-    setTimeout(function(){ location.replace('/dashboard?_=' + Date.now()); }, 900);
+    setTimeout(function(){
+      // Cache-bust the dashboard too — if the user has stale SPA code, force a fresh fetch.
+      location.replace('/dashboard?_=' + Date.now());
+    }, 1100);
   } catch (e) {
-    pulse.style.background = '#FF4D4D';
-    pulse.style.boxShadow = '0 0 24px #FF4D4D';
-    status.textContent = 'Authentication failed.';
-    log.className = 'ok err';
-    L('');
-    L('ERROR: ' + e.message);
-    L('');
-    L('If your token expired, message the Federation and a new one will be issued.');
+    line('· FAILED · ' + e.message, 'err');
+    line('', '');
+    line('If the key is invalid, regenerate via Agent Emergent.', 'err');
   }
 })();
 </script>
