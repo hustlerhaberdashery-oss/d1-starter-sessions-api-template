@@ -427,9 +427,14 @@ function ZionBody() {
   };
 
   const ytEmbed = (url) => {
-    // Support youtube.com/watch?v=X · youtu.be/X · youtube.com/embed/X
     const m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
     return m ? `https://www.youtube.com/embed/${m[1]}?autoplay=1&rel=0` : null;
+  };
+
+  const spotifyEmbed = (url) => {
+    // https://open.spotify.com/album/<id> · https://open.spotify.com/track/<id>
+    const m = url.match(/open\.spotify\.com\/(album|track|playlist|episode)\/([A-Za-z0-9]+)/);
+    return m ? `https://open.spotify.com/embed/${m[1]}/${m[2]}?utm_source=flixx` : null;
   };
 
   return (
@@ -498,6 +503,16 @@ function ZionBody() {
                 allowFullScreen
                 title={active.title}
               />
+            ) : spotifyEmbed(active.trailer_url) ? (
+              <iframe
+                src={spotifyEmbed(active.trailer_url)}
+                className="absolute inset-0 w-full h-full"
+                allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                allowFullScreen
+                loading="lazy"
+                title={active.title}
+                data-testid="zion-spotify-embed"
+              />
             ) : active.trailer_url.match(/\.m3u8(\?|$)/) ? (
               <HlsVideo src={active.trailer_url} className="absolute inset-0 w-full h-full bg-black" />
             ) : (
@@ -513,8 +528,8 @@ function ZionBody() {
           <div className="rounded-xl border border-[#E50914]/40 bg-[#0A0A0E] p-6 w-full max-w-lg" onClick={e => e.stopPropagation()} data-testid="zion-attach-modal">
             <div className="text-[10px] uppercase tracking-[0.3em] text-[#E50914] font-bold">Attach Trailer · Admin</div>
             <h3 className="font-display font-black text-xl mt-2">VOD Source</h3>
-            <p className="text-xs text-[#8A8A93] mt-1 font-mono">Paste a YouTube URL, an HLS playlist (.m3u8), or a direct MP4 URL. Plays inline when viewers click the poster.</p>
-            <input value={trailerUrl} onChange={e => setTrailerUrl(e.target.value)} placeholder="https://youtu.be/… · https://cdn/…/master.m3u8 · https://…/film.mp4" className="mt-4 w-full bg-black/60 border border-white/15 rounded-md px-3 py-2 text-sm font-mono text-white" data-testid="zion-attach-url" />
+            <p className="text-xs text-[#8A8A93] mt-1 font-mono">Paste a YouTube URL, Spotify album/track URL, HLS playlist (.m3u8), or direct MP4 URL. Plays inline when viewers click the poster.</p>
+            <input value={trailerUrl} onChange={e => setTrailerUrl(e.target.value)} placeholder="https://youtu.be/… · https://open.spotify.com/album/… · https://cdn/…/master.m3u8 · https://…/film.mp4" className="mt-4 w-full bg-black/60 border border-white/15 rounded-md px-3 py-2 text-sm font-mono text-white" data-testid="zion-attach-url" />
             <div className="mt-6 flex items-center justify-end gap-2">
               <button onClick={() => setEditing(null)} className="h-10 px-4 rounded-md hover:bg-white/5 text-white/70 text-xs font-mono uppercase tracking-widest" data-testid="zion-attach-cancel">Cancel</button>
               <button onClick={saveTrailer} className="h-10 px-5 rounded-md bg-[#E50914] hover:bg-[#E50914]/90 text-white text-xs font-bold uppercase tracking-widest" data-testid="zion-attach-save">Attach</button>

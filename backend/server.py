@@ -536,8 +536,10 @@ async def iptv():
 
 ZION_POSTERS = [
     # Flagship · The throne content
-    {"id": "bab", "title": "Brong Ahafo Badness", "year": 2026, "genre": "Drama · Street Gospel",
-     "image": "https://images.unsplash.com/photo-1627740660376-bc7506720b8a?w=800&q=80",
+    {"id": "bab", "title": "Brong Ahafo Badness", "year": 2026, "genre": "Album · Spotify",
+     "image": "/assets/brong-ahafo-badness-cover.jpg",
+     "trailer_url": "https://open.spotify.com/album/67oad4NIEIIZ2WtsRxbRN4",
+     "spotify_id": "67oad4NIEIIZ2WtsRxbRN4",
      "featured": True},
     {"id": "sts", "title": "Survive the Summer", "year": 2018, "genre": "Album · Shugify",
      "image": "/assets/survive-the-summer-cover.jpg",
