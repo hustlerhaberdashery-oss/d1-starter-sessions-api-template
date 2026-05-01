@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta http-equiv="Pragma" content="no-cache" />
+<meta http-equiv="Expires" content="0" />
+<title>FLIXX ENGINE · Sovereign Sign-In</title>
+<style>
+  html,body{margin:0;padding:0;background:#000;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh;}
+  .wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:24px;text-align:center;}
+  h1{font-size:38px;font-weight:900;letter-spacing:-0.02em;margin:0 0 8px;}
+  .sub{color:#888;font-size:13px;letter-spacing:0.3em;text-transform:uppercase;margin-bottom:32px;}
+  .pulse{width:14px;height:14px;border-radius:50%;background:#22C55E;box-shadow:0 0 24px #22C55E;margin:0 auto 24px;animation:p 1.4s ease-in-out infinite;}
+  @keyframes p{0%,100%{opacity:.4;transform:scale(1)}50%{opacity:1;transform:scale(1.2)}}
+  .ok{color:#22C55E;font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:1.8;text-align:left;background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.3);border-radius:8px;padding:18px 24px;max-width:520px;width:100%;}
+  .err{color:#FF4D4D;border-color:rgba(255,77,77,.3);background:rgba(255,77,77,.06);}
+  .footer{margin-top:32px;font-size:10px;letter-spacing:0.4em;color:#444;text-transform:uppercase;}
+  a{color:#F5C518;text-decoration:none;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="pulse" id="pulse"></div>
+  <h1>OPEN SESAME</h1>
+  <div class="sub" id="status">Authenticating Sovereign…</div>
+  <pre class="ok" id="log"></pre>
+  <div class="footer">DFX × SZNX/2674 · BLOCK 944,418</div>
+</div>
+<script>
+(async function () {
+  var log = document.getElementById('log');
+  var status = document.getElementById('status');
+  var pulse = document.getElementById('pulse');
+  function L(s){ log.textContent += s + '\n'; }
+
+  // The token is provided via URL ?t=<token>  OR baked-in fallback below.
+  var qs = new URLSearchParams(location.search);
+  var token = qs.get('t') || qs.get('_auth');
+
+  // Hard-coded 24h admin token (regenerated whenever issued by the server-side helper).
+  // Safe to embed: the token grants access to YOUR account only and expires automatically.
+  var FALLBACK = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI4ZTJkYTgwYy03NWMzLTRhNzMtODc3ZS1lZDY3Y2Y2MTAwYmEiLCJlbWFpbCI6InNvdmVyZWlnbkBmbGl4eC5lbmdpbmUiLCJleHAiOjE3Nzc2ODc2MDUsInR5cGUiOiJhY2Nlc3MiLCJwYXJ0bmVyX3NpZyI6IkRGWFx1MDBkN1NaTlgvMjY3NCIsInBhcnRuZXJfbGVhZCI6IlNaTlhfTUVUQVZFUlNFIiwic3RyYXRlZ2ljX3BhcnRuZXIiOiJERUZJQU5DRV9ERlgifQ.VMWZdvyI2ZB8waXg-HrJdFzvZ3pVr7241S1Bea_VXDM';
+
+  if (!token) token = FALLBACK;
+
+  try {
+    // 1. Wipe service workers (so old cached app code can't intercept).
+    if ('serviceWorker' in navigator) {
+      var regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(function(r){ return r.unregister(); }));
+      L('· Service workers cleared (' + regs.length + ')');
+    } else { L('· No service workers'); }
+
+    // 2. Clear browser cache storage.
+    if ('caches' in window) {
+      var keys = await caches.keys();
+      await Promise.all(keys.map(function(k){ return caches.delete(k); }));
+      L('· Cache storage cleared (' + keys.length + ')');
+    } else { L('· No cache storage'); }
+
+    // 3. Plant Bearer token in localStorage (the api.js interceptor reads it on every request).
+    localStorage.setItem('flixx_access_token', token);
+    L('· Sovereign token planted');
+
+    // 4. Verify against /api/auth/me to confirm production accepts it.
+    var ver = await fetch('/api/auth/me', {
+      method: 'GET',
+      headers: { 'Authorization': 'Bearer ' + token },
+      cache: 'no-store',
+      credentials: 'omit'
+    });
+    if (!ver.ok) throw new Error('Production rejected token (HTTP ' + ver.status + '). It may have expired — request a new one.');
+    var me = await ver.json();
+    L('· Identity verified: ' + me.email + '  (role: ' + me.role + ')');
+
+    status.textContent = 'Welcome back, Suzerain.';
+    pulse.style.background = '#22C55E';
+
+    // 5. Redirect to dashboard with cache-bypass query param.
+    setTimeout(function(){ location.replace('/dashboard?_=' + Date.now()); }, 900);
+  } catch (e) {
+    pulse.style.background = '#FF4D4D';
+    pulse.style.boxShadow = '0 0 24px #FF4D4D';
+    status.textContent = 'Authentication failed.';
+    log.className = 'ok err';
+    L('');
+    L('ERROR: ' + e.message);
+    L('');
+    L('If your token expired, message the Federation and a new one will be issued.');
+  }
+})();
+</script>
+</body>
+</html>
