@@ -42,6 +42,7 @@ export default function Dashboard() {
   const [modules, setModules] = useState([]);
   const [balance, setBalance] = useState({ balance: 0, daily_earned: 0, daily_cap: 20, rate: "+1 SZN / 10 min" });
   const [featured, setFeatured] = useState(null);
+  const [census, setCensus] = useState(null);
   const [showIntro, setShowIntro] = useState(() => sessionStorage.getItem("t1000_played") !== "1");
 
   useEffect(() => {
@@ -54,6 +55,15 @@ export default function Dashboard() {
       } catch {}
     })();
   }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    api
+      .get("/census/level")
+      .then((r) => { if (!cancelled) setCensus(r.data); })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [user?.email]);
 
   const onIntroDone = () => {
     sessionStorage.setItem("t1000_played", "1");
@@ -99,7 +109,19 @@ export default function Dashboard() {
         <div className="flex flex-wrap items-center justify-between gap-6">
           <div>
             <div className="text-xs uppercase tracking-widest text-[#B3B3B3] font-semibold">Welcome back</div>
-            <h2 className="font-display font-black text-3xl tracking-tighter mt-1">{user?.name || user?.email}</h2>
+            <div className="mt-1 flex flex-wrap items-center gap-3">
+              <h2 className="font-display font-black text-3xl tracking-tighter">{user?.name || user?.email}</h2>
+              {census?.level != null && (
+                <span
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[#F5C518]/40 bg-[#F5C518]/10 text-[#F5C518] font-mono uppercase tracking-[0.22em] text-[10px] font-bold"
+                  data-testid="dashboard-census-level-badge"
+                  title={census.oracle_reachable ? "Census Bureau · verified" : "Census Bureau · cached"}
+                >
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#F5C518]" />
+                  Level {census.level}
+                </span>
+              )}
+            </div>
           </div>
           <div className="rounded-xl border border-[#22C55E]/30 bg-[#22C55E]/5 p-5 min-w-[320px]" data-testid="sznx-stat-card">
             <div className="flex items-center justify-between">

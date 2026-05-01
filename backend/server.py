@@ -394,7 +394,7 @@ async def census_level_lookup(user: dict = Depends(get_current_user)):
 
 # ────────────────────────── REFERRAL / GOLDEN LINK ──────────────────────────
 @api.get("/r/{handle}")
-async def referral_redirect(handle: str, response: Response):
+async def referral_redirect(handle: str):
     """Tracks a click on /r/<handle> and redirects to Landing. The referrer handle
     is cookie-stamped so a subsequent /auth/register attributes the Golden Link
     1% lifetime share to the referrer. Used for social-media link tracking."""
@@ -408,13 +408,14 @@ async def referral_redirect(handle: str, response: Response):
         })
     except Exception:
         pass
-    # Attribute via cookie (7 days) so the next register gets linked
-    response.set_cookie(
+    # Attach cookie to the actual RedirectResponse (not the unused injected Response)
+    redirect = RedirectResponse(url=f"/?ref={clean}", status_code=302)
+    redirect.set_cookie(
         "golden_ref", clean,
         max_age=7 * 24 * 3600, samesite="lax", httponly=False, secure=True,
         path="/",
     )
-    return RedirectResponse(url=f"/?ref={clean}", status_code=302)
+    return redirect
 
 
 @api.get("/r/{handle}/stats")

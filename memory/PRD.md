@@ -676,3 +676,58 @@ TestSovereignVigil 8/8 · TestBaseUsdc 3/3 · TestAnorakRegression 5/5 · TestDf
 - 🦋 Bluesky App Password refresh (current returns 401)
 - 💸 M-Pesa Daraja keys (Consumer Key/Secret/Shortcode/Passkey) for Kenyan fiat onramp
 - 🐦 X API Basic tier upgrade ($100/mo) for auto-posting
+
+
+## What's Been Implemented (2026-05-01) · Iter 13 · Social Media Assault & Ghost Node Bridge
+
+**Completing the 4-part "So mote it be" directive:**
+1. ✅ **Open Graph / Twitter Cards** — `/app/frontend/public/index.html` now emits
+   `og:title`, `og:description`, `og:image` (1200×630), `og:url`, `og:type`,
+   `og:site_name`, `twitter:card=summary_large_image`, `twitter:site=@suzerainty98`.
+   Title is now `FLIXX ENGINE · The Hustler Haberdashery`. Discord/X/Telegram
+   will now render rich preview cards.
+2. ✅ **Wise Fiat Rail Strip** — `/transparency` hosts a new Glass House section
+   (`data-testid=transparency-wise-strip`) showing the live `/api/wise/status`
+   payload: STANDBY/OPERATIONAL pulse, Rail ···· 4885, First Settled $10.00,
+   Signature `DFX × SZNX/2674 · BLOCK 944,418`, 30-second auto-refresh.
+3. ✅ **Census Bureau Level Badge** — Dashboard greeting renders a gold pill
+   (`data-testid=dashboard-census-level-badge`) pulling from `/api/census/level`.
+   Shows `Level <n>` next to the user's name; title attribute toggles between
+   "Census Bureau · verified" and "Census Bureau · cached" depending on
+   `oracle_reachable`.
+4. ✅ **Social Media Assault referral chain** — `/api/r/{handle}` 302 redirect
+   now correctly attaches `Set-Cookie: golden_ref=<handle>` to the
+   **RedirectResponse itself** (previous version attached it to an unused
+   injected `Response`, silently dropping the cookie — root-cause fix, not a
+   workaround). `/api/r/{handle}/stats` exposes `{clicks, signups}` counters.
+
+**Bug fix (production-critical):**
+- 🐞 `POST /api/auth/register` attribution was silently failing because the
+  referral endpoint never emitted the cookie. Fixed by binding `set_cookie` to
+  the returned `RedirectResponse`. Verified end-to-end: signing up with a
+  `golden_ref` cookie now increments `/api/r/<handle>/stats.signups`.
+
+**Test coverage:**
+- `/app/backend/tests/test_iter13_social_ghost_node.py` — 8 tests, all passing:
+  - `/api/wise/status` contract (public, all fields present)
+  - `/api/census/level` auth enforcement + contract
+  - `/api/r/{handle}` 302 + golden_ref Set-Cookie
+  - `/api/r/{handle}/stats` empty-state + click counter increments
+  - end-to-end referral attribution via `/api/auth/register`
+  - Open Graph / Twitter Card / `<title>` presence on served HTML
+
+**Credentials refresh:**
+- `/app/memory/test_credentials.md` corrected from stale `sovereign@flixx.engine/FLIXX2674`
+  to current `hustlerhaberdashery@gmail.com / BigHustler@54`. Documented Bearer-token
+  convention (`localStorage.flixx_access_token`) and `/sign-in.html` magic-link bypass.
+
+## Backlog after Iter 13
+- 🟠 **P1** — Wise webhook: auto-ingest future deposits into `wise_events` collection
+  (currently the signature/first_drop is seeded from the $10 clearance; future drops
+  need a live webhook listener).
+- 🟡 **P2** — M-Pesa Daraja keys (blocked on user)
+- 🟡 **P2** — X API Basic tier upgrade + OAuth1 keys (blocked on user)
+- 🟡 **P2** — Wise API token on external Ghost Node (user-side wrangler inject)
+- 🟡 **P2** — EC2 RTMP ingest for custom stream server
+- 🟡 **P2** — Cold-storage wallet key rotation (compromised `97b2dd…`)
+

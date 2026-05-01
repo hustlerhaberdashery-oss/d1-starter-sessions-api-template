@@ -14,6 +14,7 @@ import {
   Scale,
   Users,
   Megaphone,
+  Banknote,
 } from "lucide-react";
 
 /**
@@ -26,6 +27,7 @@ export default function Transparency() {
   const s = useConstitutionStream({ intervalMs: 2000 });
   const list = (useLastVerifies(s.tick) || []).slice(0, 5);
   const decrees = useRecentDecrees();
+  const wise = useWiseStatus();
 
   return (
     <div className="min-h-screen bg-[#050505] text-zinc-100 font-sans selection:bg-emerald-900">
@@ -55,6 +57,65 @@ export default function Transparency() {
           Doctrine · {s?.isLoading ? "Tuning…" : "GLASS_HOUSE_NOT_BLACK_BOX"}
         </div>
       </section>
+
+      {/* Wise Fiat Rail Status Strip */}
+      <section className="max-w-4xl mx-auto px-6 pb-8" data-testid="transparency-wise-strip">
+        <div className="flex items-center justify-between border-b border-zinc-800 pb-3 mb-5">
+          <h3 className="font-mono text-xs uppercase tracking-[0.3em] text-zinc-400 flex items-center gap-2">
+            <Banknote size={12} /> Wise · Fiat Correspondent Rail
+          </h3>
+          <div
+            className={`flex items-center gap-2 text-[11px] font-mono uppercase tracking-widest ${
+              wise?.status === "OPERATIONAL" ? "text-emerald-400" : "text-amber-400"
+            }`}
+            data-testid="wise-rail-status"
+          >
+            <span className="relative flex h-2 w-2">
+              <span
+                className={`absolute inline-flex h-full w-full rounded-full opacity-75 animate-ping ${
+                  wise?.status === "OPERATIONAL" ? "bg-emerald-400" : "bg-amber-400"
+                }`}
+              />
+              <span
+                className={`relative inline-flex rounded-full h-2 w-2 ${
+                  wise?.status === "OPERATIONAL" ? "bg-emerald-500" : "bg-amber-500"
+                }`}
+              />
+            </span>
+            {wise?.status || "STANDBY"}
+          </div>
+        </div>
+        <div className="grid sm:grid-cols-3 gap-3">
+          <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-4" data-testid="wise-rail-card">
+            <div className="text-[10px] font-mono uppercase tracking-[0.3em] text-zinc-500 mb-1">Rail</div>
+            <div className="font-display font-bold text-base text-white">{wise?.rail || "Wise · Correspondent Account"}</div>
+            <div className="text-[11px] font-mono text-zinc-500 mt-1">
+              ···· {wise?.correspondent_tail4 || "—"}
+            </div>
+          </div>
+          <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-4" data-testid="wise-first-drop-card">
+            <div className="text-[10px] font-mono uppercase tracking-[0.3em] text-zinc-500 mb-1">First Settled</div>
+            <div className="font-display font-black text-2xl text-emerald-400">
+              ${Number(wise?.first_drop_usd || 10).toFixed(2)}
+            </div>
+            <div className="text-[11px] font-mono text-zinc-500 mt-1">USD · cleared into treasury</div>
+          </div>
+          <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-4" data-testid="wise-signature-card">
+            <div className="text-[10px] font-mono uppercase tracking-[0.3em] text-zinc-500 mb-1">Signature</div>
+            <div className="font-mono text-[12px] text-zinc-200 break-all leading-relaxed">
+              {wise?.signature || "DFX × SZNX/2674"}
+            </div>
+            <div className="text-[10px] font-mono text-zinc-500 mt-1">
+              {wise?.last_event_at ? (
+                <>Last event · <RelTime iso={wise.last_event_at} /></>
+              ) : (
+                <>Awaiting first ledger event</>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
 
       {/* Live Ledger · last 5 anonymized inflows */}
       <section className="max-w-4xl mx-auto px-6 pb-12" data-testid="transparency-ledger">
@@ -315,4 +376,25 @@ function useRecentDecrees() {
     };
   }, []);
   return decrees;
+}
+
+function useWiseStatus() {
+  const [wise, setWise] = useState(null);
+  useEffect(() => {
+    let cancelled = false;
+    const fetchOnce = () =>
+      api
+        .get("/wise/status")
+        .then((r) => {
+          if (!cancelled) setWise(r.data);
+        })
+        .catch(() => {});
+    fetchOnce();
+    const t = setInterval(fetchOnce, 30000);
+    return () => {
+      cancelled = true;
+      clearInterval(t);
+    };
+  }, []);
+  return wise;
 }
