@@ -96,6 +96,16 @@ async def base_verify(
     """On-chain USDC → treasury proof. Dedupes on tx_hash. Behavior MUST be
     byte-identical to the monolith version (iter_6 test suite pins every shape).
     """
+    # RPC safety net — see /sznx/verify-tx for rationale.
+    if os.environ.get("RPC_VERIFY_ENABLED", "true").lower() == "false":
+        return {
+            "ok": False,
+            "verified": False,
+            "mock": True,
+            "reason": "RPC_VERIFY_ENABLED=false · on-chain verification is currently disabled by environment flag. Manual verification only.",
+            "tx_hash": p.tx_hash.strip(),
+            "chain": "Base",
+        }
     treasury = _get_treasury()
     if not treasury:
         raise HTTPException(503, "Treasury address not configured")

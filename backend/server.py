@@ -1731,6 +1731,18 @@ async def chain_info():
 
 @api.post("/sznx/verify-tx")
 async def verify_tx(p: VerifyTx, user: dict = Depends(get_current_user)):
+    # Safety net for deploy environments where outbound RPC may be sandboxed.
+    # Flip RPC_VERIFY_ENABLED=false and the endpoint returns a graceful, idempotent
+    # 503 stub instead of crashing on connect timeouts. Every other feature keeps working.
+    if os.environ.get("RPC_VERIFY_ENABLED", "true").lower() == "false":
+        return {
+            "ok": False,
+            "verified": False,
+            "mock": True,
+            "reason": "RPC_VERIFY_ENABLED=false · on-chain verification is currently disabled by environment flag. Manual verification only.",
+            "tx_hash": p.tx_hash.strip(),
+            "chain": EVM_CHAIN_NAME,
+        }
     if not SZN_CONTRACT:
         raise HTTPException(503, "SZN_CONTRACT_ADDRESS not configured")
     if not SZN_TREASURY_EVM:
