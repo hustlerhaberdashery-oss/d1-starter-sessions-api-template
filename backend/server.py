@@ -761,9 +761,12 @@ ZION_POSTERS = [
 
 @api.get("/content/zion")
 async def zion():
-    # Merge admin-attached trailer URLs from Mongo onto static posters
+    # Merge admin-attached trailer URLs from Mongo onto static posters.
+    # PERF: query only the poster IDs we actually care about ($in scan), not the
+    # whole collection. Adds an upper bound that scales with ZION_POSTERS, not user data.
     overrides = {}
-    async for m in db.zion_media.find({}, {"_id": 0}):
+    poster_ids = [p["id"] for p in ZION_POSTERS]
+    async for m in db.zion_media.find({"poster_id": {"$in": poster_ids}}, {"_id": 0}).limit(len(poster_ids) + 10):
         overrides[m["poster_id"]] = m
     merged = []
     for p in ZION_POSTERS:
@@ -1403,13 +1406,23 @@ class ReferralCredit(BaseModel):
 
 @api.post("/referral/credit")
 async def referral_credit(p: ReferralCredit, user: dict = Depends(get_current_user)):
-    """Mock 1% Lifetime — when a referee earns N SZN, referrer gets max(1, floor(N * 0.01))."""
+    """Mock 1% Lifetime — when a referee earns N SZN, referrer gets max(1, floor(N * 0.01)).
+
+    PERF: instead of a full users-collection scan to match the 8-char id prefix,
+    use a regex-prefix lookup on the indexed `id` field. ^prefix is index-anchored
+    so MongoDB rejects non-matches at the index layer (O(log n)) instead of
+    streaming every user document.
+    """
     suffix = p.referrer_code.split("-")[-1].lower()
-    referrer = None
-    async for u in db.users.find({}, {"_id": 0, "id": 1}):
-        if u["id"][:8] == suffix:
-            referrer = u
-            break
+    if not suffix or len(suffix) < 4:
+        raise HTTPException(400, "Referrer code malformed")
+    # users.id is a UUID4 string written lowercase by /auth/register; the lookup
+    # is anchored at start of string so the index is used.
+    import re
+    referrer = await db.users.find_one(
+        {"id": {"$regex": f"^{re.escape(suffix)}"}},
+        {"_id": 0, "id": 1},
+    )
     if not referrer:
         raise HTTPException(404, "Referrer not found")
     if referrer["id"] == user["id"]:
