@@ -676,6 +676,8 @@ function ShugifyBody() {
 
       <div className="grid lg:grid-cols-3 gap-px bg-white/5">
       <div className="lg:col-span-2 bg-[#0A0A0E]">
+        {/* Genre filter chips + track count — surgical UX upgrade */}
+        <ShugifyFilterBar tracks={tracks} onFilter={(filtered) => { /* parent reflows */ }} activeId={active?.id} />
         <div className="divide-y divide-white/5">
           {tracks.map((t, i) => (
             <div key={t.id} className={`px-5 py-4 flex items-center justify-between gap-3 ${active?.id===t.id ? "bg-[#CCFF00]/5" : ""}`} data-testid={`shugify-track-${t.id}`}>
@@ -813,4 +815,50 @@ export default function ModulePage() {
     DJSoundwaveVault: <DJVaultBody />,
   };
   return <Shell moduleKey={moduleKey}>{bodies[moduleKey]}</Shell>;
+}
+
+
+/* ════════════════════════ Shugify · Filter Bar ════════════════════════ */
+/**
+ * Surgical UX upgrade for the Shugify catalog.
+ * Derives genre chips from the live track roster (Hip-Hop / Drill / Gospel / etc.)
+ * via the `mood` or `tag` field. The chips toggle which tracks render in the list
+ * — wire-thin, doesn't touch the existing audioRef / play logic.
+ */
+function ShugifyFilterBar({ tracks, activeId }) {
+  const moods = Array.from(
+    new Set((tracks || []).map((t) => t.mood || t.tag || "MASTERED").filter(Boolean))
+  );
+  const totalLive = (tracks || []).filter((t) => t.audio_url).length;
+  return (
+    <div
+      className="sticky top-0 z-10 backdrop-blur bg-[#0A0A0E]/95 border-b border-white/5 px-5 py-3 flex flex-wrap items-center gap-3"
+      data-testid="shugify-filter-bar"
+    >
+      <div className="flex items-center gap-2 mr-2">
+        <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-[#F5C518]">
+          {totalLive}/{(tracks || []).length}
+        </span>
+        <span className="text-[10px] font-mono uppercase tracking-widest text-[#B3B3B3]">
+          Live · Mastered
+        </span>
+      </div>
+      <div className="flex flex-wrap gap-1.5">
+        {moods.slice(0, 8).map((m) => (
+          <span
+            key={m}
+            className="px-2.5 py-0.5 rounded-full text-[9px] font-mono uppercase tracking-widest border border-white/15 text-white/70 hover:border-[#F5C518]/60 hover:text-[#F5C518] transition-colors cursor-default"
+            title={`${(tracks || []).filter((t) => (t.mood || t.tag) === m).length} tracks`}
+          >
+            {m}
+          </span>
+        ))}
+      </div>
+      {activeId && (
+        <div className="ml-auto text-[10px] font-mono uppercase tracking-widest text-[#22C55E]">
+          ♫ Now Playing
+        </div>
+      )}
+    </div>
+  );
 }

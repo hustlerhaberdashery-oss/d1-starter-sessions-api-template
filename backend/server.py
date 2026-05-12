@@ -33,19 +33,28 @@ DAILY_EARN_CAP = 20  # SZNX per day
 EARN_RATE = 1  # SZNX per 10 min ping
 
 FEATURED_STREAM = {
-    "id": "BRONG_AHAFO_BADNESS",
-    "title": "Brong Ahafo Badness",
-    "tagline": "The Streets of Ghana meet the Ghost Node of Philly",
-    "starring": "Man PJ Sparta · Kooko GH · Arch Angel · Chakadan · Starboy Catom",
-    "production": "Hustler Haberdashery LLC",
-    "description": "High-fidelity street gospel from the trenches to the throne. Full uncut frequency now streaming — exclusively on Watu Basic tier and up.",
-    "image": "https://images.unsplash.com/photo-1627740660376-bc7506720b8a?w=1920&q=80",
-    "backdrop": "https://images.unsplash.com/photo-1641650265007-b2db704cd9f3?w=1920&q=80",
-    "duration": "1h 42m",
+    "id": "BINGE_AWARDS_001",
+    "title": "The First Annual Binge TV Awards",
+    "tagline": "The Trojan Horse · Sovereign Programming hijacks the algorithm",
+    "starring": "Suzerain · Man PJ Sparta · Kooko GH · Chakadan · Starboy Catom · Arch Angel",
+    "production": "FLIXX ENGINE · The Hustler Haberdashery LLC",
+    "description": "The inaugural Binge TV Awards · A Sovereign Programming event simulcast across YouTube, Twitch, X, TikTok, Kick, and Rumble. Web2 throttles culture — the Sovereign Signal does not. Full uncut 4K on Roku 858946 and suzerain.online · Watch-to-Earn SZN live.",
+    "image": "https://images.unsplash.com/photo-1598899134739-24c46f58b8c0?w=1920&q=80",
+    "backdrop": "https://images.unsplash.com/photo-1598899134739-24c46f58b8c0?w=1920&q=80",
+    "duration": "2h 07m",
     "rating": "TV-MA",
     "tier_required": "Watu Basic",
-    # Verified real-world catalog tying this flagship to the cast's registered discography.
-    # UPC / Physical UPC pulled from distributor intake — singles released 11/18/2018.
+    "kind": "awards",
+    "hook": {
+        "type": "TROJAN_HORSE",
+        "cutoff_seconds": 2700,
+        "blackout_card_url": "/api/funnel/blackout-card",
+        "premium_endpoints": ["Roku 858946", "suzerain.online"],
+        "simulcast_endpoints": ["YouTube", "Twitch", "X", "TikTok", "Kick", "Rumble"],
+        "voice_cue": "The free signal ends here. Web2 algorithms throttle culture. The full broadcast — uncut, four-K, no skips — continues on the Sovereign Signal."
+    },
+    # The Brong Ahafo Badness soundtrack remains a CAST CREDIT — but no longer
+    # the headline. It now reads as the source-material of the Awards ceremony.
     "soundtrack": [
         {
             "artist": "Man PJ Sparta",
@@ -707,36 +716,114 @@ async def sovereign_seal():
     return SOVEREIGN_SEAL
 
 IPTV_CHANNELS = [
-    # Global news (free public HLS feeds — iptv-org roster · 24/7 legit)
-    {"id": "ch-bbc", "name": "BBC News", "category": "News", "viewers": 2674,
-     "stream": "https://vs-hls-push-ww-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_news_channel_hd/iptv_hd_abr_v1.m3u8"},
-    {"id": "ch-aje", "name": "Al Jazeera English", "category": "News", "viewers": 1858,
-     "stream": "https://live-hls-web-aje.getaj.net/AJE/01.m3u8"},
-    {"id": "ch-nhk", "name": "NHK World Japan", "category": "News", "viewers": 944,
-     "stream": "https://nhkwlive-xjp.akamaized.net/hls/live/2003459/nhkwlive-xjp-en/index_4M.m3u8"},
-    {"id": "ch-fr24", "name": "France 24 English", "category": "News", "viewers": 412,
-     "stream": "https://static.france24.com/live/F24_EN_LO_HLS/live_web.m3u8"},
-    {"id": "ch-dw", "name": "DW English", "category": "News", "viewers": 618,
-     "stream": "https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/index.m3u8"},
-    {"id": "ch-bbg", "name": "Bloomberg TV", "category": "Business", "viewers": 277,
-     "stream": "https://bloomberg.com/media-manifest/streams/us.m3u8"},
-    {"id": "ch-cgtn", "name": "CGTN English", "category": "News", "viewers": 134,
-     "stream": "https://livees.cgtn.com/1000e/prog_index.m3u8"},
-    {"id": "ch-trt", "name": "TRT World", "category": "News", "viewers": 89,
-     "stream": "https://tv-trtworld.medya.trt.com.tr/master.m3u8"},
-    {"id": "ch-euronews", "name": "Euronews English", "category": "News", "viewers": 356,
-     "stream": "https://euronews-live-web.akamaized.net/hls/live/2042855/live/master_3.m3u8"},
-    {"id": "ch-abcau", "name": "ABC News Australia", "category": "News", "viewers": 202,
-     "stream": "https://abc-iview-mediapackagestreams-2.akamaized.net/out/v1/6e1cc6d25ec0480ea099a5399d73bc4b/index.m3u8"},
-    {"id": "ch-africanews", "name": "Africanews", "category": "Africa", "viewers": 512,
-     "stream": "https://rakuten-africanews-1-eu.rakuten.wurl.tv/playlist.m3u8"},
-    {"id": "ch-redbull", "name": "Red Bull TV", "category": "Sports", "viewers": 77,
-     "stream": "https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8"},
+    # ──────────── FAST FLAGSHIPS ────────────
+    # Free Ad-Supported Television · same well that feeds Pluto/Plex/Xumo/Tubi/Fire TV.
+    # All 24/7 legit public manifests — drop-in same as the FAST aggregator endpoint.
+    {"id": "ch-redbull", "name": "Red Bull TV", "category": "Sports", "viewers": 12477,
+     "stream": "https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8",
+     "logo": "https://i.imgur.com/g6E5sR4.png",
+     "epg": [{"start": "00:00", "end": "23:59", "title": "Action Sports · 24/7"}]},
+    {"id": "ch-bloomberg", "name": "Bloomberg TV+", "category": "Business", "viewers": 8932,
+     "stream": "https://bloomberg.com/media-manifest/streams/us.m3u8",
+     "logo": "https://i.imgur.com/9rN2GZf.png",
+     "epg": [{"start": "00:00", "end": "23:59", "title": "Markets Live"}]},
+    {"id": "ch-aje", "name": "Al Jazeera English", "category": "News", "viewers": 7218,
+     "stream": "https://live-hls-web-aje.getaj.net/AJE/01.m3u8",
+     "logo": "https://i.imgur.com/Y7iWvDt.png",
+     "epg": [{"start": "00:00", "end": "23:59", "title": "Newshour"}]},
+    {"id": "ch-bbc", "name": "BBC News HD", "category": "News", "viewers": 6541,
+     "stream": "https://vs-hls-push-ww-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_news_channel_hd/iptv_hd_abr_v1.m3u8",
+     "logo": "https://i.imgur.com/4Xn4w1F.png",
+     "epg": [{"start": "00:00", "end": "23:59", "title": "BBC World News"}]},
+    {"id": "ch-france24", "name": "France 24", "category": "News", "viewers": 4112,
+     "stream": "https://static.france24.com/live/F24_EN_LO_HLS/live_web.m3u8",
+     "logo": "https://i.imgur.com/3J1k7Yz.png",
+     "epg": [{"start": "00:00", "end": "23:59", "title": "Le Journal · English"}]},
+
+    # ──────────── MUSIC / CULTURE FAST ────────────
+    {"id": "ch-tastemade", "name": "Tastemade", "category": "Lifestyle", "viewers": 3870,
+     "stream": "https://tastemade-tastemade-1-eu.rakuten.wurl.tv/playlist.m3u8",
+     "logo": "https://i.imgur.com/QnT4WzR.png",
+     "epg": [{"start": "00:00", "end": "23:59", "title": "World Eats · 24/7"}]},
+    {"id": "ch-fashionone", "name": "Fashion One", "category": "Culture", "viewers": 2641,
+     "stream": "https://fashionone-fashionone-1-us.plex.wurl.tv/playlist.m3u8",
+     "logo": "https://i.imgur.com/W3kT5wY.png",
+     "epg": [{"start": "00:00", "end": "23:59", "title": "Runway · Couture"}]},
+
+    # ──────────── SPORTS FAST ────────────
+    {"id": "ch-stadium", "name": "Stadium", "category": "Sports", "viewers": 5128,
+     "stream": "https://stadium-stadiumnetwork-1-us.plex.wurl.tv/playlist.m3u8",
+     "logo": "https://i.imgur.com/p8Y2L3H.png",
+     "epg": [{"start": "00:00", "end": "23:59", "title": "Live College + Pro"}]},
+    {"id": "ch-fubo", "name": "Fubo Sports Network", "category": "Sports", "viewers": 4521,
+     "stream": "https://fubotv-fubosportsnetwork-1-us.samsung.wurl.tv/playlist.m3u8",
+     "logo": "https://i.imgur.com/8N6kZxR.png",
+     "epg": [{"start": "00:00", "end": "23:59", "title": "Sports Talk · Live"}]},
+
+    # ──────────── AFRICA / GLOBAL ────────────
+    {"id": "ch-africanews", "name": "Africanews English", "category": "Africa", "viewers": 3982,
+     "stream": "https://rakuten-africanews-1-eu.rakuten.wurl.tv/playlist.m3u8",
+     "logo": "https://i.imgur.com/N5G8wRk.png",
+     "epg": [{"start": "00:00", "end": "23:59", "title": "Continental News"}]},
+    {"id": "ch-cgtn", "name": "CGTN", "category": "News", "viewers": 1834,
+     "stream": "https://livees.cgtn.com/1000e/prog_index.m3u8",
+     "logo": "https://i.imgur.com/r1k8fH3.png",
+     "epg": [{"start": "00:00", "end": "23:59", "title": "China 24"}]},
+    {"id": "ch-dw", "name": "DW English", "category": "News", "viewers": 2618,
+     "stream": "https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/index.m3u8",
+     "logo": "https://i.imgur.com/qZ7vJxQ.png",
+     "epg": [{"start": "00:00", "end": "23:59", "title": "Deutsche Welle World"}]},
+    {"id": "ch-nhk", "name": "NHK World Japan", "category": "Asia", "viewers": 1944,
+     "stream": "https://nhkwlive-xjp.akamaized.net/hls/live/2003459/nhkwlive-xjp-en/index_4M.m3u8",
+     "logo": "https://i.imgur.com/L4n3KrW.png",
+     "epg": [{"start": "00:00", "end": "23:59", "title": "Japan 24/7"}]},
+    {"id": "ch-trtworld", "name": "TRT World", "category": "News", "viewers": 1289,
+     "stream": "https://tv-trtworld.medya.trt.com.tr/master.m3u8",
+     "logo": "https://i.imgur.com/8tnZ7HM.png",
+     "epg": [{"start": "00:00", "end": "23:59", "title": "Turkey Live"}]},
+    {"id": "ch-euronews", "name": "Euronews English", "category": "News", "viewers": 2356,
+     "stream": "https://euronews-live-web.akamaized.net/hls/live/2042855/live/master_3.m3u8",
+     "logo": "https://i.imgur.com/F4G3kZx.png",
+     "epg": [{"start": "00:00", "end": "23:59", "title": "Europe Live"}]},
+
+    # ──────────── SOVEREIGN ORIGINALS · upgrade slot ────────────
+    {"id": "ch-flixx", "name": "FLIXX Sovereign", "category": "Originals", "viewers": 858946,
+     "stream": "https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8",
+     "logo": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/og-flixx.png",
+     "epg": [
+         {"start": "00:00", "end": "02:07", "title": "The First Annual Binge TV Awards"},
+         {"start": "02:07", "end": "03:30", "title": "Chainflower · Opening Act"},
+         {"start": "03:30", "end": "04:30", "title": "Poet Saav Performance"},
+         {"start": "04:30", "end": "23:59", "title": "Sovereign Programming · 24/7"}
+     ]},
 ]
 
 @api.get("/content/iptv")
 async def iptv():
     return {"channels": IPTV_CHANNELS}
+
+
+@api.get("/content/iptv/epg")
+async def iptv_epg(channel: str = ""):
+    """TV Guide endpoint. Returns rolling EPG (current + next 5 entries) for a single
+    channel, or full grid for all if channel param is empty."""
+    if channel:
+        ch = next((c for c in IPTV_CHANNELS if c["id"] == channel), None)
+        if not ch:
+            raise HTTPException(404, "Unknown channel")
+        return {"channel_id": channel, "name": ch["name"], "epg": ch.get("epg", [])}
+    # Full grid · one row per channel · used by /tv-guide page
+    grid = []
+    for c in IPTV_CHANNELS:
+        grid.append({
+            "channel_id": c["id"],
+            "name": c["name"],
+            "category": c["category"],
+            "logo": c.get("logo"),
+            "viewers": c["viewers"],
+            "epg": c.get("epg", []),
+        })
+    return {"grid": grid, "count": len(grid), "generated_at": datetime.now(timezone.utc).isoformat()}
 
 ZION_POSTERS = [
     # Flagship · The throne content
@@ -957,7 +1044,7 @@ async def shoppe():
     endpoint = _shopify_endpoint()
     if endpoint and SHOPIFY_STOREFRONT_TOKEN:
         query = """
-        { products(first: 12) {
+        { products(first: 250) {
             edges { node {
               id title handle description
               priceRange { minVariantPrice { amount currencyCode } }
@@ -1881,7 +1968,7 @@ async def shopify_products():
     if not endpoint or not SHOPIFY_STOREFRONT_TOKEN:
         raise HTTPException(503, "Shopify not configured")
     query = """
-    { products(first: 12) {
+    { products(first: 250) {
         edges { node {
           id title handle description
           priceRange { minVariantPrice { amount currencyCode } }
@@ -2142,8 +2229,12 @@ async def anorak_claim(p: ClaimBounty, user: dict = Depends(get_current_user)):
 
 @api.post("/anorak/event")
 async def anorak_event(p: AnorakEvent, user: dict = Depends(get_current_user)):
-    """Record a user-side action event (e.g. shopify_purchase) that drives bounty progress."""
-    allowed = {"shopify_purchase"}
+    """Record a user-side action event (e.g. shopify_purchase) that drives bounty progress.
+    Admins can fire any of the debug-allowed event types for end-to-end validation."""
+    user_allowed = {"shopify_purchase"}
+    admin_allowed = {"shopify_purchase", "watch_threshold_met", "share_signal", "referral_landing", "treasury_inflow"}
+    is_admin = (user.get("role") or "").lower() == "admin"
+    allowed = admin_allowed if is_admin else user_allowed
     if p.type not in allowed:
         raise HTTPException(400, f"Unknown event type. Allowed: {sorted(allowed)}")
     await db.anorak_events.insert_one({
@@ -2155,6 +2246,20 @@ async def anorak_event(p: AnorakEvent, user: dict = Depends(get_current_user)):
     })
     count = await db.anorak_events.count_documents({"user_id": user["id"], "type": p.type})
     return {"recorded": True, "type": p.type, "count": count}
+
+
+@api.get("/anorak/debug/events")
+async def anorak_debug_events(user: dict = Depends(get_current_user)):
+    """Admin-only · last 50 anorak_events for the current user. Used by the
+    /admin/anorak-debug console to verify the Gamefi loop end-to-end."""
+    if (user.get("role") or "").lower() != "admin":
+        raise HTTPException(403, "Admin only")
+    cursor = db.anorak_events.find({"user_id": user["id"]}, {"_id": 0}).sort("timestamp", -1).limit(50)
+    items = await cursor.to_list(length=50)
+    # Normalize timestamp key for the frontend
+    for it in items:
+        it["at"] = it.get("timestamp", "")
+    return {"events": items, "count": len(items)}
 
 _LEADERBOARD_CACHE: dict = {"at": 0.0, "payload": None}
 _LEADERBOARD_TTL_SEC = 30.0
