@@ -5,6 +5,7 @@ import Navbar from "@/components/Navbar";
 import SovereignSeal from "@/components/SovereignSeal";
 import LandingT1000Ribbon from "@/components/LandingT1000Ribbon";
 import SimulcastRibbon from "@/components/SimulcastRibbon";
+import HeroLiveBackdrop from "@/components/HeroLiveBackdrop";
 import CastGrid from "@/components/CastGrid";
 import UsdcBaseCheckoutModal from "@/components/UsdcBaseCheckoutModal";
 import { api } from "@/lib/api";
@@ -57,10 +58,11 @@ export default function Landing() {
       <LandingT1000Ribbon />
 
       {/* ──────────────── HERO — FEATURED STREAM ──────────────── */}
-      <section id="featured" className="relative min-h-[85vh] flex items-end pb-20" data-testid="hero-featured">
+      <section id="featured" className="relative min-h-[85vh] flex items-end pb-20 overflow-hidden" data-testid="hero-featured">
         {featured && (
           <>
-            <img src={featured.backdrop || featured.image} alt="" className="absolute inset-0 w-full h-full object-cover" />
+            {/* Live looping FAST backdrop · auto-plays muted, restarts on end. */}
+            <HeroLiveBackdrop fallback={featured.backdrop || featured.image} />
             <div className="absolute inset-0 bg-gradient-to-r from-black via-black/70 to-transparent" />
             <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-[#0A0A0A] to-transparent" />
           </>
@@ -390,48 +392,7 @@ export default function Landing() {
       {/* ──────────────── THE CAST ──────────────── */}
       <CastGrid />
 
-      {/* ──────────────── SHUGIFY ──────────────── */}
-      <Section id="shugify" eyebrow="Shugify" title="Sound from the Stack" subtitle="Brong Ahafo originals, DJ mixes, and street gospel radio — produced by Hustler Haberdashery LLC.">
-        <div className="grid lg:grid-cols-2 gap-px bg-white/5" data-testid="shugify-grid">
-          {/* Tracks */}
-          <div className="bg-[#0A0A0A] p-6 divide-y divide-white/5">
-            <div className="pb-3 text-[11px] uppercase tracking-widest text-[#B3B3B3] font-semibold flex items-center gap-2">
-              <Music size={14}/> Top Tracks
-            </div>
-            {tracks.map((t, i) => (
-              <div key={t.id} className="flex items-center justify-between py-3 hover:bg-white/[0.03] px-2 rounded cursor-pointer group" data-testid={`shugify-track-${t.id}`}>
-                <div className="flex items-center gap-4">
-                  <span className="text-sm text-[#6B6B6B] w-5">{i+1}</span>
-                  <div className="w-10 h-10 rounded bg-gradient-to-br from-[#E50914] to-[#29ABE2] grid place-items-center group-hover:bg-gradient-to-br"><Play size={14} className="text-white fill-white"/></div>
-                  <div>
-                    <div className="font-display font-semibold text-sm">{t.title}</div>
-                    <div className="text-xs text-[#B3B3B3]">{t.artist}</div>
-                  </div>
-                </div>
-                <span className="text-xs text-[#B3B3B3]">{t.duration}</span>
-              </div>
-            ))}
-          </div>
-          {/* DJ Mixes */}
-          <div className="bg-[#0A0A0A] p-6">
-            <div className="pb-3 text-[11px] uppercase tracking-widest text-[#B3B3B3] font-semibold flex items-center gap-2">
-              <Headphones size={14}/> DJ Mixes
-            </div>
-            <div className="grid grid-cols-1 gap-4 mt-3">
-              {mixes.map(m => (
-                <div key={m.id} className="flex items-center gap-4 p-3 rounded-md border border-white/5 hover:border-white/15 group cursor-pointer" data-testid={`shugify-mix-${m.id}`}>
-                  <img src={m.image} alt="" className="w-20 h-20 rounded object-cover" />
-                  <div className="flex-1 min-w-0">
-                    <div className="font-display font-bold text-sm truncate">{m.title}</div>
-                    <div className="text-xs text-[#B3B3B3] mt-1">{m.duration} · {m.plays.toLocaleString()} plays</div>
-                  </div>
-                  <Button size="icon" className="rounded-full w-10 h-10 bg-white hover:bg-white/90 text-black shrink-0"><Play size={14} className="fill-black"/></Button>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </Section>
+      {/* ──────────────── SHUGIFY · removed per Suzerain decree (Trinity hero owns the music spotlight now) ──────────────── */}
 
       {/* ──────────────── WATU PAY RAILS ──────────────── */}
       {tiers && (

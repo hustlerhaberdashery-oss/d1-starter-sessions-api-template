@@ -35,10 +35,10 @@ EARN_RATE = 1  # SZNX per 10 min ping
 FEATURED_STREAM = {
     "id": "BINGE_AWARDS_001",
     "title": "The First Annual Binge TV Awards",
-    "tagline": "The Trojan Horse · Sovereign Programming hijacks the algorithm",
+    "tagline": "Music. Power. Sovereignty.",
     "starring": "Suzerain · Man PJ Sparta · Kooko GH · Chakadan · Starboy Catom · Arch Angel",
     "production": "FLIXX ENGINE · The Hustler Haberdashery LLC",
-    "description": "The inaugural Binge TV Awards · A Sovereign Programming event simulcast across YouTube, Twitch, X, TikTok, Kick, and Rumble. Web2 throttles culture — the Sovereign Signal does not. Full uncut 4K on Roku 858946 and suzerain.online · Watch-to-Earn SZN live.",
+    "description": "The inaugural Binge TV Awards · Honoring the artists, founders, and movements rewriting what culture owes itself. Live in 4K · Watch-to-earn unlocked.",
     "image": "https://images.unsplash.com/photo-1598899134739-24c46f58b8c0?w=1920&q=80",
     "backdrop": "https://images.unsplash.com/photo-1598899134739-24c46f58b8c0?w=1920&q=80",
     "duration": "2h 07m",
@@ -139,7 +139,7 @@ SOVEREIGN_SEAL = {
 
 # Watch-to-Earn sectors
 WATCH_SECTORS = [
-    {"id": "CARLIN", "name": "Carlin Archive", "description": "Comedy archive · unaired sets", "earn_bonus": 1.0, "color": "#CCFF00", "poster": "https://images.unsplash.com/photo-1627740660376-bc7506720b8a"},
+    {"id": "BINGE_AWARDS", "name": "Binge TV Awards", "description": "The First Annual Binge TV Awards · 4K Sovereign Programming", "earn_bonus": 1.0, "color": "#F5C518", "poster": "https://images.unsplash.com/photo-1598899134739-24c46f58b8c0?w=1920&q=80"},
     {"id": "STAR_WARS", "name": "Star Wars Canon", "description": "Full saga · rebellion edits", "earn_bonus": 1.0, "color": "#00F0FF", "poster": "https://images.unsplash.com/photo-1641650265007-b2db704cd9f3"},
     {"id": "TREK", "name": "Trek Federation", "description": "Federation logs · TNG to Picard", "earn_bonus": 1.2, "color": "#F5C518", "poster": "https://images.pexels.com/photos/7513460/pexels-photo-7513460.jpeg"},
     {"id": "SZNX_PROMO_CRYPTO_V1", "name": "SZN Promo", "description": "Watch-to-Earn onboarding", "earn_bonus": 1.0, "color": "#FF2A2A", "poster": "https://images.pexels.com/photos/5869890/pexels-photo-5869890.jpeg"},
@@ -698,7 +698,7 @@ async def sznx_ledger(user: dict = Depends(get_current_user)):
 # ────────────────────────── MODULES & CONTENT ──────────────────────────
 MODULES = [
     {"key": "CerebroLiveNode", "title": "Live Stream", "subtitle": "Your home stream node", "freq": "HOME", "status": "LIVE", "accent": "#29ABE2"},
-    {"key": "IPTVPlayer", "title": "Free Live TV", "subtitle": "12 channels streaming now", "freq": "LIVE", "status": "LIVE", "accent": "#E50914"},
+    {"key": "IPTVPlayer", "title": "Free Live TV", "subtitle": "16 FAST channels · 24/7 · TV Guide", "freq": "LIVE", "status": "LIVE", "accent": "#E50914"},
     {"key": "SZNXPromoPlayer", "title": "Watch & Earn", "subtitle": "Earn 1 SZN every 10 minutes", "freq": "W2E", "status": "LIVE", "accent": "#22C55E"},
     {"key": "HaberdasheryShoppe", "title": "Shop", "subtitle": "Hustler Haberdashery retail", "freq": "SHOP", "status": "LIVE", "accent": "#F5C518"},
     {"key": "UltronHive", "title": "Creators", "subtitle": "Featured talent & crew", "freq": "TEAM", "status": "LIVE", "accent": "#29ABE2"},
