@@ -2522,6 +2522,18 @@ api.include_router(funnel_bureau)
 # ────────────────────────── MOUNT + CORS ──────────────────────────
 app.include_router(api)
 
+
+# ──────────────── KUBERNETES LIVENESS / READINESS PROBE ────────────────
+# K8s probes hit / and /health WITHOUT the /api prefix at 127.0.0.1.
+# Every miss = container restart = NXDOMAIN at the public hostname.
+# Keep these endpoints trivially fast — no DB calls, no auth.
+@app.get("/health")
+@app.get("/healthz")
+@app.get("/livez")
+@app.get("/readyz")
+async def k8s_health_probe():
+    return {"status": "ok", "service": "flixx-engine", "ts": datetime.now(timezone.utc).isoformat()}
+
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
