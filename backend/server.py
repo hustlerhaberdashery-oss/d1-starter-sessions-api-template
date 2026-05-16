@@ -9,6 +9,7 @@ import uuid
 import random
 import logging
 import bcrypt
+import httpx
 import jwt
 from datetime import datetime, timezone, timedelta, date
 from typing import Optional, List
@@ -1775,7 +1776,6 @@ async def mpesa_stk_push(p: MpesaSTK, user: dict = Depends(get_current_user)):
 # ────────────────────────── ETHEREUM · SZN On-chain Verify (read-only) ──────────────────────────
 # Note: despite env vars named CRONOS_*, the SZN token (Sovereign Beneficial Interest)
 # is actually deployed on Ethereum mainnet (chain 1) at 0x53082F…7d97.
-import httpx
 
 EVM_RPC_URL = os.environ.get("CRONOS_RPC_URL", "https://ethereum.publicnode.com")
 EVM_CHAIN_ID = int(os.environ.get("CRONOS_CHAIN_ID", "1"))
