@@ -2718,24 +2718,55 @@ async def _startup():
     await db.anorak_claims.create_index([("user_id", 1), ("bounty_id", 1)], unique=True)
     await db.anorak_events.create_index([("user_id", 1), ("type", 1)])
     await db.decrees.create_index([("created_at", -1)])
-    admin_email = os.environ.get("ADMIN_EMAIL", "hustlerhaberdashery@gmail.com")
-    admin_password = os.environ.get("ADMIN_PASSWORD", "BigHustler@54")
-    admin_name = os.environ.get("ADMIN_NAME", "Suzerain")
-    existing = await db.users.find_one({"email": admin_email})
-    if not existing:
-        await db.users.insert_one({
-            "id": str(uuid.uuid4()),
-            "email": admin_email,
-            "password_hash": hash_password(admin_password),
-            "name": admin_name,
-            "role": "admin",
-            "created_at": datetime.now(timezone.utc).isoformat(),
-        })
-        logger.info("Seeded admin: %s", admin_email)
-    else:
-        await db.users.update_one({"email": admin_email}, {"$set": {"name": admin_name, "role": "admin"}})
-        if not verify_password(admin_password, existing["password_hash"]):
-            await db.users.update_one({"email": admin_email}, {"$set": {"password_hash": hash_password(admin_password)}})
+    # ─────────── ADMIN SEED · self-healing on every boot ───────────
+    # Two layers, both idempotent, so production never gets locked out:
+    #   1. CANONICAL Suzerain admin — hardwired, ignores env vars entirely.
+    #      Every boot this row is upserted with the canonical password hash,
+    #      role=admin, so a forgotten/rotated env var can never lock out the
+    #      sovereign account.
+    #   2. OPTIONAL secondary admin — seeded only if ADMIN_EMAIL/ADMIN_PASSWORD
+    #      are set in env AND differ from the canonical email.
+    SUZERAIN_EMAIL = "hustlerhaberdashery@gmail.com"
+    SUZERAIN_PASSWORD = "BigHustler@54"
+    SUZERAIN_NAME = "Suzerain"
+
+    async def _upsert_admin(email: str, password: str, name: str) -> None:
+        existing = await db.users.find_one({"email": email})
+        if not existing:
+            await db.users.insert_one({
+                "id": str(uuid.uuid4()),
+                "email": email,
+                "password_hash": hash_password(password),
+                "name": name,
+                "role": "admin",
+                "created_at": datetime.now(timezone.utc).isoformat(),
+            })
+            logger.info("Seeded admin: %s", email)
+            return
+        # Always promote to admin and refresh the name
+        await db.users.update_one(
+            {"email": email},
+            {"$set": {"name": name, "role": "admin"}},
+        )
+        # Reset the password every boot for the canonical Suzerain account, or
+        # for the env-var admin if the password no longer matches the supplied
+        # value. This guarantees the documented credential always works.
+        if not verify_password(password, existing.get("password_hash") or ""):
+            await db.users.update_one(
+                {"email": email},
+                {"$set": {"password_hash": hash_password(password)}},
+            )
+            logger.info("Reset admin password for: %s", email)
+
+    # 1 · Canonical Suzerain — hardwired, immune to env-var override
+    await _upsert_admin(SUZERAIN_EMAIL, SUZERAIN_PASSWORD, SUZERAIN_NAME)
+
+    # 2 · Optional secondary admin from env (only if explicitly set + different)
+    env_email = (os.environ.get("ADMIN_EMAIL") or "").strip().lower()
+    env_password = os.environ.get("ADMIN_PASSWORD") or ""
+    env_name = os.environ.get("ADMIN_NAME") or "Admin"
+    if env_email and env_password and env_email != SUZERAIN_EMAIL.lower():
+        await _upsert_admin(env_email, env_password, env_name)
 
     # Decree-scrubber cron · runs every 6h, archives decrees older than 90 days.
     import asyncio as _asyncio
