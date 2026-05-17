@@ -21,6 +21,7 @@ import AdminQR from "@/pages/AdminQR";
 import AdminFunnel from "@/pages/AdminFunnel";
 import AdminAnorakDebug from "@/pages/AdminAnorakDebug";
 import TvGuide from "@/pages/TvGuide";
+import Cinema from "@/pages/Cinema";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import SznxRadioPlayer from "@/components/SznxRadioPlayer";
 import { Toaster } from "@/components/ui/sonner";
@@ -52,6 +53,7 @@ export default function App() {
               <Route path="/admin/anorak-debug" element={<AdminAnorakDebug />} />
             </Route>
             <Route path="/tv-guide" element={<TvGuide />} />
+            <Route path="/cinema" element={<Cinema />} />
           </Routes>
           <SznxRadioPlayer />
           <Toaster />

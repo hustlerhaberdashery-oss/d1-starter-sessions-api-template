@@ -826,6 +826,89 @@ async def iptv_epg(channel: str = ""):
         })
     return {"grid": grid, "count": len(grid), "generated_at": datetime.now(timezone.utc).isoformat()}
 
+
+# ════════════════════════════════════════════════════════════════
+# SOVEREIGN CINEMA — VOD library parsed from a Suzerain-curated M3U
+# Source: customer-assets sovereign_cinema.m3u8 · public-domain catalog
+# Auto-refresh every 6h · falls back to empty list on fetch failure.
+# ════════════════════════════════════════════════════════════════
+SOVEREIGN_CINEMA_M3U = "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/j6i8b2uk_sovereign_cinema.m3u8"
+_CINEMA_CACHE: dict = {"items": [], "groups": {}, "fetched_at": None, "source": SOVEREIGN_CINEMA_M3U}
+_CINEMA_TTL_SECONDS = 6 * 60 * 60  # 6 hours
+
+
+def _parse_extended_m3u(text: str) -> list[dict]:
+    """Parse an extended M3U playlist into structured items.
+    Each #EXTINF line carries tvg-logo, group-title and a human title; the
+    very next non-comment line is the media URL."""
+    import re
+    items: list[dict] = []
+    pending: dict | None = None
+    idx = 0
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#EXTM3U") or (line.startswith("#") and not line.startswith("#EXTINF")):
+            continue
+        if line.startswith("#EXTINF"):
+            # Form: #EXTINF:-1 tvg-logo="…" group-title="…",Human Title
+            logo_m = re.search(r'tvg-logo="([^"]+)"', line)
+            group_m = re.search(r'group-title="([^"]+)"', line)
+            title = line.split(",", 1)[1].strip() if "," in line else "Untitled"
+            pending = {
+                "logo": logo_m.group(1) if logo_m else None,
+                "group": (group_m.group(1) if group_m else "MISC").upper(),
+                "title": title,
+            }
+        elif pending is not None:
+            idx += 1
+            pending["id"] = f"sc-{idx:03d}"
+            pending["url"] = line
+            items.append(pending)
+            pending = None
+    return items
+
+
+async def _refresh_cinema_cache() -> None:
+    now = datetime.now(timezone.utc)
+    if _CINEMA_CACHE.get("fetched_at"):
+        age = (now - _CINEMA_CACHE["fetched_at"]).total_seconds()
+        if age < _CINEMA_TTL_SECONDS and _CINEMA_CACHE.get("items"):
+            return
+    try:
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            r = await client.get(SOVEREIGN_CINEMA_M3U)
+            r.raise_for_status()
+            items = _parse_extended_m3u(r.text)
+        groups: dict[str, list[dict]] = {}
+        for it in items:
+            groups.setdefault(it["group"], []).append(it)
+        _CINEMA_CACHE.update({
+            "items": items,
+            "groups": groups,
+            "fetched_at": now,
+        })
+    except Exception as exc:
+        logging.getLogger(__name__).warning("Sovereign Cinema fetch failed: %s", exc)
+
+
+@api.get("/content/cinema")
+async def sovereign_cinema():
+    """Returns the Sovereign Cinema VOD library, grouped by genre."""
+    await _refresh_cinema_cache()
+    groups = _CINEMA_CACHE.get("groups", {})
+    items = _CINEMA_CACHE.get("items", [])
+    return {
+        "groups": [
+            {"name": g, "count": len(groups[g]), "items": groups[g]}
+            for g in sorted(groups.keys())
+        ],
+        "total": len(items),
+        "source": _CINEMA_CACHE.get("source"),
+        "fetched_at": _CINEMA_CACHE["fetched_at"].isoformat() if _CINEMA_CACHE.get("fetched_at") else None,
+    }
+
+
+
 ZION_POSTERS = [
     # Flagship · The throne content
     {"id": "bab", "title": "Brong Ahafo Badness", "year": 2026, "genre": "Album · Spotify",
@@ -1611,6 +1694,19 @@ SHUGIFY_TRACKS = [
     {"id": "cerebro-hercules", "title": "CEREBRO · Voice of Hercules", "artist": "Suzerain Voice Stack · ElevenLabs",
      "duration": "—", "status": "LIVE", "tag": "VOICE",
      "audio_url": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/ytb88ism_ElevenLabs_2026-04-02T19_49_27_HERCULES.io_ivc_sp100_s50_sb75_v3.mp3"},
+    {"id": "cerebro-david", "title": "CEREBRO · Voice of David", "artist": "Suzerain Voice Stack · ElevenLabs",
+     "duration": "—", "status": "LIVE", "tag": "VOICE",
+     "audio_url": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/jevv0fn2_cerebro_david_1.mp3"},
+    # Suzerain catalog · new masters drop · 2026-05
+    {"id": "hh16", "title": "Smoke", "artist": "Young Mugga",
+     "duration": "—", "status": "LIVE", "tag": "MASTERED",
+     "audio_url": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/lohlpg01_Young_Mugga_-_Smoke_-px24.wav"},
+    {"id": "hh17", "title": "Black Air", "artist": "Suzerain Catalog",
+     "duration": "—", "status": "LIVE", "tag": "MASTERED",
+     "audio_url": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/w53auckp_black_air.wav"},
+    {"id": "hh18", "title": "I'm Tripping (v2)", "artist": "FOET SAV",
+     "duration": "—", "status": "LIVE", "tag": "MASTERED",
+     "audio_url": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/ffdf4pdx_IM%20TRIPPING_1.mp3"},
 ]
 
 @api.get("/content/shugify")
