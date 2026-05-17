@@ -1607,6 +1607,10 @@ SHUGIFY_TRACKS = [
     {"id": "hh11", "title": "Survive the Summer", "artist": "Suzerain Catalog · Shugify",
      "duration": "Album", "status": "LIVE", "tag": "FEATURED",
      "artwork": "/assets/survive-the-summer-cover.jpg"},
+    # CEREBRO · Voice clone preview (ElevenLabs voice of HERCULES.io · Suzerain seed)
+    {"id": "cerebro-hercules", "title": "CEREBRO · Voice of Hercules", "artist": "Suzerain Voice Stack · ElevenLabs",
+     "duration": "—", "status": "LIVE", "tag": "VOICE",
+     "audio_url": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/ytb88ism_ElevenLabs_2026-04-02T19_49_27_HERCULES.io_ivc_sp100_s50_sb75_v3.mp3"},
 ]
 
 @api.get("/content/shugify")
