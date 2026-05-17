@@ -213,7 +213,12 @@ export default function Landing() {
       </section>
 
       {/* ──────────────── FREE IPTV CHANNELS ──────────────── */}
-      <Section id="iptv" eyebrow="Free · No Signup" title="Live TV Channels" subtitle="27 channels streaming right now — no subscription required.">
+      <Section
+        id="iptv"
+        eyebrow="Free · No Signup"
+        title="Live TV Channels"
+        subtitle={`${channels.length} channels streaming right now — no subscription required.`}
+      >
         <HorizontalStrip data-testid="iptv-strip">
           {channels.map((ch, i) => (
             <div key={ch.id} className="snap-start shrink-0 w-[280px] group cursor-pointer hover-lift" data-testid={`iptv-channel-${ch.id}`}>
