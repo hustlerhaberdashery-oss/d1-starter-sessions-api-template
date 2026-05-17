@@ -836,6 +836,32 @@ SOVEREIGN_CINEMA_M3U = "https://customer-assets.emergentagent.com/job_flixx-engi
 _CINEMA_CACHE: dict = {"items": [], "groups": {}, "fetched_at": None, "source": SOVEREIGN_CINEMA_M3U}
 _CINEMA_TTL_SECONDS = 6 * 60 * 60  # 6 hours
 
+# Suzerain-owned masters merged into the cinema response as their own genre.
+# Add new entries here as masters are uploaded to customer-assets.
+SUZERAIN_VAULT = [
+    {
+        "id": "sv-001",
+        "group": "BACKSTAGE",
+        "title": "Cam 4 · Shug + James · Backstage",
+        "logo": None,
+        "url": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/gxsnag4w_CAM%204%20SHUG%20AND%20JAMES%20BACKSTAGE.MOV",
+    },
+    {
+        "id": "sv-002",
+        "group": "BACKSTAGE",
+        "title": "Cam 4 · Exit From Sprinter",
+        "logo": None,
+        "url": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/9rhtpyk5_CAM%204%20exit%20from%20sprinter.MOV",
+    },
+    {
+        "id": "sv-003",
+        "group": "BACKSTAGE",
+        "title": "Cam 13 · Raw Roll",
+        "logo": None,
+        "url": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/kgybdv6t_C0013.MOV",
+    },
+]
+
 
 def _parse_extended_m3u(text: str) -> list[dict]:
     """Parse an extended M3U playlist into structured items.
@@ -893,10 +919,15 @@ async def _refresh_cinema_cache() -> None:
 
 @api.get("/content/cinema")
 async def sovereign_cinema():
-    """Returns the Sovereign Cinema VOD library, grouped by genre."""
+    """Returns the Sovereign Cinema VOD library, grouped by genre.
+    Merges the public-domain M3U feed with the Suzerain's own vault clips."""
     await _refresh_cinema_cache()
-    groups = _CINEMA_CACHE.get("groups", {})
-    items = _CINEMA_CACHE.get("items", [])
+    groups = dict(_CINEMA_CACHE.get("groups", {}))
+    items = list(_CINEMA_CACHE.get("items", []))
+    # Merge Suzerain Vault entries (always present, never cached)
+    for it in SUZERAIN_VAULT:
+        groups.setdefault(it["group"], []).append(it)
+        items.append(it)
     return {
         "groups": [
             {"name": g, "count": len(groups[g]), "items": groups[g]}
