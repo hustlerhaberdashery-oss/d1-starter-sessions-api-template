@@ -2637,6 +2637,7 @@ from routers.originals import originals_bureau        # noqa: E402
 from routers.cerebro import cerebro_bureau            # noqa: E402
 from routers.magiclink import magic_link_bureau       # noqa: E402
 from routers.funnel import funnel_bureau              # noqa: E402
+from routers.jellyfin import jellyfin_bureau          # noqa: E402
 api.include_router(vigil_bureau)
 api.include_router(finance_bureau)
 api.include_router(social_bureau)
@@ -2649,6 +2650,7 @@ api.include_router(originals_bureau)
 api.include_router(cerebro_bureau)
 api.include_router(magic_link_bureau)
 api.include_router(funnel_bureau)
+api.include_router(jellyfin_bureau)
 
 # ────────────────────────── MOUNT + CORS ──────────────────────────
 app.include_router(api)
