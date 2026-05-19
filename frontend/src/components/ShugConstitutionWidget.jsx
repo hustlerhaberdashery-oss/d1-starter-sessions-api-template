@@ -99,7 +99,7 @@ export default function ShugConstitutionWidget() {
           <StatCard
             icon={Server}
             color={sys.vassal_reachable ? "#22C55E" : "#B3B3B3"}
-            label="Vassal Node"
+            label="Edge Sentinel"
             value={(sys.vassal_ip || "").split(".").slice(0, 2).join(".") || "—"}
             unit={sys.vassal_reachable ? "EC2 ONLINE" : "EC2 STANDBY"}
             title={sys.vassal_ip}
@@ -161,7 +161,7 @@ export default function ShugConstitutionWidget() {
           <Signal
             icon={sys.vassal_reachable ? CheckCircle2 : AlertCircle}
             ok={sys.vassal_reachable}
-            label="EC2 Vassal"
+            label="EC2 Edge"
             detail={sys.vassal_reachable ? "Reachable" : "Standby"}
             testid="shug-signal-vassal"
           />

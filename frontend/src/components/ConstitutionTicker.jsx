@@ -62,7 +62,7 @@ export default function ConstitutionTicker() {
           />
           <Metric
             icon={<Users size={13} />}
-            label="Vassals"
+            label="Seekers"
             value={`${s.vassals.toLocaleString()}`}
             sub={`${s.vassalsActive24h} live · 24h`}
             accent="#29ABE2"

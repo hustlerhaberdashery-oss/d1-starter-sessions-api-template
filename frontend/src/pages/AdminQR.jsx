@@ -59,17 +59,17 @@ export default function AdminQR() {
           </span>
         </div>
         <h1 className="font-display font-black text-4xl tracking-tighter text-white">
-          Mint a Vassal QR.
+          Mint a Seeker QR.
         </h1>
         <p className="mt-3 text-zinc-400 max-w-xl text-sm">
-          Every cast member, every vassal, every node drops their own overlay. One scan → Golden
+          Every cast member, every Seeker, every node drops their own overlay. One scan → Golden
           Link attribution stamped → funneled to the trial gate. The Suzerain's 1% lifetime share
           follows the handle forever.
         </p>
 
         <div className="mt-8 rounded-xl border border-white/10 bg-zinc-900/30 p-5">
           <label className="text-[10px] font-mono uppercase tracking-widest text-zinc-400">
-            Vassal Handle
+            Seeker Handle
           </label>
           <div className="mt-2 flex gap-3">
             <input

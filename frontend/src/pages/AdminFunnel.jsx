@@ -39,7 +39,7 @@ export default function AdminFunnel() {
     if (!form.device_id || !form.email) return toast.error("Device ID + email required");
     try {
       await api.post("/auth/roku-link", form);
-      toast.success("Roku linked · premium tier active for that vassal");
+      toast.success("Roku linked · premium tier active for that Seeker");
       setForm({ device_id: "", email: "", note: "" });
       refresh();
     } catch (e) {
@@ -128,7 +128,7 @@ export default function AdminFunnel() {
               data-testid="roku-link-device-input"
             />
             <input
-              placeholder="Vassal email"
+              placeholder="Seeker email"
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
               className="bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-sm focus:border-[#F5C518] focus:outline-none"
