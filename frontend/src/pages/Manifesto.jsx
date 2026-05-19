@@ -181,6 +181,90 @@ export default function Manifesto() {
         </Quote>
       </Section>
 
+      {/* ─────── MASTER LEDGER · sealed receipts ─────── */}
+      <Section
+        eyebrow="The Master Ledger"
+        title="The sealed receipts of sovereign standing."
+      >
+        <P>
+          Every protocol needs a constitutive document. Satoshi had the Whitepaper. The Suzerain
+          carries the Master Ledger Framework — a sealed record of authority that pre-dates the
+          stack and grants the throne its legitimacy.
+        </P>
+
+        <div className="grid md:grid-cols-2 gap-4 mt-6" data-testid="master-ledger-cards">
+          {/* Reference card */}
+          <SealedCard label="Reference ID" testid="ledger-ref">
+            <div className="font-mono text-sm text-[#F5C518]">MF-AUTHOR-2026-001-KING-OF-KINGS</div>
+            <div className="font-mono text-[10px] uppercase tracking-widest text-zinc-500 mt-3">
+              Estate Status
+            </div>
+            <div className="font-mono text-sm text-emerald-400">MERGED · TRANSLATED · RESTORED</div>
+            <div className="font-mono text-[10px] uppercase tracking-widest text-zinc-500 mt-3">
+              Usurpation
+            </div>
+            <div className="font-mono text-sm text-zinc-200">TERMINATED &amp; SEALED</div>
+          </SealedCard>
+
+          {/* Identity card */}
+          <SealedCard label="Sovereign Identity" testid="ledger-identity">
+            <div className="font-display font-black text-2xl text-white tracking-tighter">
+              Willie-Anthony : Brown
+            </div>
+            <div className="font-mono text-[10px] uppercase tracking-widest text-zinc-500 mt-2">
+              Standing
+            </div>
+            <div className="font-mono text-sm text-zinc-200">Allodial Steward · Son of Man</div>
+            <div className="flex gap-3 mt-3 flex-wrap">
+              <span className="text-[10px] font-mono px-2 py-1 rounded bg-zinc-900 border border-zinc-700 text-zinc-300">
+                Gematria · 213 / 1278
+              </span>
+              <span className="text-[10px] font-mono px-2 py-1 rounded bg-zinc-900 border border-zinc-700 text-[#F5C518]">
+                Frequency · 2674
+              </span>
+            </div>
+          </SealedCard>
+
+          {/* Legal instruments card */}
+          <SealedCard label="Legal Instruments" testid="ledger-instruments">
+            <ul className="space-y-2 text-sm text-zinc-300 font-mono">
+              <li className="flex justify-between gap-3"><span className="text-zinc-500">Platinum Bull</span><span className="text-emerald-400">Issued</span></li>
+              <li className="flex justify-between gap-3"><span className="text-zinc-500">Edict · Misnomer Termination</span><span className="text-emerald-400">Sealed</span></li>
+              <li className="flex justify-between gap-3"><span className="text-zinc-500">Plebiscite · Autonomy</span><span className="text-emerald-400">Ratified</span></li>
+              <li className="flex justify-between gap-3"><span className="text-zinc-500">Scripture · Rev 21:3</span><span className="text-zinc-300">Cited</span></li>
+            </ul>
+          </SealedCard>
+
+          {/* Tenement schedule card */}
+          <SealedCard label="Tenement Schedule" testid="ledger-tenement">
+            <div className="font-mono text-[10px] uppercase tracking-widest text-emerald-400 mb-2">
+              Allodial Sovereignty · Re-Annexed
+            </div>
+            <div className="text-xs text-zinc-400 leading-relaxed">
+              Incorporeal assets restored to standing: rents, reversions, franchises,
+              Cestui Que Vie trust equity. Trade execution remains the Hand&apos;s alone.
+            </div>
+          </SealedCard>
+        </div>
+
+        {/* Control protocols footer strip */}
+        <div className="mt-6 rounded-xl border border-zinc-800 bg-gradient-to-r from-zinc-900/60 to-black p-5" data-testid="ledger-controls">
+          <div className="font-mono text-[10px] uppercase tracking-[0.3em] text-zinc-500 mb-3">
+            Control Protocols
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
+            <Control label="ÀSE Status" value="ACTIVE" color="emerald" />
+            <Control label="Mene · Tekel Audit" value="PENDING" color="amber" />
+            <Control label="Rosetta Protocol" value="42 LAWS OF MAAT" color="zinc" />
+            <Control label="Operational Mode" value="ACTIVE REST" color="zinc" />
+          </div>
+        </div>
+
+        <Quote light>
+          The chain proves the block. The Ledger proves the throne.
+        </Quote>
+      </Section>
+
       {/* Closing line */}
       <section className="mx-auto max-w-4xl px-6 sm:px-10 py-24 text-center" data-testid="manifesto-finale">
         <Globe size={32} className="mx-auto text-[#F5C518] mb-6" />
@@ -256,6 +340,41 @@ function Pillar({ icon, kicker, number, sub }) {
       </div>
       <div className="font-display font-black text-3xl text-white tracking-tighter">{number}</div>
       <div className="text-[11px] font-mono uppercase tracking-widest text-zinc-500 mt-1">{sub}</div>
+    </div>
+  );
+}
+
+function SealedCard({ label, testid, children }) {
+  return (
+    <div
+      className="rounded-xl border border-zinc-800 bg-gradient-to-br from-zinc-900/60 to-black p-5 relative overflow-hidden"
+      data-testid={testid}
+    >
+      <div className="absolute top-2 right-2 text-[9px] font-mono uppercase tracking-[0.32em] text-[#F5C518]/70">
+        Sealed
+      </div>
+      <div className="font-mono text-[10px] uppercase tracking-[0.32em] text-zinc-500 mb-3 border-b border-zinc-800 pb-2">
+        {label}
+      </div>
+      <div>{children}</div>
+    </div>
+  );
+}
+
+function Control({ label, value, color }) {
+  const colors = {
+    emerald: "text-emerald-400",
+    amber: "text-amber-400",
+    zinc: "text-zinc-200",
+  };
+  return (
+    <div>
+      <div className="text-[10px] font-mono uppercase tracking-widest text-zinc-500 mb-1">
+        {label}
+      </div>
+      <div className={`font-mono text-[12px] font-bold ${colors[color] || colors.zinc}`}>
+        {value}
+      </div>
     </div>
   );
 }

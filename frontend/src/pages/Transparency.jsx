@@ -50,6 +50,9 @@ export default function Transparency() {
             Sovereign Fintech · Public · On-Chain
           </span>
         </div>
+        <div className="text-[10px] font-mono uppercase tracking-[0.32em] text-zinc-500 mb-3" data-testid="suzerain-capacity">
+          Jurisdictional Intelligence Engine · Forensic Document Strategist · Procedural Architect
+        </div>
         <h1 className="font-display font-black text-5xl md:text-7xl tracking-tighter text-transparent bg-clip-text bg-gradient-to-b from-white to-zinc-600 mb-5">
           BANKING THE<br />UNBANKABLE
         </h1>
