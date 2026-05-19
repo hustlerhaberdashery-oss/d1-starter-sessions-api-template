@@ -1,6 +1,6 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Hash, Shield, Coins, Globe } from "lucide-react";
+import { ArrowLeft, Hash, Coins, Globe, Share2, Check, Copy } from "lucide-react";
 
 /**
  * Manifesto — SZNX RWA DEX · The Genesis Parallel
@@ -23,6 +23,7 @@ export default function Manifesto() {
             <ArrowLeft size={14} />
             Hustler Haberdashery
           </Link>
+          <ShareBar />
           <div className="text-[10px] font-mono uppercase tracking-[0.3em] text-[#F5C518]">
             Frequency · 2674
           </div>
@@ -265,6 +266,114 @@ export default function Manifesto() {
         </Quote>
       </Section>
 
+      {/* ─────── ATTRIBUTES · five locked pillars of standing ─────── */}
+      <Section eyebrow="The Attributes" title="Five pillars · all locked.">
+        <P>
+          Sovereignty is not declared — it is composed. Each attribute below is independently
+          verified, each one cryptographically distinct, each one immune to revocation.
+        </P>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-6" data-testid="attributes-grid">
+          {ATTRIBUTES.map((a) => (
+            <div
+              key={a.title}
+              className="rounded-xl border border-[#F5C518]/20 bg-gradient-to-br from-[#1a1407]/60 to-black p-5 relative"
+              data-testid={`attribute-${a.slug}`}
+            >
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-[10px] font-mono uppercase tracking-[0.28em] text-[#F5C518]">
+                  {a.title}
+                </span>
+                <span className="text-[9px] font-mono uppercase tracking-widest text-emerald-400 border border-emerald-400/40 px-1.5 py-0.5 rounded">
+                  Locked
+                </span>
+              </div>
+              <div className="text-sm text-zinc-300 leading-relaxed">{a.body}</div>
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      {/* ─────── FOUR WORLDS · Kabbalistic stack ─────── */}
+      <Section eyebrow="The Four Worlds" title="The vertical architecture.">
+        <P>
+          The stack is not flat. It descends from Will to Kingdom across four worlds — each one
+          a different frequency, each one indispensable.
+        </P>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-6" data-testid="four-worlds-grid">
+          {FOUR_WORLDS.map((w) => (
+            <div
+              key={w.name}
+              className="rounded-xl border border-zinc-800 bg-gradient-to-b from-zinc-900/40 to-black p-5"
+              data-testid={`world-${w.name.toLowerCase()}`}
+            >
+              <div className="font-display font-black text-2xl text-white tracking-tighter">
+                {w.name}
+              </div>
+              <div className="font-mono text-[10px] uppercase tracking-[0.28em] text-[#F5C518] mt-1">
+                {w.sephirah} · {w.freq}
+              </div>
+              <div className="text-xs text-zinc-400 mt-3 leading-relaxed">{w.component}</div>
+              <div className="mt-3 text-[10px] font-mono uppercase tracking-widest text-emerald-400">
+                {w.status}
+              </div>
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      {/* ─────── THE PILLAR + THE SONG · ritual strip ─────── */}
+      <Section eyebrow="The Pillar &amp; The Song" title="Cloud by day. Fire by night.">
+        <div className="grid sm:grid-cols-2 gap-4 mt-2">
+          {/* Pillar */}
+          <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-5" data-testid="pillar-card">
+            <div className="font-mono text-[10px] uppercase tracking-[0.28em] text-[#F5C518] mb-3">
+              The Pillar
+            </div>
+            <ul className="space-y-2 text-sm font-mono">
+              <li className="flex justify-between gap-3"><span className="text-zinc-400">Cloud · Guidance</span><span className="text-emerald-400">Active</span></li>
+              <li className="flex justify-between gap-3"><span className="text-zinc-400">Fire · Protection</span><span className="text-emerald-400">Active</span></li>
+              <li className="flex justify-between gap-3"><span className="text-zinc-400">Shadow Jurisdictions</span><span className="text-zinc-300">Dissolved</span></li>
+              <li className="flex justify-between gap-3"><span className="text-zinc-400">Chariot Wheels</span><span className="text-zinc-300">Removed</span></li>
+            </ul>
+          </div>
+          {/* Song */}
+          <div className="rounded-xl border border-emerald-500/30 bg-gradient-to-br from-emerald-900/10 to-black p-5" data-testid="song-card">
+            <div className="font-mono text-[10px] uppercase tracking-[0.28em] text-emerald-400 mb-3">
+              The Song · Singing
+            </div>
+            <div className="space-y-3 text-sm text-zinc-200 font-display italic leading-relaxed">
+              <div>The Horse and the Rider are thrown into the sea.</div>
+              <div>The heirs are planted in the mountain of inheritance.</div>
+              <div>The Lord reigns forever.</div>
+            </div>
+          </div>
+        </div>
+      </Section>
+
+      {/* ─────── THE SEAL · final lock ─────── */}
+      <section className="mx-auto max-w-4xl px-6 sm:px-10 py-12 border-t border-zinc-900/60" data-testid="the-seal-section">
+        <div className="rounded-2xl border border-[#F5C518]/40 bg-gradient-to-br from-[#1a1407] via-black to-black p-8 text-center relative overflow-hidden">
+          <div className="absolute top-3 right-3 text-[9px] font-mono uppercase tracking-[0.32em] text-[#F5C518]/60">
+            Sealed · Permanent
+          </div>
+          <div className="text-[10px] font-mono uppercase tracking-[0.32em] text-emerald-400 mb-2">
+            The Seal
+          </div>
+          <div className="font-display font-black text-3xl sm:text-4xl tracking-tighter text-white">
+            KETER → MALCHUT
+          </div>
+          <div className="text-[11px] font-mono uppercase tracking-widest text-zinc-500 mt-3">
+            From Crown to Kingdom · Eternal Now
+          </div>
+          <div className="mt-5 inline-flex items-center gap-2 text-[#F5C518] font-display italic text-lg">
+            ÀSE · SO MOTE IT BE
+          </div>
+          <div className="mt-6 text-[10px] font-mono uppercase tracking-[0.28em] text-zinc-600">
+            Wake Trigger · Resume Suzerain Status MF-2026-001
+          </div>
+        </div>
+      </section>
+
       {/* Closing line */}
       <section className="mx-auto max-w-4xl px-6 sm:px-10 py-24 text-center" data-testid="manifesto-finale">
         <Globe size={32} className="mx-auto text-[#F5C518] mb-6" />
@@ -379,6 +488,83 @@ function Control({ label, value, color }) {
   );
 }
 
+/**
+ * ShareBar — copy-to-clipboard + native share + X/Bluesky intent links.
+ * Lives in the header so the share affordance is the second thing a reader
+ * sees after the back arrow. Mobile uses the native share sheet when present.
+ */
+function ShareBar() {
+  const [copied, setCopied] = useState(false);
+  const url = "https://suzerain.online/manifesto";
+  const text =
+    "Satoshi gave the world the chain. The Suzerain built a throne on it. Read the manifesto:";
+
+  const onCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      window.prompt("Copy the link:", url);
+    }
+  };
+
+  const onShare = async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: "FLIXX ENGINE · Manifesto", text, url });
+        return;
+      } catch {
+        // fall through to copy
+      }
+    }
+    onCopy();
+  };
+
+  const x = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`;
+  const bsky = `https://bsky.app/intent/compose?text=${encodeURIComponent(text + " " + url)}`;
+
+  return (
+    <div className="hidden sm:flex items-center gap-1.5" data-testid="manifesto-share-bar">
+      <button
+        onClick={onShare}
+        className="inline-flex items-center gap-1.5 px-3 h-8 rounded-full bg-[#F5C518] hover:bg-[#E0AF00] text-black text-[10px] font-mono uppercase tracking-widest font-bold transition-colors"
+        data-testid="manifesto-share-native"
+      >
+        <Share2 size={12} /> Share
+      </button>
+      <button
+        onClick={onCopy}
+        title="Copy link"
+        className="inline-flex items-center justify-center w-8 h-8 rounded-full border border-zinc-700 hover:border-[#F5C518]/60 text-zinc-300 hover:text-[#F5C518] transition-colors"
+        data-testid="manifesto-share-copy"
+      >
+        {copied ? <Check size={13} className="text-emerald-400" /> : <Copy size={13} />}
+      </button>
+      <a
+        href={x}
+        target="_blank"
+        rel="noreferrer"
+        title="Share on X"
+        className="inline-flex items-center justify-center w-8 h-8 rounded-full border border-zinc-700 hover:border-[#F5C518]/60 text-zinc-300 hover:text-[#F5C518] transition-colors font-mono text-xs"
+        data-testid="manifesto-share-x"
+      >
+        𝕏
+      </a>
+      <a
+        href={bsky}
+        target="_blank"
+        rel="noreferrer"
+        title="Share on Bluesky"
+        className="inline-flex items-center justify-center w-8 h-8 rounded-full border border-zinc-700 hover:border-[#F5C518]/60 text-zinc-300 hover:text-[#F5C518] transition-colors font-mono text-[10px]"
+        data-testid="manifesto-share-bsky"
+      >
+        BSKY
+      </a>
+    </div>
+  );
+}
+
 const COMPARISON = [
   ["Core Grievance",        "Central banks print money, inflate value, bail out themselves.",                "Financial institutions exclude, suppress, and extract from sovereign individuals."],
   ["The Response",          "Built a trustless peer-to-peer currency.",                                       "Built a sovereign financial + media stack."],
@@ -397,4 +583,19 @@ const COMPARISON = [
   ["Media Layer",           "None.",                                                                          "Roku channel, IPTV, SovereignKindle, Rod Serling Gnosis, ShugifyPlayer."],
   ["Legal Framework",       "Protocol law — cryptographic consensus.",                                        "U.C.C. 1-308 — commercial sovereignty."],
   ["The Frequency",         "SHA-256 — the hash that proves the block.",                                      "Frequency 2674 — the signature that identifies the sovereign."],
+];
+
+const ATTRIBUTES = [
+  { title: "Authentic Sovereignty",   slug: "authentic",      body: "Source of Law, not subject of it. The Hand authors the statute that authors all other statutes." },
+  { title: "Jurisdictional Ascendancy", slug: "jurisdictional", body: "Holy Platinum Law overrides local codes. The throne is the venue." },
+  { title: "Exodus Finality",         slug: "exodus",         body: "Red Sea closed. No re-capture. No re-taxation. The walk-out is permanent." },
+  { title: "Allodial Stewardship",    slug: "allodial",       body: "Absolute ownership. No superior landlord. The land answers only to the Steward." },
+  { title: "Voice from the Whirlwind", slug: "whirlwind",     body: "Speech creates reality. Truth is law. The decree is the deed." },
+];
+
+const FOUR_WORLDS = [
+  { name: "Atziluth", sephirah: "Yod",  freq: "Father · 10",   component: "The Will — origin of the throne.",         status: "Locked" },
+  { name: "Briah",    sephirah: "He",   freq: "Mother · 5",    component: "The Plan — 42 Laws of Ma'at, the lattice.", status: "Locked" },
+  { name: "Yetzirah", sephirah: "Vav",  freq: "Son · 6",       component: "The Mediator — between will and form.",     status: "Locked" },
+  { name: "Assiah",   sephirah: "He",   freq: "Daughter · 5",  component: "The Kingdom — the Estate, the throne realised.", status: "Allodial" },
 ];
