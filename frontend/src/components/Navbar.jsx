@@ -30,6 +30,8 @@ export default function Navbar() {
           <a href="#iptv" className="text-[#B3B3B3] hover:text-white transition-colors" data-testid="nav-iptv">Live TV</a>
           <NavLink to="/cinema" className={({isActive}) => `hover:text-white transition-colors ${isActive ? "text-white" : "text-[#B3B3B3]"}`} data-testid="nav-cinema">Cinema</NavLink>
           <NavLink to="/manifesto" className={({isActive}) => `hover:text-white transition-colors ${isActive ? "text-[#F5C518]" : "text-[#B3B3B3]"}`} data-testid="nav-manifesto">Manifesto</NavLink>
+          <NavLink to="/cerebro" className={({isActive}) => `hover:text-white transition-colors ${isActive ? "text-[#F5C518]" : "text-[#B3B3B3]"}`} data-testid="nav-cerebro">Council</NavLink>
+          <NavLink to="/passages" className={({isActive}) => `hover:text-white transition-colors ${isActive ? "text-[#F5C518]" : "text-[#B3B3B3]"}`} data-testid="nav-passages">Gnosis</NavLink>
           <a href="#shop" className="text-[#B3B3B3] hover:text-white transition-colors" data-testid="nav-shop">Shop</a>
           <a href="#shugify" className="text-[#B3B3B3] hover:text-white transition-colors" data-testid="nav-shugify">Shugify</a>
           <a href="#watu" className="text-[#B3B3B3] hover:text-white transition-colors" data-testid="nav-watu">Plans</a>

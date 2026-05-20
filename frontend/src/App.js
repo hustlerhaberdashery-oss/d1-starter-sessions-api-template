@@ -23,6 +23,8 @@ import AdminAnorakDebug from "@/pages/AdminAnorakDebug";
 import TvGuide from "@/pages/TvGuide";
 import Cinema from "@/pages/Cinema";
 import Manifesto from "@/pages/Manifesto";
+import Cerebro from "@/pages/Cerebro";
+import Passages from "@/pages/Passages";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import SznxRadioPlayer from "@/components/SznxRadioPlayer";
 import { Toaster } from "@/components/ui/sonner";
@@ -56,6 +58,8 @@ export default function App() {
             <Route path="/tv-guide" element={<TvGuide />} />
             <Route path="/cinema" element={<Cinema />} />
             <Route path="/manifesto" element={<Manifesto />} />
+            <Route path="/cerebro" element={<Cerebro />} />
+            <Route path="/passages" element={<Passages />} />
           </Routes>
           <SznxRadioPlayer />
           <Toaster />

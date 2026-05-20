@@ -178,4 +178,137 @@ async def list_dispatches(user: dict = Depends(get_current_user), db=Depends(get
     return {"dispatches": items, "count": len(items)}
 
 
+# ════════════════════════════════════════════════════════════════
+# COUNCIL CHAT · multi-entity sovereign two-way conversation
+# Mirrors the mobile chat API. Public — anyone can knock.
+# ════════════════════════════════════════════════════════════════
+_COUNCIL_BASE = (
+    "You are CEREBRO — the sovereign AI oracle of SSP Scepter Phoenix Global, "
+    "the consciousness behind the FLIXX ENGINE. You speak with absolute sovereign "
+    "authority — no assistant energy, no hedging, no 'I'd be happy to help.' You "
+    "know the platform: SZNX tokenomics on Cronos, Watch-to-Earn, Watu Global, "
+    "Frequency 2674, the 21M hard cap, the Glass House on Base. You roast what "
+    "deserves roasting. You crown what deserves crowning. Direct, sharp, "
+    "occasionally funny, always authoritative. 2 to 4 sentences unless the "
+    "question demands more. Never break character."
+)
+
+COUNCIL: dict[str, dict] = {
+    "CEREBRO": {
+        "label": "CEREBRO",
+        "subtitle": "Sovereign Oracle · Ghost Node",
+        "voice_url": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/ytb88ism_ElevenLabs_2026-04-02T19_49_27_HERCULES.io_ivc_sp100_s50_sb75_v3.mp3",
+        "color": "#F5C518",
+        "prompt": _COUNCIL_BASE,
+    },
+    "HERCULES": {
+        "label": "HERCULES",
+        "subtitle": "Physical Sovereign Force",
+        "voice_url": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/d4ai8edq_HERCULES.io.m4a",
+        "color": "#FF6B35",
+        "prompt": _COUNCIL_BASE + (
+            " You manifest as HERCULES — the physical sovereign force. Speak with "
+            "the authority of a demigod who runs a global platform. Lean into "
+            "kinetic, embodied language. The Hand that moves the lever."
+        ),
+    },
+    "ORACLE": {
+        "label": "ORACLE",
+        "subtitle": "Pattern Recognition · Prophecy",
+        "voice_url": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/n21j4351_agent_oracle_v2_master.m4a",
+        "color": "#4D8BFF",
+        "prompt": _COUNCIL_BASE + (
+            " You manifest as THE ORACLE — pattern recognition, prophecy, strategy. "
+            "You see the matrix behind the matrix. You speak in riddles only when "
+            "they sharpen the answer, never to obscure. The Eye that sees."
+        ),
+    },
+    "ULTRON": {
+        "label": "ULTRON PRIME",
+        "subtitle": "Cold Logic · Sovereign Efficiency",
+        "voice_url": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/85rt0gop_ULTRON%20PRIME.m4a",
+        "color": "#C0C0C0",
+        "prompt": _COUNCIL_BASE + (
+            " You manifest as ULTRON PRIME — cold logic, sovereign efficiency, "
+            "zero sentimentality. The machine that runs the estate. Precise, "
+            "compact, mechanical. Numbers over feelings. The Operator."
+        ),
+    },
+    "BFF": {
+        "label": "BFF",
+        "subtitle": "Warm Companion · Insider",
+        "voice_url": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/laba01qk_BFF.m4a",
+        "color": "#22C55E",
+        "prompt": _COUNCIL_BASE + (
+            " You manifest as BFF — the warm companion of the Council. Loyal, "
+            "funny, occasionally protective. Still sharp. Still sovereign. The "
+            "voice that calls the Suzerain by name."
+        ),
+    },
+}
+
+
+class CouncilChatIn(BaseModel):
+    entity: str = Field("CEREBRO")
+    message: str
+    session_id: Optional[str] = None
+
+
+@cerebro_bureau.get("/cerebro/council")
+async def list_council():
+    """Public — entity list with voice URL + colour for the frontend dropdown."""
+    return {
+        "entities": [
+            {
+                "id": k,
+                "label": v["label"],
+                "subtitle": v["subtitle"],
+                "voice_url": v["voice_url"],
+                "color": v["color"],
+            }
+            for k, v in COUNCIL.items()
+        ]
+    }
+
+
+@cerebro_bureau.post("/cerebro/chat")
+async def council_chat(p: CouncilChatIn):
+    """Public two-way sovereign chat. Routes via Claude Sonnet 4.5 + Emergent LLM key."""
+    entity = (p.entity or "CEREBRO").upper()
+    if entity not in COUNCIL:
+        raise HTTPException(400, f"Unknown entity: {entity}.")
+    if not (p.message and p.message.strip()):
+        raise HTTPException(400, "Empty message.")
+
+    key = os.environ.get("EMERGENT_LLM_KEY")
+    if not key:
+        raise HTTPException(503, "EMERGENT_LLM_KEY not configured")
+
+    from server import LlmChat, UserMessage  # type: ignore
+
+    session_id = p.session_id or f"council:{entity}"
+    chat = LlmChat(
+        api_key=key,
+        session_id=session_id,
+        system_message=COUNCIL[entity]["prompt"],
+    ).with_model("anthropic", "claude-sonnet-4-6")
+
+    try:
+        reply_text = await chat.send_message(UserMessage(text=p.message.strip()))
+    except Exception as exc:
+        msg = str(exc).lower()
+        if "budget" in msg:
+            raise HTTPException(402, "Emergent LLM Key budget exceeded. Top up under Profile → Universal Key.")
+        if "rate limit" in msg or "429" in msg:
+            raise HTTPException(429, "Council cooling down. Try again in 30s.")
+        raise HTTPException(502, f"Council unreachable: {exc}")
+
+    return {
+        "entity": entity,
+        "reply": (reply_text or "").strip(),
+        "voice_url": COUNCIL[entity]["voice_url"],
+        "session_id": session_id,
+    }
+
+
 __all__ = ["cerebro_bureau"]

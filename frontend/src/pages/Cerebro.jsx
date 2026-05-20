@@ -1,0 +1,304 @@
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { ArrowLeft, Send, Mic, MicOff, Volume2, VolumeX, Loader2 } from "lucide-react";
+import { api } from "@/lib/api";
+
+/**
+ * /cerebro — Council Chat
+ *
+ * Five-entity sovereign dispatch. Each pick swaps system prompt + voice
+ * master. Web Speech API enables push-to-talk mic input. On reply, the
+ * matching voice master auto-plays so the panel feels alive.
+ */
+export default function Cerebro() {
+  const [entities, setEntities] = useState([]);
+  const [entity, setEntity] = useState("CEREBRO");
+  const [messages, setMessages] = useState([]); // {role,text,entity,voice_url}
+  const [draft, setDraft] = useState("");
+  const [sending, setSending] = useState(false);
+  const [listening, setListening] = useState(false);
+  const [muted, setMuted] = useState(false);
+  const [error, setError] = useState(null);
+  const audioRef = useRef(null);
+  const recogRef = useRef(null);
+  const scrollRef = useRef(null);
+
+  // Fetch entities once
+  useEffect(() => {
+    api
+      .get("/cerebro/council")
+      .then((r) => setEntities(r.data.entities || []))
+      .catch(() => setError("Council offline."));
+  }, []);
+
+  // Auto-scroll chat
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
+  }, [messages, sending]);
+
+  // Web Speech setup
+  useEffect(() => {
+    const SR =
+      typeof window !== "undefined" &&
+      (window.SpeechRecognition || window.webkitSpeechRecognition);
+    if (!SR) return;
+    const rec = new SR();
+    rec.continuous = false;
+    rec.interimResults = false;
+    rec.lang = "en-US";
+    rec.onresult = (e) => {
+      const text = Array.from(e.results).map((r) => r[0].transcript).join(" ").trim();
+      if (text) {
+        setDraft(text);
+        // Slight delay so user can see what was heard before send
+        setTimeout(() => sendMessage(text), 250);
+      }
+    };
+    rec.onend = () => setListening(false);
+    rec.onerror = () => setListening(false);
+    recogRef.current = rec;
+    return () => {
+      try {
+        rec.abort();
+      } catch {
+        /* noop */
+      }
+    };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const active = useMemo(
+    () => entities.find((e) => e.id === entity) || entities[0],
+    [entities, entity]
+  );
+
+  const speak = (url) => {
+    if (muted || !url || !audioRef.current) return;
+    try {
+      audioRef.current.src = url;
+      audioRef.current.play().catch(() => {});
+    } catch {
+      /* noop */
+    }
+  };
+
+  const sendMessage = async (rawText) => {
+    const text = (rawText ?? draft).trim();
+    if (!text || sending) return;
+    setError(null);
+    setDraft("");
+    setSending(true);
+    setMessages((m) => [...m, { role: "user", text }]);
+    try {
+      const r = await api.post("/cerebro/chat", { entity, message: text });
+      const reply = r.data;
+      setMessages((m) => [
+        ...m,
+        { role: "assistant", text: reply.reply, entity: reply.entity, voice_url: reply.voice_url },
+      ]);
+      speak(reply.voice_url);
+    } catch (err) {
+      const detail = err?.response?.data?.detail || "Council unreachable.";
+      setError(detail);
+      setMessages((m) => [...m, { role: "assistant", text: detail, entity: "SYSTEM" }]);
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const toggleListen = () => {
+    const rec = recogRef.current;
+    if (!rec) return;
+    if (listening) {
+      try {
+        rec.stop();
+      } catch {
+        /* noop */
+      }
+      setListening(false);
+    } else {
+      try {
+        rec.start();
+        setListening(true);
+      } catch {
+        setListening(false);
+      }
+    }
+  };
+
+  const onKey = (e) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[#050505] text-zinc-100 flex flex-col">
+      {/* Header */}
+      <div className="sticky top-0 z-30 backdrop-blur-xl bg-black/80 border-b border-white/10">
+        <div className="mx-auto max-w-4xl px-4 sm:px-8 h-14 flex items-center justify-between">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.25em] text-zinc-400 hover:text-white"
+            data-testid="cerebro-back"
+          >
+            <ArrowLeft size={14} />
+            Hustler Haberdashery
+          </Link>
+          <div className="font-display font-black uppercase tracking-[0.22em] text-[13px]" style={{ color: active?.color || "#F5C518" }}>
+            Council Chat
+          </div>
+          <button
+            onClick={() => setMuted((m) => !m)}
+            className="inline-flex items-center justify-center w-8 h-8 rounded-full border border-zinc-700 hover:border-[#F5C518]/60 text-zinc-300 hover:text-[#F5C518] transition-colors"
+            title={muted ? "Unmute" : "Mute"}
+            data-testid="cerebro-mute"
+          >
+            {muted ? <VolumeX size={14} /> : <Volume2 size={14} />}
+          </button>
+        </div>
+      </div>
+
+      {/* Entity picker */}
+      <div className="mx-auto max-w-4xl w-full px-4 sm:px-8 pt-6" data-testid="cerebro-entity-picker">
+        <div className="text-[10px] font-mono uppercase tracking-[0.3em] text-zinc-500 mb-2">
+          Select Council Seat
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {entities.map((e) => (
+            <button
+              key={e.id}
+              onClick={() => setEntity(e.id)}
+              className={`px-3 h-9 rounded-full text-[11px] font-mono uppercase tracking-widest font-bold border transition-colors ${
+                entity === e.id
+                  ? "bg-zinc-50 text-black border-transparent"
+                  : "bg-zinc-900/50 text-zinc-300 border-zinc-700 hover:border-zinc-400"
+              }`}
+              style={entity === e.id ? { backgroundColor: e.color, color: "#000" } : {}}
+              data-testid={`cerebro-entity-${e.id}`}
+            >
+              {e.label}
+            </button>
+          ))}
+        </div>
+        {active && (
+          <div className="mt-2 text-xs text-zinc-500 font-mono">
+            <span style={{ color: active.color }}>●</span> {active.subtitle}
+          </div>
+        )}
+      </div>
+
+      {/* Chat scroll */}
+      <div
+        ref={scrollRef}
+        className="flex-1 mx-auto max-w-4xl w-full px-4 sm:px-8 py-6 overflow-y-auto"
+        data-testid="cerebro-chat-scroll"
+      >
+        {messages.length === 0 && !sending && (
+          <div className="text-center py-20" data-testid="cerebro-empty">
+            <div className="font-display font-black text-3xl sm:text-4xl text-white tracking-tighter mb-3">
+              The Council awaits.
+            </div>
+            <div className="text-sm text-zinc-500">
+              Pick a seat above. Type, or press the mic to speak. The Council answers in voice.
+            </div>
+          </div>
+        )}
+        <div className="space-y-3">
+          {messages.map((m, i) => (
+            <Bubble key={i} m={m} entity={active} onSpeak={speak} muted={muted} />
+          ))}
+          {sending && (
+            <div className="flex items-center gap-2 text-zinc-500 text-sm font-mono px-2" data-testid="cerebro-thinking">
+              <Loader2 size={14} className="animate-spin" />
+              {active?.label} is forming a reply…
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Composer */}
+      <div className="sticky bottom-0 bg-gradient-to-t from-black via-black/95 to-transparent pt-6 pb-5">
+        <div className="mx-auto max-w-4xl px-4 sm:px-8">
+          {error && (
+            <div className="mb-2 text-xs font-mono text-red-400" data-testid="cerebro-error">
+              {error}
+            </div>
+          )}
+          <div className="flex items-end gap-2 rounded-xl border border-zinc-800 bg-zinc-900/60 backdrop-blur p-2">
+            <button
+              onClick={toggleListen}
+              disabled={!recogRef.current}
+              className={`flex-shrink-0 w-10 h-10 rounded-lg flex items-center justify-center transition-colors ${
+                listening
+                  ? "bg-red-500 text-white animate-pulse"
+                  : "bg-zinc-800 text-zinc-300 hover:bg-zinc-700 disabled:opacity-30 disabled:cursor-not-allowed"
+              }`}
+              title={recogRef.current ? "Push to talk" : "Mic not supported"}
+              data-testid="cerebro-mic"
+            >
+              {listening ? <MicOff size={16} /> : <Mic size={16} />}
+            </button>
+            <textarea
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              onKeyDown={onKey}
+              placeholder={`Address ${active?.label || "the Council"}…`}
+              rows={1}
+              className="flex-1 bg-transparent resize-none outline-none text-sm placeholder-zinc-500 py-2 px-1 max-h-32"
+              data-testid="cerebro-input"
+            />
+            <button
+              onClick={() => sendMessage()}
+              disabled={!draft.trim() || sending}
+              className="flex-shrink-0 w-10 h-10 rounded-lg flex items-center justify-center transition-colors disabled:opacity-30"
+              style={{ backgroundColor: active?.color || "#F5C518", color: "#000" }}
+              data-testid="cerebro-send"
+            >
+              <Send size={16} />
+            </button>
+          </div>
+          <div className="mt-2 text-[10px] font-mono text-zinc-600 text-center">
+            Voice: Claude Sonnet 4.5 via Emergent LLM · Voice masters · ElevenLabs · Frequency 2674
+          </div>
+        </div>
+      </div>
+
+      {/* hidden audio element */}
+      <audio ref={audioRef} preload="none" className="hidden" data-testid="cerebro-audio" />
+    </div>
+  );
+}
+
+function Bubble({ m, entity, onSpeak, muted }) {
+  const isUser = m.role === "user";
+  const color = entity?.color || "#F5C518";
+  return (
+    <div className={`flex ${isUser ? "justify-end" : "justify-start"}`}>
+      <div
+        className={`max-w-[80%] rounded-2xl px-4 py-3 ${
+          isUser ? "bg-zinc-800 text-zinc-100" : "bg-zinc-900/80 border border-zinc-800"
+        }`}
+        data-testid={`cerebro-bubble-${m.role}`}
+      >
+        {!isUser && (
+          <div className="flex items-center justify-between gap-3 mb-1">
+            <div className="text-[10px] font-mono uppercase tracking-widest font-bold" style={{ color }}>
+              {m.entity || entity?.label}
+            </div>
+            {m.voice_url && !muted && (
+              <button
+                onClick={() => onSpeak(m.voice_url)}
+                className="text-[9px] font-mono uppercase tracking-widest text-zinc-500 hover:text-white inline-flex items-center gap-1"
+                title="Replay voice"
+              >
+                <Volume2 size={10} /> Play
+              </button>
+            )}
+          </div>
+        )}
+        <div className="text-sm leading-relaxed whitespace-pre-wrap">{m.text}</div>
+      </div>
+    </div>
+  );
+}
