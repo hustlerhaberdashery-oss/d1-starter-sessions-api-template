@@ -6,7 +6,7 @@ import SovereignSeal from "@/components/SovereignSeal";
 import LandingT1000Ribbon from "@/components/LandingT1000Ribbon";
 import SimulcastRibbon from "@/components/SimulcastRibbon";
 import HeroLiveBackdrop from "@/components/HeroLiveBackdrop";
-import CastGrid from "@/components/CastGrid";
+import ShugifyGrid from "@/components/ShugifyGrid";
 import UsdcBaseCheckoutModal from "@/components/UsdcBaseCheckoutModal";
 import { api } from "@/lib/api";
 import {
@@ -394,10 +394,8 @@ export default function Landing() {
         )}
       </Section>
 
-      {/* ──────────────── THE CAST ──────────────── */}
-      <CastGrid />
-
-      {/* ──────────────── SHUGIFY · removed per Suzerain decree (Trinity hero owns the music spotlight now) ──────────────── */}
+      {/* ──────────────── SHUGIFY · CATALOG GRID (replaces legacy Cast section) ──────────────── */}
+      <ShugifyGrid />
 
       {/* ──────────────── WATU PAY RAILS ──────────────── */}
       {tiers && (

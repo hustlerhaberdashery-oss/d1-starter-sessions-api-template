@@ -28,6 +28,7 @@ import Manifesto from "@/pages/Manifesto";
 import Cerebro from "@/pages/Cerebro";
 import Passages from "@/pages/Passages";
 import ProtectedRoute from "@/components/ProtectedRoute";
+import ScrollToHash from "@/components/ScrollToHash";
 import SznxRadioPlayer from "@/components/SznxRadioPlayer";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -36,6 +37,7 @@ export default function App() {
     <div className="App">
       <AuthProvider>
         <BrowserRouter>
+          <ScrollToHash />
           <Routes>
             <Route path="/" element={<Landing />} />
             <Route path="/trial" element={<Trial />} />

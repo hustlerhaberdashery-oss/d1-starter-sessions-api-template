@@ -36,9 +36,9 @@ export default function Navbar() {
           {isAdmin && (
             <NavLink to="/admin/treasury" className={({isActive}) => `hover:text-white transition-colors ${isActive ? "text-emerald-400" : "text-emerald-500/80"}`} data-testid="nav-treasury">Treasury</NavLink>
           )}
-          <a href="#shop" className="text-[#B3B3B3] hover:text-white transition-colors" data-testid="nav-shop">Shop</a>
-          <a href="#shugify" className="text-[#B3B3B3] hover:text-white transition-colors" data-testid="nav-shugify">Shugify</a>
-          <a href="#watu" className="text-[#B3B3B3] hover:text-white transition-colors" data-testid="nav-watu">Plans</a>
+          <a href="/#shop" className="text-[#B3B3B3] hover:text-white transition-colors" data-testid="nav-shop">Shop</a>
+          <a href="/#shugify" className="text-[#B3B3B3] hover:text-white transition-colors" data-testid="nav-shugify">Shugify</a>
+          <a href="/#watu" className="text-[#B3B3B3] hover:text-white transition-colors" data-testid="nav-watu">Plans</a>
         </nav>
 
         <div className="flex items-center gap-3">
