@@ -88,7 +88,7 @@ export default function MuurUniversity() {
       </section>
 
       {/* Grades grid */}
-      <section className="mx-auto max-w-6xl px-4 sm:px-8 pb-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-4" data-testid="muur-grades">
+      <section className="mx-auto max-w-6xl px-4 sm:px-8 pb-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-4" data-testid="muur-grades">
         {GRADES.map((g) => (
           <div
             key={g.n}
@@ -112,6 +112,43 @@ export default function MuurUniversity() {
             </div>
           </div>
         ))}
+      </section>
+
+      {/* Doctrinal study reference card — public, lore-only (no PII, no instrument language) */}
+      <section className="mx-auto max-w-6xl px-4 sm:px-8 pb-12" data-testid="muur-doctrinal">
+        <div className="flex items-baseline justify-between mb-3 border-b border-zinc-800 pb-2">
+          <h2 className="font-mono text-xs uppercase tracking-[0.3em] text-zinc-400 flex items-center gap-2">
+            <Scroll size={12} /> Doctrinal Study · Restricted Reading
+          </h2>
+          <span className="text-[10px] font-mono text-zinc-600">For the curriculum, not for filing</span>
+        </div>
+        <div className="rounded-2xl border border-[#F5C518]/30 bg-gradient-to-br from-[#F5C518]/5 via-black to-black p-6 sm:p-8">
+          <div className="text-[10px] font-mono uppercase tracking-[0.3em] text-[#F5C518] mb-2">
+            Postscript to Grade 3 · The Estate
+          </div>
+          <h3 className="font-display font-black text-2xl sm:text-3xl tracking-tighter text-white">
+            Transfer of Inheritance · Reversion of Estate
+          </h3>
+          <p className="mt-3 text-sm text-zinc-400 leading-relaxed max-w-3xl">
+            Allegorical study of the inheritance instrument as a doctrinal artifact: how
+            ancestral title, allodial claim, and the cestui que vie trust resolve in the
+            curriculum's frame. This is a reading exercise — <strong className="text-zinc-200">
+            not legal advice, not a filing template, and not a model instrument</strong>.
+            Sovereign-citizen legal theories are repeatedly rejected by US federal and
+            state courts; engage doctrine for self-understanding, retain licensed counsel
+            for any real-world filing.
+          </p>
+          <div className="mt-5 flex flex-wrap gap-2">
+            <span className="inline-flex items-center h-7 px-3 rounded-full border border-zinc-700 text-[10px] font-mono uppercase tracking-widest text-zinc-400">Allodial Title</span>
+            <span className="inline-flex items-center h-7 px-3 rounded-full border border-zinc-700 text-[10px] font-mono uppercase tracking-widest text-zinc-400">Cestui Que Vie</span>
+            <span className="inline-flex items-center h-7 px-3 rounded-full border border-zinc-700 text-[10px] font-mono uppercase tracking-widest text-zinc-400">Hereditaments</span>
+            <span className="inline-flex items-center h-7 px-3 rounded-full border border-zinc-700 text-[10px] font-mono uppercase tracking-widest text-zinc-400">Paramount Title</span>
+            <span className="inline-flex items-center h-7 px-3 rounded-full border border-zinc-700 text-[10px] font-mono uppercase tracking-widest text-zinc-400">Reservation of Rights</span>
+          </div>
+          <p className="mt-5 text-[10px] font-mono uppercase tracking-[0.25em] text-zinc-600">
+            Disclaimer: allegorical curriculum · UCC references are educational, not operative.
+          </p>
+        </div>
       </section>
 
       {/* GodzGun premium card — visual badge, NOT a payment instrument */}

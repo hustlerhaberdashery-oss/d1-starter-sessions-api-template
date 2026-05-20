@@ -25,6 +25,7 @@ import EffectProtocol from "@/pages/EffectProtocol";
 import EarnEngine from "@/pages/EarnEngine";
 import MuurUniversity from "@/pages/MuurUniversity";
 import SovereignKindle from "@/pages/SovereignKindle";
+import AdminEstateArchive from "@/pages/AdminEstateArchive";
 import TvGuide from "@/pages/TvGuide";
 import Cinema from "@/pages/Cinema";
 import Manifesto from "@/pages/Manifesto";
@@ -62,6 +63,7 @@ export default function App() {
               <Route path="/admin/funnel" element={<AdminFunnel />} />
               <Route path="/admin/anorak-debug" element={<AdminAnorakDebug />} />
               <Route path="/admin/treasury" element={<AdminTreasury />} />
+              <Route path="/admin/estate-archive" element={<AdminEstateArchive />} />
             </Route>
             <Route path="/tv-guide" element={<TvGuide />} />
             <Route path="/cinema" element={<Cinema />} />

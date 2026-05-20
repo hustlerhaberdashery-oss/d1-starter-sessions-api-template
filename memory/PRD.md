@@ -77,6 +77,32 @@ funnel routing all visitors through a single trial gateway.
   - **Shugify replaces the Cast** on Landing: new `<ShugifyGrid />`
     component pulls 36 tracks from `/api/content/shugify` and renders a
     color-tinted album-tile grid where `<CastGrid />` used to live.
+  - **Three new public routes**: `/earn-engine` (live W2E dashboard with
+    passive 10-min watch-ping while open), `/muur-university` (6-grade
+    cipher-gated curriculum), `/sovereign-kindle` (Banned Book Protocol
+    with 8 public-domain works + 4-narrator picker).
+  - **SZNX positioning tagline** on Landing hero: "Swap · Stream · Shop ·
+    one SZNX".
+  - **Navbar dense-loaded** with Kindle / Muur U / Earn links.
+
+- **Iteration 22 (20 May 2026)**:
+  - **`/admin/estate-archive`** (admin-gated) — private viewer for the Transfer
+    of Inheritance & Reversion of Estate PDF. Collapsed by default with a
+    red PII warning banner; iframe loads on explicit Reveal click. Never
+    linked from public navigation.
+  - **`/muur-university` Doctrinal Study card** — public allegorical study
+    of inheritance / allodial doctrine. Strips notary names, addresses,
+    commission numbers. Includes plain-language disclaimer that sovereign-
+    citizen theory is rejected by US courts.
+  - **HERCULES** added as a 5th narrator on `/sovereign-kindle` with the
+    canonical `azq44l2n_HERCULES.io.m4a` voice master wired in. Selecting
+    HERCULES exposes a "Preview voice" button that plays the master.
+  - Compliance hold (continued): declined to expose the PDF on any public
+    surface; declined to ship the sovereign-citizen routing logic from the
+    HERCULES agent JSON — only the voice master was integrated.
+  - **Shugify replaces the Cast** on Landing: new `<ShugifyGrid />`
+    component pulls 36 tracks from `/api/content/shugify` and renders a
+    color-tinted album-tile grid where `<CastGrid />` used to live.
   - **Three new public routes**:
     - `/earn-engine` — live W2E dashboard. Authed users get a live SZNX
       balance + daily-cap progress bar polled every 12s and an automatic

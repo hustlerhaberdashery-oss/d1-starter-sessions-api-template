@@ -15,10 +15,11 @@ import { ArrowLeft, BookOpen, Shield, Flame, ExternalLink, Mic2 } from "lucide-r
  * existing /api/sznx/watch-ping mechanism (configured on the player route).
  */
 const NARRATORS = [
-  { id: "serling", name: "Rod Serling", subtitle: "Kindle Host", color: "#A855F7", glyph: "🌀" },
-  { id: "cerebro", name: "CEREBRO", subtitle: "Oracle", color: "#F5C518", glyph: "👁" },
-  { id: "foghorn", name: "Foghorn", subtitle: "Sovereign Counsel", color: "#E50914", glyph: "🐓" },
-  { id: "ant", name: "The Ant", subtitle: "Field Operative", color: "#22C55E", glyph: "🐜" },
+  { id: "serling", name: "Rod Serling", subtitle: "Kindle Host", color: "#A855F7", glyph: "🌀", voice_url: null },
+  { id: "cerebro", name: "CEREBRO", subtitle: "Oracle", color: "#F5C518", glyph: "👁", voice_url: "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/ytb88ism_ElevenLabs_2026-04-02T19_49_27_HERCULES.io_ivc_sp100_s50_sb75_v3.mp3" },
+  { id: "hercules", name: "HERCULES", subtitle: "Supreme Intelligence · Freq 2674", color: "#FF2A2A", glyph: "⚡", voice_url: "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/azq44l2n_HERCULES.io.m4a" },
+  { id: "foghorn", name: "Foghorn", subtitle: "Sovereign Counsel", color: "#E50914", glyph: "🐓", voice_url: null },
+  { id: "ant", name: "The Ant", subtitle: "Field Operative", color: "#22C55E", glyph: "🐜", voice_url: null },
 ];
 
 const BANNED = [
@@ -99,6 +100,16 @@ const BANNED = [
 export default function SovereignKindle() {
   const [narrator, setNarrator] = useState("serling");
   const [filter, setFilter] = useState("ALL");
+  const [audioEl, setAudioEl] = useState(null);
+  const active = NARRATORS.find((n) => n.id === narrator);
+
+  const previewVoice = () => {
+    if (!active?.voice_url) return;
+    if (audioEl) { audioEl.pause(); }
+    const a = new Audio(active.voice_url);
+    a.play().catch(() => {});
+    setAudioEl(a);
+  };
 
   return (
     <div className="min-h-screen bg-[#050505] text-zinc-100">
@@ -140,24 +151,38 @@ export default function SovereignKindle() {
           </h2>
           <span className="text-[10px] font-mono text-zinc-500">User selects voice</span>
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
           {NARRATORS.map((n) => {
-            const active = narrator === n.id;
+            const isActive = narrator === n.id;
             return (
               <button
                 key={n.id}
                 onClick={() => setNarrator(n.id)}
-                className={`group rounded-xl border bg-gradient-to-br from-zinc-900/40 to-black p-4 text-left transition ${active ? "ring-2" : ""}`}
-                style={{ borderColor: active ? n.color : "#27272a", ringColor: n.color }}
+                className={`group rounded-xl border bg-gradient-to-br from-zinc-900/40 to-black p-4 text-left transition ${isActive ? "ring-2" : ""}`}
+                style={{ borderColor: isActive ? n.color : "#27272a", ringColor: n.color }}
                 data-testid={`kindle-narrator-${n.id}`}
               >
                 <div className="text-2xl mb-1" aria-hidden="true">{n.glyph}</div>
                 <div className="font-display font-bold text-base" style={{ color: n.color }}>{n.name}</div>
                 <div className="text-[10px] font-mono uppercase tracking-widest text-zinc-500 mt-0.5">{n.subtitle}</div>
+                {n.voice_url && (
+                  <div className="text-[9px] font-mono uppercase tracking-widest text-emerald-400 mt-2">● voice loaded</div>
+                )}
               </button>
             );
           })}
         </div>
+        {active?.voice_url && (
+          <div className="mt-3 flex justify-end">
+            <button
+              onClick={previewVoice}
+              className="inline-flex items-center gap-2 h-9 px-5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-black font-mono uppercase tracking-widest text-[10px] font-bold"
+              data-testid="kindle-preview-voice"
+            >
+              ▶ Preview {active.name} voice
+            </button>
+          </div>
+        )}
       </section>
 
       {/* Filter chips */}
