@@ -231,19 +231,22 @@ async def wise_webhook(request: Request, db: AsyncIOMotorDatabase = Depends(get_
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
 
-    # Idempotent — same event id is not double-recorded
+    # Idempotent — same event id is not double-recorded.
+    # `inserted` flag drives downstream ledger mirroring so replays don't double-credit.
+    inserted = False
     try:
-        await db.wise_events.update_one(
+        result = await db.wise_events.update_one(
             {"event_id": doc["event_id"]},
             {"$setOnInsert": doc},
             upsert=True,
         )
+        inserted = result.upserted_id is not None
     except Exception as exc:
         log.error("wise webhook persist failed: %s", exc)
         raise HTTPException(500, "Persist failure")
 
-    # If event represents a credit, also mirror to the sznx_ledger as a treasury inflow
-    if state in ("INCOMING_PAYMENT_WAITING", "COMPLETED", "OUTGOING_PAYMENT_SENT") and amount and currency == "USD":
+    # Mirror credit to sznx_ledger ONLY on first ingest of this event_id.
+    if inserted and state in ("INCOMING_PAYMENT_WAITING", "COMPLETED", "OUTGOING_PAYMENT_SENT") and amount and currency == "USD":
         try:
             await db.sznx_ledger.insert_one({
                 "kind": "treasury.wise_inflow",

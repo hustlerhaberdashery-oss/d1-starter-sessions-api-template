@@ -53,6 +53,23 @@ funnel routing all visitors through a single trial gateway.
     sovereign-worker that was hard-503'ing all traffic
   - Replaced "27 channels" lie with dynamic count on Landing
 
+- **Iteration 20 (20 May 2026)**:
+  - **Wise treasury wired end-to-end**: `/admin/treasury` page routed (admin-
+    gated), Navbar shows Treasury link for admins, all four endpoints
+    smoke-tested live (`/wise/profiles`, `/balances`, `/activities`,
+    `/treasury/summary`) returning real data — 2 sovereign profiles + 10
+    standard balances visible.
+  - **Webhook idempotency hardened**: `POST /api/wise/webhook` now uses
+    `result.upserted_id` to detect first-ingest and only mirrors to
+    `sznx_ledger` on initial ingest (replays no longer double-credit).
+    Verified with curl replay test.
+  - **Effect Trading Protocol mirror**: new `/effect-protocol` page +
+    `routers/effect.py` (`/effect/state`, `/effect/pools`) — read-only
+    proxy that polls Ghost Node `${ORACLE_BASE}/effect/state`. Renders
+    "Awaiting Ghost Node" fallback when ORACLE_BASE is unset, with a
+    documented placeholder pool list (SZN/USDC · SZN/ETH · SZN/SZNX).
+  - Navbar role-aware: Treasury link only visible to `role=admin`.
+
 ## Files Touched (this session)
 - `/app/backend/server.py` — added Sovereign Cinema endpoint + cache,
   hardened admin seed, expanded Shugify catalog, IPTV channel pruning
@@ -87,16 +104,22 @@ See `/app/memory/test_credentials.md`
   origin Mac needs Jellyfin running on whichever port (8082/8096/9086 disputed);
   once `curl https://vault.thehustlerhaberdashery.com/System/Info/Public`
   returns JSON, drop URL+API key into backend/.env
-- ElevenLabs CEREBRO Voice key
-- Resend (Haberdashery magic-link email) key
-- Wise API token + webhook secret for treasury auto-ingest
+- ElevenLabs CEREBRO Voice key (graceful degrade today)
+- Resend (Haberdashery magic-link email) key (graceful degrade today)
+- Configure `WISE_WEBHOOK_SECRET` in backend/.env and register the webhook
+  endpoint with Wise (`https://flixx-engine.preview.emergentagent.com/api/wise/webhook`)
+- Configure `ORACLE_BASE` in backend/.env to flip `/effect-protocol` from
+  fallback into live Ghost Node polling
 
 ### P2
-- Private `/admin/treasury` console (AUM, wallet ledger, Effect Trading)
+- Private `/admin/treasury` console — **DONE** (Wise live read + webhook ingest)
+- `/effect-protocol` read-only DEX mirror — **DONE** (awaiting Ghost Node)
 - Survive the Summer album master MP3 → wire to track `hh11`
 - The First Annual Binge TV Awards full 1080p master (currently backstage clip)
 - EC2 RTMP ingest for custom Simulcast
 - Refactor remaining server.py logic into more routers
+- `/vault` admin page once local Jellyfin tunnel unblocks (separate from pod —
+  user's Mac firewall/IPv6 issue)
 
 ### P3 / Future
 - Cloudflare Worker proper patch (path-filter `/api/*` pass-through

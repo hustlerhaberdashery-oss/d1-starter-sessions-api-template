@@ -10,6 +10,7 @@ export default function Navbar() {
   const { user, logout } = useAuth();
   const nav = useNavigate();
   const authed = user && user !== false;
+  const isAdmin = authed && (user?.role || "").toLowerCase() === "admin";
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-white/5 backdrop-blur-xl bg-black/80" data-testid="app-navbar">
@@ -32,6 +33,9 @@ export default function Navbar() {
           <NavLink to="/manifesto" className={({isActive}) => `hover:text-white transition-colors ${isActive ? "text-[#F5C518]" : "text-[#B3B3B3]"}`} data-testid="nav-manifesto">Manifesto</NavLink>
           <NavLink to="/cerebro" className={({isActive}) => `hover:text-white transition-colors ${isActive ? "text-[#F5C518]" : "text-[#B3B3B3]"}`} data-testid="nav-cerebro">Council</NavLink>
           <NavLink to="/passages" className={({isActive}) => `hover:text-white transition-colors ${isActive ? "text-[#F5C518]" : "text-[#B3B3B3]"}`} data-testid="nav-passages">Gnosis</NavLink>
+          {isAdmin && (
+            <NavLink to="/admin/treasury" className={({isActive}) => `hover:text-white transition-colors ${isActive ? "text-emerald-400" : "text-emerald-500/80"}`} data-testid="nav-treasury">Treasury</NavLink>
+          )}
           <a href="#shop" className="text-[#B3B3B3] hover:text-white transition-colors" data-testid="nav-shop">Shop</a>
           <a href="#shugify" className="text-[#B3B3B3] hover:text-white transition-colors" data-testid="nav-shugify">Shugify</a>
           <a href="#watu" className="text-[#B3B3B3] hover:text-white transition-colors" data-testid="nav-watu">Plans</a>

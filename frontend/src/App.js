@@ -20,6 +20,8 @@ import AdminMagicLinks from "@/pages/AdminMagicLinks";
 import AdminQR from "@/pages/AdminQR";
 import AdminFunnel from "@/pages/AdminFunnel";
 import AdminAnorakDebug from "@/pages/AdminAnorakDebug";
+import AdminTreasury from "@/pages/AdminTreasury";
+import EffectProtocol from "@/pages/EffectProtocol";
 import TvGuide from "@/pages/TvGuide";
 import Cinema from "@/pages/Cinema";
 import Manifesto from "@/pages/Manifesto";
@@ -54,12 +56,14 @@ export default function App() {
               <Route path="/admin/qr" element={<AdminQR />} />
               <Route path="/admin/funnel" element={<AdminFunnel />} />
               <Route path="/admin/anorak-debug" element={<AdminAnorakDebug />} />
+              <Route path="/admin/treasury" element={<AdminTreasury />} />
             </Route>
             <Route path="/tv-guide" element={<TvGuide />} />
             <Route path="/cinema" element={<Cinema />} />
             <Route path="/manifesto" element={<Manifesto />} />
             <Route path="/cerebro" element={<Cerebro />} />
             <Route path="/passages" element={<Passages />} />
+            <Route path="/effect-protocol" element={<EffectProtocol />} />
           </Routes>
           <SznxRadioPlayer />
           <Toaster />
