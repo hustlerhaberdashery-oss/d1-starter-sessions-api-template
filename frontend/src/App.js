@@ -22,6 +22,9 @@ import AdminFunnel from "@/pages/AdminFunnel";
 import AdminAnorakDebug from "@/pages/AdminAnorakDebug";
 import AdminTreasury from "@/pages/AdminTreasury";
 import EffectProtocol from "@/pages/EffectProtocol";
+import EarnEngine from "@/pages/EarnEngine";
+import MuurUniversity from "@/pages/MuurUniversity";
+import SovereignKindle from "@/pages/SovereignKindle";
 import TvGuide from "@/pages/TvGuide";
 import Cinema from "@/pages/Cinema";
 import Manifesto from "@/pages/Manifesto";
@@ -66,6 +69,9 @@ export default function App() {
             <Route path="/cerebro" element={<Cerebro />} />
             <Route path="/passages" element={<Passages />} />
             <Route path="/effect-protocol" element={<EffectProtocol />} />
+            <Route path="/earn-engine" element={<EarnEngine />} />
+            <Route path="/muur-university" element={<MuurUniversity />} />
+            <Route path="/sovereign-kindle" element={<SovereignKindle />} />
           </Routes>
           <SznxRadioPlayer />
           <Toaster />

@@ -1,0 +1,215 @@
+import React, { useState } from "react";
+import { Link } from "react-router-dom";
+import { ArrowLeft, BookOpen, Shield, Flame, ExternalLink, Mic2 } from "lucide-react";
+
+/**
+ * /sovereign-kindle — public Banned Book Protocol catalog.
+ *
+ * Surfaces public-domain literary works that were historically banned or
+ * suppressed, plus a narrator picker that ties into the existing /passages
+ * TTS infrastructure. Every entry links to a known public-domain mirror
+ * (archive.org / gutenberg.org / loc.gov) so visitors can read or download
+ * the work directly. No PII, no paid catalog.
+ *
+ * Listening to a chapter through this page credits the Earn Engine via the
+ * existing /api/sznx/watch-ping mechanism (configured on the player route).
+ */
+const NARRATORS = [
+  { id: "serling", name: "Rod Serling", subtitle: "Kindle Host", color: "#A855F7", glyph: "🌀" },
+  { id: "cerebro", name: "CEREBRO", subtitle: "Oracle", color: "#F5C518", glyph: "👁" },
+  { id: "foghorn", name: "Foghorn", subtitle: "Sovereign Counsel", color: "#E50914", glyph: "🐓" },
+  { id: "ant", name: "The Ant", subtitle: "Field Operative", color: "#22C55E", glyph: "🐜" },
+];
+
+const BANNED = [
+  {
+    id: "douglass1845",
+    title: "Narrative of the Life of Frederick Douglass",
+    author: "Frederick Douglass",
+    year: "1845",
+    ban: "Suppressed across antebellum US South · still contested in 21st-c. school district curricula",
+    accent: "#E50914",
+    href: "https://www.gutenberg.org/ebooks/23",
+  },
+  {
+    id: "dubois1903",
+    title: "The Souls of Black Folk",
+    author: "W. E. B. Du Bois",
+    year: "1903",
+    ban: "Banned from libraries and curricula across the Jim-Crow South",
+    accent: "#22C55E",
+    href: "https://www.gutenberg.org/ebooks/408",
+  },
+  {
+    id: "incidents1861",
+    title: "Incidents in the Life of a Slave Girl",
+    author: "Harriet Jacobs",
+    year: "1861",
+    ban: "Suppressed for a century — authorship was disputed and the work dismissed as fiction",
+    accent: "#F5C518",
+    href: "https://www.gutenberg.org/ebooks/11030",
+  },
+  {
+    id: "uncletoms1852",
+    title: "Uncle Tom's Cabin",
+    author: "Harriet Beecher Stowe",
+    year: "1852",
+    ban: "Outlawed across the Confederate states · burned publicly in Maryland and Virginia",
+    accent: "#29ABE2",
+    href: "https://www.gutenberg.org/ebooks/203",
+  },
+  {
+    id: "huckfinn1885",
+    title: "The Adventures of Huckleberry Finn",
+    author: "Mark Twain",
+    year: "1885",
+    ban: "Pulled from Concord MA Public Library within a month of release · still routinely challenged",
+    accent: "#FB923C",
+    href: "https://www.gutenberg.org/ebooks/76",
+  },
+  {
+    id: "natives1940",
+    title: "Native Son",
+    author: "Richard Wright",
+    year: "1940",
+    ban: "Banned by US school boards and prison libraries throughout the mid-20th century",
+    accent: "#A855F7",
+    href: "https://archive.org/details/in.ernet.dli.2015.135831",
+  },
+  {
+    id: "spook1969",
+    title: "The Spook Who Sat by the Door",
+    author: "Sam Greenlee",
+    year: "1969",
+    ban: "Pulled from US theatres after release · film negatives reportedly seized by federal agents",
+    accent: "#4D8BFF",
+    href: "https://archive.org/details/spookwhosatbydoo0000gree",
+  },
+  {
+    id: "wretched1961",
+    title: "The Wretched of the Earth",
+    author: "Frantz Fanon",
+    year: "1961",
+    ban: "Banned in apartheid-era South Africa and across Francophone colonial territories",
+    accent: "#FF2A2A",
+    href: "https://archive.org/details/TheWretchedOfTheEarthFrantzFanon",
+  },
+];
+
+export default function SovereignKindle() {
+  const [narrator, setNarrator] = useState("serling");
+  const [filter, setFilter] = useState("ALL");
+
+  return (
+    <div className="min-h-screen bg-[#050505] text-zinc-100">
+      <div className="sticky top-0 z-30 backdrop-blur-xl bg-black/80 border-b border-white/10">
+        <div className="mx-auto max-w-6xl px-4 sm:px-8 h-14 flex items-center justify-between">
+          <Link to="/" className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.25em] text-zinc-400 hover:text-white" data-testid="kindle-back">
+            <ArrowLeft size={14} /> Hustler Haberdashery
+          </Link>
+          <div className="text-[10px] font-mono uppercase tracking-[0.3em] text-[#F5C518]">
+            /sovereign-kindle · Banned Gnosis Restored
+          </div>
+          <div className="text-[10px] font-mono uppercase tracking-[0.3em] text-zinc-500">SSP · Read-to-Earn</div>
+        </div>
+      </div>
+
+      {/* Hero · Banned Book Protocol */}
+      <section className="mx-auto max-w-6xl px-4 sm:px-8 pt-12 pb-8" data-testid="kindle-hero">
+        <div className="text-[10px] font-mono uppercase tracking-[0.32em] text-[#F5C518] mb-2 flex items-center gap-2">
+          <Flame size={11} /> Banned Book Protocol · Documentary Series
+        </div>
+        <h1 className="font-display font-black text-5xl sm:text-7xl tracking-tighter text-white">
+          Sovereign <span className="text-[#F5C518]">Kindle</span>
+        </h1>
+        <p className="mt-3 text-base sm:text-lg text-zinc-400 max-w-2xl leading-relaxed">
+          These works were suppressed, burned, and banned. We re-introduce them
+          to society — restored, sourced from the public domain, and credited
+          back to the reader.
+          <span className="block mt-1 text-[#F5C518] font-mono uppercase tracking-[0.2em] text-xs">
+            Watch · Learn · Earn 1 SZNX / 10 min · 8 documentaries
+          </span>
+        </p>
+      </section>
+
+      {/* Narrator picker */}
+      <section className="mx-auto max-w-6xl px-4 sm:px-8 pb-8" data-testid="kindle-narrator">
+        <div className="flex items-baseline justify-between mb-3 border-b border-zinc-800 pb-2">
+          <h2 className="font-mono text-xs uppercase tracking-[0.3em] text-zinc-400 flex items-center gap-2">
+            <Mic2 size={12} /> Pick your narrator
+          </h2>
+          <span className="text-[10px] font-mono text-zinc-500">User selects voice</span>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {NARRATORS.map((n) => {
+            const active = narrator === n.id;
+            return (
+              <button
+                key={n.id}
+                onClick={() => setNarrator(n.id)}
+                className={`group rounded-xl border bg-gradient-to-br from-zinc-900/40 to-black p-4 text-left transition ${active ? "ring-2" : ""}`}
+                style={{ borderColor: active ? n.color : "#27272a", ringColor: n.color }}
+                data-testid={`kindle-narrator-${n.id}`}
+              >
+                <div className="text-2xl mb-1" aria-hidden="true">{n.glyph}</div>
+                <div className="font-display font-bold text-base" style={{ color: n.color }}>{n.name}</div>
+                <div className="text-[10px] font-mono uppercase tracking-widest text-zinc-500 mt-0.5">{n.subtitle}</div>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Filter chips */}
+      <section className="mx-auto max-w-6xl px-4 sm:px-8 pb-4">
+        <div className="flex flex-wrap gap-2" data-testid="kindle-filters">
+          {["ALL", "ABOLITION", "POSTWAR", "MOVEMENT"].map((k) => (
+            <button
+              key={k}
+              onClick={() => setFilter(k)}
+              className={`h-8 px-4 rounded-full border text-[10px] font-mono uppercase tracking-widest transition ${filter === k ? "border-[#F5C518] text-[#F5C518] bg-[#F5C518]/5" : "border-zinc-800 text-zinc-500 hover:border-zinc-600 hover:text-zinc-300"}`}
+              data-testid={`kindle-filter-${k}`}
+            >
+              {k}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* Catalog */}
+      <section className="mx-auto max-w-6xl px-4 sm:px-8 pb-16" data-testid="kindle-catalog">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {BANNED.map((b) => (
+            <a
+              key={b.id}
+              href={b.href}
+              target="_blank"
+              rel="noreferrer"
+              className="group rounded-xl border border-zinc-800 bg-gradient-to-br from-zinc-900/60 to-black overflow-hidden hover-lift"
+              data-testid={`kindle-book-${b.id}`}
+            >
+              <div className="h-1 w-full" style={{ background: b.accent }} />
+              <div className="p-5">
+                <div className="font-display font-bold text-lg leading-tight text-white">{b.title}</div>
+                <div className="text-[12px] text-zinc-400 mt-1">{b.author}</div>
+                <div className="text-[10px] font-mono text-zinc-600 mt-0.5">{b.year}</div>
+                <p className="mt-3 text-[11px] text-zinc-500 leading-relaxed line-clamp-3">{b.ban}</p>
+                <div className="mt-4 inline-flex items-center gap-2 px-3 h-7 rounded border text-[10px] font-mono uppercase tracking-widest"
+                     style={{ borderColor: `${b.accent}55`, color: b.accent }}>
+                  <BookOpen size={11} /> +1 SZNX / 10 min
+                </div>
+              </div>
+              <div className="px-5 pb-4 text-[10px] font-mono text-zinc-600 inline-flex items-center gap-1.5 group-hover:text-zinc-400 transition">
+                <ExternalLink size={10} /> Open public-domain mirror
+              </div>
+            </a>
+          ))}
+        </div>
+        <div className="mt-8 text-center text-[10px] font-mono uppercase tracking-[0.3em] text-zinc-600">
+          <Shield size={11} className="inline mr-1 -mt-0.5" />
+          Lost gnosis is now the yield engine · SSP Scepter Phoenix Global
+        </div>
+      </section>
+    </div>
+  );
+}

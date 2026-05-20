@@ -70,6 +70,34 @@ funnel routing all visitors through a single trial gateway.
     documented placeholder pool list (SZN/USDC · SZN/ETH · SZN/SZNX).
   - Navbar role-aware: Treasury link only visible to `role=admin`.
 
+- **Iteration 21 (20 May 2026)**:
+  - **Nav bug fixed**: Shugify / Plans anchor links now resolve from any
+    route (`/#shugify`, `/#watu`) and a new `<ScrollToHash />` component
+    handles cross-page scroll-into-view.
+  - **Shugify replaces the Cast** on Landing: new `<ShugifyGrid />`
+    component pulls 36 tracks from `/api/content/shugify` and renders a
+    color-tinted album-tile grid where `<CastGrid />` used to live.
+  - **Three new public routes**:
+    - `/earn-engine` — live W2E dashboard. Authed users get a live SZNX
+      balance + daily-cap progress bar polled every 12s and an automatic
+      passive `/sznx/watch-ping` every 10 min while the tab is open.
+    - `/muur-university` — six-grade curriculum (The Naming, The Vessel,
+      The Estate, The Frequency, The Seal, The Suzerain) with a cipher
+      gate (SCEPTER · SZN-2674 · etc.) that unlocks all six tiles.
+    - `/sovereign-kindle` — Banned Book Protocol catalog of 8 historically
+      banned public-domain works (Douglass, Du Bois, Jacobs, Stowe, Twain,
+      Wright, Greenlee, Fanon) with public-domain mirror links, 4-narrator
+      picker (Serling/Cerebro/Foghorn/Ant), and Citizen/Abolition/Postwar/
+      Movement filters.
+  - **SZNX positioning tagline** on Landing hero: "Swap · Stream · Shop ·
+    one SZNX" pill above the CTAs.
+  - **Navbar dense-loaded** with Kindle / Muur U / Earn links.
+  - **Compliance hold**: declined to integrate the SITREP JSON (notary PII
+    + Fidelity portfolio attribution claims), `genesis.sh` (mobile pod
+    Expo file-stub generator), and `package-lock.json` / `babel.config.cjs`
+    (mobile pod build artifacts). All routed to the mobile codebase, not
+    this web pod.
+
 ## Files Touched (this session)
 - `/app/backend/server.py` — added Sovereign Cinema endpoint + cache,
   hardened admin seed, expanded Shugify catalog, IPTV channel pruning

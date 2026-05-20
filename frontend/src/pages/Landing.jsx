@@ -138,6 +138,17 @@ export default function Landing() {
             </div>
           )}
 
+          {/* SZNX tagline · Swap · Stream · Shop — one token, three verbs */}
+          <div className="mt-7 inline-flex items-center gap-3 rounded-full border border-[#F5C518]/30 bg-black/40 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.3em]" data-testid="hero-sznx-tagline">
+            <span className="text-emerald-400 font-bold">Swap</span>
+            <span className="text-zinc-700">·</span>
+            <span className="text-[#29ABE2] font-bold">Stream</span>
+            <span className="text-zinc-700">·</span>
+            <span className="text-[#F5C518] font-bold">Shop</span>
+            <span className="text-zinc-700">·</span>
+            <span className="text-zinc-400">one SZNX</span>
+          </div>
+
           <div className="mt-9 flex flex-wrap gap-3">
             <Link to={trialHref} data-testid="start-free-trial-btn">
               <Button className="bg-emerald-500 hover:bg-emerald-400 text-black rounded-md h-12 px-8 font-mono font-black text-[13px] uppercase tracking-[0.18em] shadow-[0_0_40px_-8px_rgba(34,197,94,0.8)]">
