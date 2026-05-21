@@ -95,6 +95,15 @@ const BANNED = [
     accent: "#FF2A2A",
     href: "https://archive.org/details/TheWretchedOfTheEarthFrantzFanon",
   },
+  {
+    id: "hiddenmoney",
+    title: "Hidden History of Money",
+    author: "Sovereign Archive · Hustler Haberdashery",
+    year: "2026",
+    ban: "Curated companion · monetary doctrine omitted from US public-school curricula",
+    accent: "#F5C518",
+    href: "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/ys8wr3f0_Hidden%20History%20of%20Money.pdf",
+  },
 ];
 
 export default function SovereignKindle() {
@@ -138,7 +147,7 @@ export default function SovereignKindle() {
           to society — restored, sourced from the public domain, and credited
           back to the reader.
           <span className="block mt-1 text-[#F5C518] font-mono uppercase tracking-[0.2em] text-xs">
-            Watch · Learn · Earn 1 SZNX / 10 min · 8 documentaries
+            Watch · Learn · Earn 1 SZNX / 10 min · 9 documentaries
           </span>
         </p>
       </section>

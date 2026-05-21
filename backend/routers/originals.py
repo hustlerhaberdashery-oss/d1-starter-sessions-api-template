@@ -77,6 +77,8 @@ class UpsertRequest(BaseModel):
     id: str
     title: Optional[str] = None
     subtitle: Optional[str] = None
+    source_path: Optional[str] = None
+    kind: Optional[str] = None
     stream_url: Optional[str] = None
     poster: Optional[str] = None
     preview_seconds: Optional[int] = Field(None, ge=30, le=7200)
@@ -103,12 +105,18 @@ async def upsert_original(
     patch = {k: v for k, v in payload.model_dump().items() if v is not None and k != "id"}
     if not patch:
         raise HTTPException(400, "nothing to update")
-    patch["updated_at"] = datetime.now(timezone.utc).isoformat()
-    r = await db.originals.update_one({"id": payload.id}, {"$set": patch})
-    if r.matched_count == 0:
-        raise HTTPException(404, f"original {payload.id} not found")
+    now = datetime.now(timezone.utc).isoformat()
+    patch["updated_at"] = now
+    existing = await db.originals.find_one({"id": payload.id}, {"_id": 0})
+    if existing:
+        await db.originals.update_one({"id": payload.id}, {"$set": patch})
+    else:
+        # Create-if-missing path so new Genesis Block entries (Emerald Tablet,
+        # Luciferase, future masters) can be added without redeploying constants.
+        doc = {"id": payload.id, "created_at": now, "gated": True, "preview_seconds": 900, **patch}
+        await db.originals.insert_one(doc)
     doc = await db.originals.find_one({"id": payload.id}, {"_id": 0})
-    return {"ok": True, "original": doc}
+    return {"ok": True, "original": doc, "created": not bool(existing)}
 
 
 __all__ = ["originals_bureau"]
