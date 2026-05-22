@@ -7,6 +7,7 @@ import LandingT1000Ribbon from "@/components/LandingT1000Ribbon";
 import SimulcastRibbon from "@/components/SimulcastRibbon";
 import HeroLiveBackdrop from "@/components/HeroLiveBackdrop";
 import ShugifyGrid from "@/components/ShugifyGrid";
+import CreatorManifest from "@/components/CreatorManifest";
 import UsdcBaseCheckoutModal from "@/components/UsdcBaseCheckoutModal";
 import { api } from "@/lib/api";
 import {
@@ -312,6 +313,9 @@ export default function Landing() {
           </div>
         </div>
       </section>
+
+      {/* ──────────────── SOVEREIGN CREATOR MANIFEST ──────────────── */}
+      <CreatorManifest />
 
       {/* ──────────────── WATCH & EARN BANNER ──────────────── */}
       <section id="earn" className="relative mx-auto max-w-[1440px] px-4 sm:px-10 py-10" data-testid="earn-section">

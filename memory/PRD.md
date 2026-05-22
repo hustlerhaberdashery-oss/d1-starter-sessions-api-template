@@ -130,7 +130,20 @@ funnel routing all visitors through a single trial gateway.
   - **Poet Saav master uploaded** — Ethiopian Orthodox Last Supper
     poster + 40MB .mov performance master upserted via
     `POST /api/originals/upsert`. `POET_SAAV_01` now plays inline on
-    the Live tab. All 5 Genesis Block originals now have masters.
+    the Live tab.
+  - **Foet Saav Performance @ Binge TV Awards** — new awards-kind
+    chapter `FOET_SAAV_BTA_01` upserted with the 70s-themed MP4. Now
+    appears under the Binge TV Awards tab on `/passages` alongside the
+    BTV Awards Opening.
+  - **Sovereign Creator Manifest** on Landing — new
+    `<CreatorManifest />` block between Bell-Cow and Earn sections.
+    Headline "Multi-Platinum. Muted. Restored." with 4 stat cards
+    (50K+ silenced ministry · Millions of views · Multi-Platinum
+    plaques · Frequency 2674 restored) and a 4-tile grid showcasing
+    federated empire surfaces (D1 Sovereign Ledger, Sovereign Wallet,
+    ALEXA OS Relay, SKYCAP Spatial Web) as portfolio thumbnails — proof
+    of empire surface area, not interactive (the live surfaces ship
+    from the mobile pod).
 
 ## ❌ Compliance holds (this session)
 - **OPERATION SCARECROW V.2.0** module rejected — sovereign-citizen
