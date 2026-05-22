@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Play, Pause, Volume2 } from "lucide-react";
+import { ArrowLeft, Play, Pause, Volume2, Film } from "lucide-react";
+import { api } from "@/lib/api";
 
 /**
  * /passages — Gnosis · 9 Passages from the Master Ledger Framework
@@ -8,6 +9,10 @@ import { ArrowLeft, Play, Pause, Volume2 } from "lucide-react";
  * Narrated by a Rod-Serling-tuned Web Speech voice (pitch 0.85, rate 0.78).
  * Each passage is a card you can play. Visual lineage of the Twilight Zone
  * anthology — black background, dim gold serif headlines, restrained motion.
+ *
+ * Above the 9 text passages: <GenesisVideoStrip /> renders the Genesis Block
+ * video chapters from /api/originals (Chainflower, Emerald Tablet II,
+ * Luciferase I, Binge TV Awards).
  *
  * Future hookup: when ElevenLabs key lands, replace `speakWebSpeech` with a
  * call to /api/cerebro/dispatch with entity: ROD_SERLING.
@@ -86,6 +91,9 @@ export default function Passages() {
         </p>
       </section>
 
+      {/* Genesis Video Chapters */}
+      <GenesisVideoStrip />
+
       {/* Passage grid */}
       <section className="mx-auto max-w-5xl px-6 sm:px-10 pb-24" data-testid="passages-grid">
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -144,6 +152,172 @@ function PassageCard({ num, passage, playing, onPlay }) {
           Speaking
         </div>
       )}
+    </div>
+  );
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// Genesis Video Chapters — pulls live originals from /api/originals.
+// Series tabs derived from `kind` field. Inline video players, no
+// external links. Master Pending state shown for originals without a
+// stream_url yet (e.g., Poet Saav).
+// ──────────────────────────────────────────────────────────────────────
+const SERIES = [
+  { id: "all", label: "All Chapters", kinds: null, accent: "#F5C518" },
+  { id: "gnosis", label: "Genesis · Gnosis", kinds: ["gnosis"], accent: "#22D3EE" },
+  { id: "live", label: "Live · Chainflower", kinds: ["live", "performance"], accent: "#EF4444" },
+  { id: "awards", label: "Binge TV Awards", kinds: ["awards"], accent: "#A855F7" },
+];
+
+function GenesisVideoStrip() {
+  const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [series, setSeries] = useState("all");
+
+  useEffect(() => {
+    setLoading(true);
+    api
+      .get("/originals")
+      .then((r) => {
+        const data = r.data;
+        const list = Array.isArray(data) ? data : data.items || data.originals || [];
+        setItems(list);
+      })
+      .catch(() => setError("Genesis Block unreachable."))
+      .finally(() => setLoading(false));
+  }, []);
+
+  const activeSeries = SERIES.find((s) => s.id === series) || SERIES[0];
+  const filtered = activeSeries.kinds
+    ? items.filter((x) => activeSeries.kinds.includes((x.kind || "").toLowerCase()))
+    : items;
+
+  if (loading) {
+    return (
+      <section className="mx-auto max-w-5xl px-6 sm:px-10 pb-10">
+        <div className="text-center text-xs font-mono uppercase tracking-widest text-zinc-600">
+          ▸ Loading Genesis Block…
+        </div>
+      </section>
+    );
+  }
+
+  if (error || items.length === 0) return null;
+
+  return (
+    <section
+      className="mx-auto max-w-5xl px-6 sm:px-10 pb-12"
+      data-testid="genesis-video-strip"
+    >
+      <div className="flex items-end justify-between flex-wrap gap-3 mb-5">
+        <div>
+          <div className="text-[10px] font-mono uppercase tracking-[0.3em] text-[#F5C518] mb-1 inline-flex items-center gap-2">
+            <Film size={11} />
+            Genesis Block · Video Chapters
+          </div>
+          <h2 className="font-display font-black text-2xl sm:text-3xl tracking-tighter text-white">
+            The Master Visions
+          </h2>
+        </div>
+        <div className="text-[10px] font-mono uppercase tracking-widest text-zinc-500">
+          {filtered.length} chapter{filtered.length === 1 ? "" : "s"}
+        </div>
+      </div>
+
+      {/* Series tabs */}
+      <div className="flex flex-wrap gap-2 mb-5" data-testid="genesis-series-tabs">
+        {SERIES.map((s) => (
+          <button
+            key={s.id}
+            onClick={() => setSeries(s.id)}
+            className={`px-3 h-8 rounded-full text-[10px] font-mono uppercase tracking-widest font-bold border transition-colors ${
+              series === s.id
+                ? "bg-zinc-50 text-black border-transparent"
+                : "border-zinc-700 text-zinc-300 hover:border-zinc-400"
+            }`}
+            style={series === s.id ? { backgroundColor: s.accent, color: "#000" } : {}}
+            data-testid={`genesis-tab-${s.id}`}
+          >
+            {s.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Chapter grid */}
+      <div className="grid sm:grid-cols-2 gap-4" data-testid="genesis-chapter-grid">
+        {filtered.map((x) => (
+          <ChapterCard key={x.id} item={x} accent={activeSeries.accent} />
+        ))}
+        {filtered.length === 0 && (
+          <div className="col-span-full text-center py-10 text-xs font-mono text-zinc-600">
+            No chapters in this series yet.
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function ChapterCard({ item, accent }) {
+  const [open, setOpen] = useState(false);
+  const hasStream = Boolean(item.stream_url);
+  return (
+    <div
+      className="rounded-xl border border-zinc-800 bg-gradient-to-br from-zinc-900/40 to-black overflow-hidden"
+      data-testid={`genesis-card-${item.id || item.title}`}
+    >
+      <div className="relative aspect-video bg-zinc-950">
+        {open && hasStream ? (
+          <video
+            src={item.stream_url}
+            poster={item.poster}
+            controls
+            autoPlay
+            className="w-full h-full object-contain bg-black"
+            data-testid={`genesis-player-${item.id}`}
+          />
+        ) : (
+          <>
+            {item.poster ? (
+              <img
+                src={item.poster}
+                alt={item.title}
+                className="absolute inset-0 w-full h-full object-cover opacity-60"
+              />
+            ) : (
+              <div className="absolute inset-0 bg-gradient-to-br from-zinc-800/40 to-black" />
+            )}
+            <div className="absolute inset-0 flex items-center justify-center">
+              {hasStream ? (
+                <button
+                  onClick={() => setOpen(true)}
+                  className="inline-flex items-center gap-2 px-5 h-11 rounded-full text-xs font-mono uppercase tracking-widest font-black shadow-lg"
+                  style={{ backgroundColor: accent, color: "#000" }}
+                  data-testid={`genesis-play-${item.id}`}
+                >
+                  <Play size={14} /> Play Chapter
+                </button>
+              ) : (
+                <div className="text-[10px] font-mono uppercase tracking-widest text-zinc-500 px-3 py-1.5 rounded-full border border-zinc-700 bg-black/60">
+                  Master Pending
+                </div>
+              )}
+            </div>
+          </>
+        )}
+      </div>
+      <div className="p-4">
+        <div className="text-[9px] font-mono uppercase tracking-[0.3em] mb-1" style={{ color: accent }}>
+          {item.kind || "chapter"} · {item.id}
+        </div>
+        <div className="font-display font-black text-lg text-white tracking-tight leading-snug mb-1">
+          {item.title}
+        </div>
+        {item.subtitle && (
+          <div className="text-xs text-zinc-400">{item.subtitle}</div>
+        )}
+      </div>
     </div>
   );
 }

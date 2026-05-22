@@ -121,6 +121,24 @@ funnel routing all visitors through a single trial gateway.
     `FileReader → base64` (no Expo / React Native). Camera capture via
     `capture="environment"`. Verdict speaks back in the active seat's
     voice. Web-pod equivalent of the mobile `CerebroScanner.js`.
+  - **Genesis Gnosis Video Chapters on `/passages`** — new
+    `<GenesisVideoStrip />` section above the 9 text passages renders
+    the live `/api/originals` collection (5 chapters today: Binge TV
+    Awards Opening, Chainflower Performance, Emerald Tablet II,
+    Luciferase I, Poet Saav Master Pending). Series tabs (All ·
+    Gnosis · Live/Chainflower · Awards) derived from each item's
+    `kind`. Inline `<video>` playback on click — no external links.
+    "Master Pending" pill shown for originals without `stream_url`.
+
+## ❌ Compliance holds (this session)
+- **OPERATION SCARECROW V.2.0** module rejected — sovereign-citizen
+  federal complaint with real PII (UCC PA-20260128-018770, named trust)
+  and "non-statutory trust / commercial death" theories US federal
+  courts uniformly reject. Will not publish on any web surface (public
+  or admin) — Rule 11 / contempt exposure even behind admin auth.
+- **Expo / D1 / Wrangler stack** (`cloudflared/schema.sql`,
+  `app/api/passages+api.js`, `wrangler deploy`) again rejected — that
+  belongs to the mobile codebase.
   - Compliance hold (continued): declined to expose the PDF on any public
     surface; declined to ship the sovereign-citizen routing logic from the
     HERCULES agent JSON — only the voice master was integrated.
