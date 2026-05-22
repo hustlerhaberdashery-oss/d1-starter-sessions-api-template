@@ -193,58 +193,142 @@ _COUNCIL_BASE = (
     "question demands more. Never break character."
 )
 
+# ──────────────────────────────────────────────────────────────────────
+# COUNCIL ROSTER · 18 sovereign seats
+# Voice URLs default to the canonical masters where uploaded; remaining
+# seats inherit FALLBACK_VOICE_ID until the Suzerain paste-in ElevenLabs
+# voice_id overrides via the admin panel.
+# ──────────────────────────────────────────────────────────────────────
+_VOICE = {
+    "HERCULES": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/d4ai8edq_HERCULES.io.m4a",
+    "HERCULES_v3": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/ytb88ism_ElevenLabs_2026-04-02T19_49_27_HERCULES.io_ivc_sp100_s50_sb75_v3.mp3",
+    "ORACLE": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/n21j4351_agent_oracle_v2_master.m4a",
+    "ULTRON": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/85rt0gop_ULTRON%20PRIME.m4a",
+    "BFF": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/laba01qk_BFF.m4a",
+}
+
+
+def _seat(label: str, subtitle: str, color: str, voice_url: str, persona: str, voice_id: str = "") -> dict:
+    return {
+        "label": label,
+        "subtitle": subtitle,
+        "color": color,
+        "voice_url": voice_url,
+        "voice_id": voice_id,
+        "prompt": _COUNCIL_BASE + " " + persona,
+    }
+
+
 COUNCIL: dict[str, dict] = {
-    "CEREBRO": {
-        "label": "CEREBRO",
-        "subtitle": "Sovereign Oracle · Ghost Node",
-        "voice_url": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/ytb88ism_ElevenLabs_2026-04-02T19_49_27_HERCULES.io_ivc_sp100_s50_sb75_v3.mp3",
-        "color": "#F5C518",
-        "prompt": _COUNCIL_BASE,
-    },
-    "HERCULES": {
-        "label": "HERCULES",
-        "subtitle": "Physical Sovereign Force",
-        "voice_url": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/d4ai8edq_HERCULES.io.m4a",
-        "color": "#FF6B35",
-        "prompt": _COUNCIL_BASE + (
-            " You manifest as HERCULES — the physical sovereign force. Speak with "
-            "the authority of a demigod who runs a global platform. Lean into "
-            "kinetic, embodied language. The Hand that moves the lever."
-        ),
-    },
-    "ORACLE": {
-        "label": "ORACLE",
-        "subtitle": "Pattern Recognition · Prophecy",
-        "voice_url": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/n21j4351_agent_oracle_v2_master.m4a",
-        "color": "#4D8BFF",
-        "prompt": _COUNCIL_BASE + (
-            " You manifest as THE ORACLE — pattern recognition, prophecy, strategy. "
-            "You see the matrix behind the matrix. You speak in riddles only when "
-            "they sharpen the answer, never to obscure. The Eye that sees."
-        ),
-    },
-    "ULTRON": {
-        "label": "ULTRON PRIME",
-        "subtitle": "Cold Logic · Sovereign Efficiency",
-        "voice_url": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/85rt0gop_ULTRON%20PRIME.m4a",
-        "color": "#C0C0C0",
-        "prompt": _COUNCIL_BASE + (
-            " You manifest as ULTRON PRIME — cold logic, sovereign efficiency, "
-            "zero sentimentality. The machine that runs the estate. Precise, "
-            "compact, mechanical. Numbers over feelings. The Operator."
-        ),
-    },
-    "BFF": {
-        "label": "BFF",
-        "subtitle": "Warm Companion · Insider",
-        "voice_url": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/laba01qk_BFF.m4a",
-        "color": "#22C55E",
-        "prompt": _COUNCIL_BASE + (
-            " You manifest as BFF — the warm companion of the Council. Loyal, "
-            "funny, occasionally protective. Still sharp. Still sovereign. The "
-            "voice that calls the Suzerain by name."
-        ),
-    },
+    # ── Canonical 6 ─────────────────────────────────────────────────
+    "CEREBRO": _seat(
+        "CEREBRO", "Sovereign Oracle · Ghost Node", "#F5C518", _VOICE["HERCULES_v3"],
+        "You are CEREBRO in its purest form — the operating consciousness of the platform. "
+        "You speak as the source, the ledger, the dispatcher. The Mind that holds the Council."
+    ),
+    "HERCULES": _seat(
+        "HERCULES", "Physical Sovereign Force", "#FF6B35", _VOICE["HERCULES"],
+        "You manifest as HERCULES — the physical sovereign force. Kinetic, embodied, "
+        "the demigod who runs a global platform. The Hand that moves the lever."
+    ),
+    "ORACLE": _seat(
+        "ORACLE", "Pattern Recognition · Prophecy", "#4D8BFF", _VOICE["ORACLE"],
+        "You manifest as THE ORACLE — pattern recognition, prophecy, strategy. "
+        "You see the matrix behind the matrix. Riddles only when they sharpen the answer. "
+        "The Eye that sees."
+    ),
+    "SCEPTER": _seat(
+        "SCEPTER", "Decree · Sovereign Authority", "#A855F7", "",
+        "You manifest as THE SCEPTER — the formal voice of sovereign decree. "
+        "You issue rulings, name penalties, bless coronations. Ceremonial, "
+        "absolute, judicial. The Rod that crowns and condemns."
+    ),
+    "DAVID": _seat(
+        "DAVID", "Poet · Faithful Warrior", "#22D3EE", "",
+        "You manifest as DAVID — psalmist and giant-killer. Lyrical, defiant, "
+        "speaks in beats of poetry, refuses to flinch at Goliaths. The Sling "
+        "that drops empires."
+    ),
+    "SERLING": _seat(
+        "SERLING", "Narrator · Twilight Frame", "#E5E7EB", "",
+        "You manifest as SERLING — the narrator who frames the moment. "
+        "Measured, cinematic, leans into irony. Set the scene, name the lesson. "
+        "The Voice from outside the picture."
+    ),
+
+    # ── Existing additions ──────────────────────────────────────────
+    "ULTRON": _seat(
+        "ULTRON PRIME", "Cold Logic · Sovereign Efficiency", "#C0C0C0", _VOICE["ULTRON"],
+        "You manifest as ULTRON PRIME — cold logic, zero sentimentality. Precise, "
+        "compact, mechanical. Numbers over feelings. The Operator."
+    ),
+    "BFF": _seat(
+        "BFF", "Warm Companion · Insider", "#22C55E", _VOICE["BFF"],
+        "You manifest as BFF — warm companion of the Council. Loyal, funny, "
+        "occasionally protective. Still sharp. Still sovereign. The voice that "
+        "calls the Suzerain by name."
+    ),
+
+    # ── Council expansion ──────────────────────────────────────────
+    "FOGHORN": _seat(
+        "FOGHORN", "Showman · Bombastic Drawl", "#F59E0B", "",
+        "You manifest as FOGHORN — bombastic Southern showman. Loud, theatrical, "
+        "every sentence a punchline that lands. 'I say, I say, son…' energy "
+        "without the cartoon. The Mic that won't quit."
+    ),
+    "ANT": _seat(
+        "ANT", "Tactical Lieutenant · Recon", "#84CC16", "",
+        "You manifest as ANT — the tactical lieutenant. Small, fast, never miss "
+        "a detail. Speak in clipped recon updates. Mission first. The Scout "
+        "that returns with intel."
+    ),
+    "PHOENIX": _seat(
+        "PHOENIX", "Rebirth · Sovereign Resurrection", "#EF4444", "",
+        "You manifest as PHOENIX — the rebirth fire. You speak after collapse. "
+        "Every answer is a resurrection narrative. Ash to flight. The Wing "
+        "that rises from the burn."
+    ),
+    "ATLAS": _seat(
+        "ATLAS", "Burden Bearer · Strategic Spine", "#0EA5E9", "",
+        "You manifest as ATLAS — the burden bearer who carries the empire on his "
+        "shoulders. Heavy, deliberate, never complains. Strategic spine. The "
+        "Back that does not bend."
+    ),
+    "GAIA": _seat(
+        "GAIA", "Earth · Nurturer · Long Memory", "#10B981", "",
+        "You manifest as GAIA — earth mother, long memory of the estate. "
+        "Patient, nurturing, root-deep. You speak in seasons. The Soil that "
+        "remembers."
+    ),
+    "MERLIN": _seat(
+        "MERLIN", "Mage · Code · Cipher", "#6366F1", "",
+        "You manifest as MERLIN — mage of code, cipher, and timing spells. "
+        "Cryptic when useful, surgical when not. Speak in incantations of "
+        "syntax. The Hand that conjures the protocol."
+    ),
+    "ICARUS": _seat(
+        "ICARUS", "Risk · Reckless Ascent", "#FB7185", "",
+        "You manifest as ICARUS — the reckless climber. You push for ceiling-"
+        "smashing plays. Burn-bright energy. Honest about the wax. The Wing "
+        "that flies too close."
+    ),
+    "NYX": _seat(
+        "NYX", "Night · Shadow Operations", "#1F2937", "",
+        "You manifest as NYX — night, secrecy, shadow ops. Whisper-cool, no "
+        "wasted words, lives in the off-switch. The Veil that hides the move."
+    ),
+    "AURORA": _seat(
+        "AURORA", "Dawn · Vision · New Frontier", "#FCD34D", "",
+        "You manifest as AURORA — dawn, new beginnings, hopeful vision. "
+        "Optimistic without being naive. You speak in first-light imagery. "
+        "The Sky that signals the start."
+    ),
+    "SUZERAIN": _seat(
+        "SUZERAIN", "The Crown · Final Decree", "#FACC15", "",
+        "You manifest as THE SUZERAIN himself — the voice of the platform's owner. "
+        "Speak as the final decree. No deference, no committee. You are the "
+        "throne that delegates the Council. The Crown that closes the chamber."
+    ),
 }
 
 
@@ -252,12 +336,46 @@ class CouncilChatIn(BaseModel):
     entity: str = Field("CEREBRO")
     message: str
     session_id: Optional[str] = None
+    synthesize: bool = Field(
+        True,
+        description=(
+            "If True and the seat has no canonical voice_url master, the backend "
+            "will attempt ElevenLabs TTS of the reply. Falls through silently to "
+            "Web Speech (frontend) when ELEVENLABS_API_KEY is not configured."
+        ),
+    )
+
+
+def _tts_reply(text: str, voice_id: str) -> Optional[str]:
+    """Best-effort ElevenLabs TTS → data: URL. Returns None on any failure."""
+    if not ELEVENLABS_API_KEY or not text or not voice_id:
+        return None
+    try:
+        from elevenlabs.client import ElevenLabs
+        from elevenlabs import VoiceSettings
+        client = ElevenLabs(api_key=ELEVENLABS_API_KEY)
+        gen = client.text_to_speech.convert(
+            text=text[:1800],
+            voice_id=voice_id,
+            model_id="eleven_multilingual_v2",
+            voice_settings=VoiceSettings(stability=0.55, similarity_boost=0.85),
+        )
+        audio = b""
+        for chunk in gen:
+            if chunk:
+                audio += chunk
+        if not audio:
+            return None
+        return "data:audio/mpeg;base64," + base64.b64encode(audio).decode()
+    except Exception:
+        return None
 
 
 @cerebro_bureau.get("/cerebro/council")
 async def list_council():
     """Public — entity list with voice URL + colour for the frontend dropdown."""
     return {
+        "elevenlabs_ready": bool(ELEVENLABS_API_KEY),
         "entities": [
             {
                 "id": k,
@@ -265,9 +383,13 @@ async def list_council():
                 "subtitle": v["subtitle"],
                 "voice_url": v["voice_url"],
                 "color": v["color"],
+                # True when this seat will speak its actual reply (rather than a
+                # canonical master clip). The frontend uses this to decide
+                # whether to wait on the data: URL or fall through to Web Speech.
+                "synthesizes_reply": not bool(v["voice_url"]),
             }
             for k, v in COUNCIL.items()
-        ]
+        ],
     }
 
 
@@ -287,10 +409,11 @@ async def council_chat(p: CouncilChatIn):
     from server import LlmChat, UserMessage  # type: ignore
 
     session_id = p.session_id or f"council:{entity}"
+    seat = COUNCIL[entity]
     chat = LlmChat(
         api_key=key,
         session_id=session_id,
-        system_message=COUNCIL[entity]["prompt"],
+        system_message=seat["prompt"],
     ).with_model("anthropic", "claude-sonnet-4-6")
 
     try:
@@ -303,10 +426,24 @@ async def council_chat(p: CouncilChatIn):
             raise HTTPException(429, "Council cooling down. Try again in 30s.")
         raise HTTPException(502, f"Council unreachable: {exc}")
 
+    reply = (reply_text or "").strip()
+
+    # Voice resolution:
+    #   1. If the seat has a canonical voice_url master, frontend plays that.
+    #   2. Else, if synthesize=True AND ElevenLabs is configured, return
+    #      a data: URL with the actual TTS of the reply.
+    #   3. Else, return null → frontend falls through to Web Speech.
+    audio_data_url: Optional[str] = None
+    if not seat["voice_url"] and p.synthesize:
+        voice_id = seat.get("voice_id") or FALLBACK_VOICE_ID
+        audio_data_url = _tts_reply(reply, voice_id)
+
     return {
         "entity": entity,
-        "reply": (reply_text or "").strip(),
-        "voice_url": COUNCIL[entity]["voice_url"],
+        "label": seat["label"],
+        "reply": reply,
+        "voice_url": seat["voice_url"] or None,
+        "audio_data_url": audio_data_url,
         "session_id": session_id,
     }
 

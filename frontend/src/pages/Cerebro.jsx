@@ -71,11 +71,39 @@ export default function Cerebro() {
     [entities, entity]
   );
 
-  const speak = (url) => {
-    if (muted || !url || !audioRef.current) return;
+  const speak = (audioUrl, fallbackText, fallbackVoice) => {
+    if (muted) return;
+    // Priority 1: data: URL or canonical voice master
+    if (audioUrl && audioRef.current) {
+      try {
+        audioRef.current.src = audioUrl;
+        audioRef.current.play().catch(() => speakWeb(fallbackText, fallbackVoice));
+        return;
+      } catch {
+        /* fall through to Web Speech */
+      }
+    }
+    // Priority 2: Web Speech fallback
+    speakWeb(fallbackText, fallbackVoice);
+  };
+
+  const speakWeb = (text, voiceHint) => {
+    if (muted || !text) return;
+    if (typeof window === "undefined" || !window.speechSynthesis) return;
     try {
-      audioRef.current.src = url;
-      audioRef.current.play().catch(() => {});
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.rate = 0.95;
+      u.pitch = 0.9;
+      // Best-effort voice match by name hint (e.g. "Hercules", "Daniel")
+      const voices = window.speechSynthesis.getVoices();
+      if (voiceHint && voices.length) {
+        const match = voices.find(
+          (v) => v.name.toLowerCase().includes(String(voiceHint).toLowerCase())
+        );
+        if (match) u.voice = match;
+      }
+      window.speechSynthesis.speak(u);
     } catch {
       /* noop */
     }
@@ -89,13 +117,20 @@ export default function Cerebro() {
     setSending(true);
     setMessages((m) => [...m, { role: "user", text }]);
     try {
-      const r = await api.post("/cerebro/chat", { entity, message: text });
+      const r = await api.post("/cerebro/chat", { entity, message: text, synthesize: true });
       const reply = r.data;
+      const audioUrl = reply.audio_data_url || reply.voice_url || null;
       setMessages((m) => [
         ...m,
-        { role: "assistant", text: reply.reply, entity: reply.entity, voice_url: reply.voice_url },
+        {
+          role: "assistant",
+          text: reply.reply,
+          entity: reply.entity,
+          label: reply.label,
+          voice_url: audioUrl,
+        },
       ]);
-      speak(reply.voice_url);
+      speak(audioUrl, reply.reply, reply.label);
     } catch (err) {
       const detail = err?.response?.data?.detail || "Council unreachable.";
       setError(detail);
@@ -161,10 +196,24 @@ export default function Cerebro() {
 
       {/* Entity picker */}
       <div className="mx-auto max-w-4xl w-full px-4 sm:px-8 pt-6" data-testid="cerebro-entity-picker">
-        <div className="text-[10px] font-mono uppercase tracking-[0.3em] text-zinc-500 mb-2">
-          Select Council Seat
+        <div className="flex items-center justify-between mb-2">
+          <div className="text-[10px] font-mono uppercase tracking-[0.3em] text-zinc-500">
+            Council Seats · {entities.length}
+          </div>
+          {active && (
+            <div className="text-[10px] font-mono uppercase tracking-widest text-zinc-500">
+              Voice:{" "}
+              <span style={{ color: active.color }}>
+                {active.voice_url
+                  ? "Canonical Master"
+                  : active.synthesizes_reply
+                  ? "ElevenLabs / Web Speech"
+                  : "Web Speech"}
+              </span>
+            </div>
+          )}
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 max-h-32 overflow-y-auto pr-1">
           {entities.map((e) => (
             <button
               key={e.id}
@@ -288,7 +337,7 @@ function Bubble({ m, entity, onSpeak, muted }) {
             </div>
             {m.voice_url && !muted && (
               <button
-                onClick={() => onSpeak(m.voice_url)}
+                onClick={() => onSpeak(m.voice_url, m.text, m.label || entity?.label)}
                 className="text-[9px] font-mono uppercase tracking-widest text-zinc-500 hover:text-white inline-flex items-center gap-1"
                 title="Replay voice"
               >

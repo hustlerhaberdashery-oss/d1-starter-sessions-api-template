@@ -97,6 +97,30 @@ funnel routing all visitors through a single trial gateway.
   - **HERCULES** added as a 5th narrator on `/sovereign-kindle` with the
     canonical `azq44l2n_HERCULES.io.m4a` voice master wired in. Selecting
     HERCULES exposes a "Preview voice" button that plays the master.
+
+- **Iteration 23 (22 May 2026)**:
+  - **Cerebro Council expanded 5 → 18 seats** in
+    `/app/backend/routers/cerebro.py`. Canonical 6 (Cerebro, Hercules,
+    Oracle, Scepter, David, Serling) + Ultron + BFF + 10 lore seats
+    (Foghorn, Ant, Phoenix, Atlas, Gaia, Merlin, Icarus, Nyx, Aurora,
+    Suzerain). Each seat has a distinct persona prepended to the shared
+    sovereign base prompt.
+  - **Voice pipeline** — three-tier fallback per turn:
+    1. Canonical voice_url master (5 seats today: Cerebro, Hercules,
+       Oracle, Ultron, BFF).
+    2. ElevenLabs TTS of the actual reply text using `FALLBACK_VOICE_ID`
+       (active when `ELEVENLABS_API_KEY` is configured).
+    3. Browser Web Speech API fallback — works without any keys.
+    `/api/cerebro/council` now returns `elevenlabs_ready` flag and a
+    `synthesizes_reply` boolean per seat so the frontend can label the
+    voice source on the picker ("Canonical Master" / "ElevenLabs / Web
+    Speech" / "Web Speech").
+  - **Frontend** — `Cerebro.jsx` picker now wraps with scrollable max-h
+    for 18 seats, adds voice-source indicator, and `speak()` handles
+    the new `audio_data_url` field with Web Speech fallback.
+  - **NOT integrated**: Pipecat / WebRTC streaming voice bot from
+    user's `cerebro_voice_server.py` (Python-only, mobile-bound).
+    Web pod uses request/response TTS instead.
   - Compliance hold (continued): declined to expose the PDF on any public
     surface; declined to ship the sovereign-citizen routing logic from the
     HERCULES agent JSON — only the voice master was integrated.
