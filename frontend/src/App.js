@@ -26,6 +26,7 @@ import EarnEngine from "@/pages/EarnEngine";
 import MuurUniversity from "@/pages/MuurUniversity";
 import SovereignKindle from "@/pages/SovereignKindle";
 import AdminEstateArchive from "@/pages/AdminEstateArchive";
+import Assets from "@/pages/Assets";
 import TvGuide from "@/pages/TvGuide";
 import Cinema from "@/pages/Cinema";
 import Manifesto from "@/pages/Manifesto";
@@ -74,6 +75,7 @@ export default function App() {
             <Route path="/earn-engine" element={<EarnEngine />} />
             <Route path="/muur-university" element={<MuurUniversity />} />
             <Route path="/sovereign-kindle" element={<SovereignKindle />} />
+            <Route path="/assets" element={<Assets />} />
           </Routes>
           <SznxRadioPlayer />
           <Toaster />
