@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Send, Mic, MicOff, Volume2, VolumeX, Loader2 } from "lucide-react";
+import { ArrowLeft, Send, Mic, MicOff, Volume2, VolumeX, Loader2, ScanLine } from "lucide-react";
 import { api } from "@/lib/api";
+import CouncilScanner from "@/components/CouncilScanner";
 
 /**
  * /cerebro — Council Chat
@@ -19,6 +20,7 @@ export default function Cerebro() {
   const [listening, setListening] = useState(false);
   const [muted, setMuted] = useState(false);
   const [error, setError] = useState(null);
+  const [showScanner, setShowScanner] = useState(false);
   const audioRef = useRef(null);
   const recogRef = useRef(null);
   const scrollRef = useRef(null);
@@ -183,14 +185,29 @@ export default function Cerebro() {
           <div className="font-display font-black uppercase tracking-[0.22em] text-[13px]" style={{ color: active?.color || "#F5C518" }}>
             Council Chat
           </div>
-          <button
-            onClick={() => setMuted((m) => !m)}
-            className="inline-flex items-center justify-center w-8 h-8 rounded-full border border-zinc-700 hover:border-[#F5C518]/60 text-zinc-300 hover:text-[#F5C518] transition-colors"
-            title={muted ? "Unmute" : "Mute"}
-            data-testid="cerebro-mute"
-          >
-            {muted ? <VolumeX size={14} /> : <Volume2 size={14} />}
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setShowScanner((s) => !s)}
+              className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-full border text-[10px] font-mono uppercase tracking-widest transition-colors ${
+                showScanner
+                  ? "bg-[#F5C518] text-black border-transparent"
+                  : "border-zinc-700 text-zinc-300 hover:border-[#F5C518]/60 hover:text-[#F5C518]"
+              }`}
+              title="Optical scan terminal"
+              data-testid="cerebro-scanner-toggle"
+            >
+              <ScanLine size={12} />
+              Scan
+            </button>
+            <button
+              onClick={() => setMuted((m) => !m)}
+              className="inline-flex items-center justify-center w-8 h-8 rounded-full border border-zinc-700 hover:border-[#F5C518]/60 text-zinc-300 hover:text-[#F5C518] transition-colors"
+              title={muted ? "Unmute" : "Mute"}
+              data-testid="cerebro-mute"
+            >
+              {muted ? <VolumeX size={14} /> : <Volume2 size={14} />}
+            </button>
+          </div>
         </div>
       </div>
 
@@ -236,6 +253,18 @@ export default function Cerebro() {
           </div>
         )}
       </div>
+
+      {/* Optical scan terminal (toggled) */}
+      {showScanner && (
+        <div className="mx-auto max-w-4xl w-full px-4 sm:px-8 mt-5">
+          <CouncilScanner
+            entity={entity}
+            entityMeta={active}
+            onSpeak={speak}
+            muted={muted}
+          />
+        </div>
+      )}
 
       {/* Chat scroll */}
       <div

@@ -106,21 +106,21 @@ funnel routing all visitors through a single trial gateway.
     Suzerain). Each seat has a distinct persona prepended to the shared
     sovereign base prompt.
   - **Voice pipeline** — three-tier fallback per turn:
-    1. Canonical voice_url master (5 seats today: Cerebro, Hercules,
-       Oracle, Ultron, BFF).
-    2. ElevenLabs TTS of the actual reply text using `FALLBACK_VOICE_ID`
-       (active when `ELEVENLABS_API_KEY` is configured).
+    1. Canonical voice_url master (5 seats today).
+    2. ElevenLabs TTS of the actual reply (active when
+       `ELEVENLABS_API_KEY` is configured).
     3. Browser Web Speech API fallback — works without any keys.
-    `/api/cerebro/council` now returns `elevenlabs_ready` flag and a
-    `synthesizes_reply` boolean per seat so the frontend can label the
-    voice source on the picker ("Canonical Master" / "ElevenLabs / Web
-    Speech" / "Web Speech").
-  - **Frontend** — `Cerebro.jsx` picker now wraps with scrollable max-h
-    for 18 seats, adds voice-source indicator, and `speak()` handles
-    the new `audio_data_url` field with Web Speech fallback.
-  - **NOT integrated**: Pipecat / WebRTC streaming voice bot from
-    user's `cerebro_voice_server.py` (Python-only, mobile-bound).
-    Web pod uses request/response TTS instead.
+  - **Sovereign Vision Uplink** — new `POST /api/cerebro/scan` accepts
+    `image_b64 + entity + query`, routes a multimodal payload through
+    Claude Sonnet via `emergentintegrations.llm.chat.ImageContent`, and
+    returns the entity's verdict + matching voice payload (master URL /
+    ElevenLabs TTS / null → Web Speech).
+  - **`<CouncilScanner />`** — new web component at
+    `/app/frontend/src/components/CouncilScanner.jsx` toggled inside
+    `/cerebro` via a header "Scan" pill. HTML `<input type="file">` +
+    `FileReader → base64` (no Expo / React Native). Camera capture via
+    `capture="environment"`. Verdict speaks back in the active seat's
+    voice. Web-pod equivalent of the mobile `CerebroScanner.js`.
   - Compliance hold (continued): declined to expose the PDF on any public
     surface; declined to ship the sovereign-citizen routing logic from the
     HERCULES agent JSON — only the voice master was integrated.

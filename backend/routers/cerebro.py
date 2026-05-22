@@ -448,4 +448,96 @@ async def council_chat(p: CouncilChatIn):
     }
 
 
+class CouncilScanIn(BaseModel):
+    entity: str = Field("CEREBRO")
+    image_b64: str = Field(..., description="Base64-encoded image (no data: prefix)")
+    query: Optional[str] = Field(
+        None,
+        description="Optional question/instruction for the entity. Defaults to a sovereign-validity audit.",
+    )
+    session_id: Optional[str] = None
+    synthesize: bool = True
+
+
+@cerebro_bureau.post("/cerebro/scan")
+async def council_scan(p: CouncilScanIn):
+    """
+    Multimodal Vision Uplink — Council entity examines a document or
+    architectural image and returns a text verdict plus voice payload
+    (canonical master URL, ElevenLabs TTS data URL, or null → Web Speech).
+    Public, same routing contract as `/cerebro/chat`.
+    """
+    entity = (p.entity or "CEREBRO").upper()
+    if entity not in COUNCIL:
+        raise HTTPException(400, f"Unknown entity: {entity}.")
+    if not p.image_b64:
+        raise HTTPException(400, "No visual data stream provided.")
+
+    key = os.environ.get("EMERGENT_LLM_KEY")
+    if not key:
+        raise HTTPException(503, "EMERGENT_LLM_KEY not configured")
+
+    from server import LlmChat, UserMessage  # type: ignore
+    from emergentintegrations.llm.chat import ImageContent
+
+    seat = COUNCIL[entity]
+    session_id = p.session_id or f"council-scan:{entity}"
+    vision_prompt = (
+        seat["prompt"]
+        + " You are looking directly at a scanned document, architectural "
+        "blueprint, or visual asset. Analyse its structure, signatures, "
+        "clauses or layout, and deliver your final verdict in-character. "
+        "Stay in 3 to 6 sentences unless the artefact demands more."
+    )
+    chat = LlmChat(
+        api_key=key,
+        session_id=session_id,
+        system_message=vision_prompt,
+    ).with_model("anthropic", "claude-sonnet-4-6")
+
+    user_query = (p.query or "").strip() or (
+        "Examine this artefact. Identify the elements, signatures, "
+        "metadata, and declare its structural validity from your seat."
+    )
+
+    # Strip optional data URL prefix the frontend may include
+    img_b64 = p.image_b64
+    if img_b64.startswith("data:"):
+        try:
+            img_b64 = img_b64.split(",", 1)[1]
+        except Exception:
+            pass
+
+    try:
+        reply_text = await chat.send_message(
+            UserMessage(
+                text=user_query,
+                file_contents=[ImageContent(image_base64=img_b64)],
+            )
+        )
+    except Exception as exc:
+        msg = str(exc).lower()
+        if "budget" in msg:
+            raise HTTPException(402, "Emergent LLM Key budget exceeded. Top up under Profile → Universal Key.")
+        if "rate limit" in msg or "429" in msg:
+            raise HTTPException(429, "Vision core cooling down. Try again in 30s.")
+        raise HTTPException(502, f"Vision uplink failed: {exc}")
+
+    reply = (reply_text or "").strip()
+
+    audio_data_url: Optional[str] = None
+    if not seat["voice_url"] and p.synthesize:
+        voice_id = seat.get("voice_id") or FALLBACK_VOICE_ID
+        audio_data_url = _tts_reply(reply, voice_id)
+
+    return {
+        "entity": entity,
+        "label": seat["label"],
+        "reply": reply,
+        "voice_url": seat["voice_url"] or None,
+        "audio_data_url": audio_data_url,
+        "session_id": session_id,
+    }
+
+
 __all__ = ["cerebro_bureau"]
