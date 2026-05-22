@@ -8,6 +8,7 @@ import SimulcastRibbon from "@/components/SimulcastRibbon";
 import HeroLiveBackdrop from "@/components/HeroLiveBackdrop";
 import ShugifyGrid from "@/components/ShugifyGrid";
 import CreatorManifest from "@/components/CreatorManifest";
+import SznRwaDexHero from "@/components/SznRwaDexHero";
 import UsdcBaseCheckoutModal from "@/components/UsdcBaseCheckoutModal";
 import { api } from "@/lib/api";
 import {
@@ -57,6 +58,9 @@ export default function Landing() {
       <SimulcastRibbon />
       <Navbar />
       <LandingT1000Ribbon />
+
+      {/* ──────────────── MAGNUM OPUS · SZN · RWA · DEX ──────────────── */}
+      <SznRwaDexHero />
 
       {/* ──────────────── HERO — FEATURED STREAM ──────────────── */}
       <section id="featured" className="relative min-h-[85vh] flex items-end pb-20 overflow-hidden" data-testid="hero-featured">

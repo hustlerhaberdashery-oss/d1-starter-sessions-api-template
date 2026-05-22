@@ -137,6 +137,16 @@ funnel routing all visitors through a single trial gateway.
     BTV Awards Opening.
   - **Sovereign Creator Manifest** on Landing — new
     `<CreatorManifest />` block between Bell-Cow and Earn sections.
+  - **SZN · RWA · DEX HERO (Magnum Opus)** — new
+    `<SznRwaDexHero />` mounted at the top of Landing above the
+    Featured Stream. Left column: headline "Swap the empire. In one
+    motion." + manifesto + 3-pool live ribbon polling
+    `/api/effect/state` every 30s. Right column: working swap card
+    (SZN → RWA picker across 5 baskets — Shugify Masters, Cinema IP,
+    W2E Yield, Glass House Real Estate, Binge TV Awards Stream) with
+    indicative rate quote (1 SZN ≈ 0.85 RWA-unit). Both CTAs deep-link
+    to `/effect-protocol` where the actual Ghost Node mirror lives.
+    Non-custodial badge clarifies execution rail lives in mobile pod.
     Headline "Multi-Platinum. Muted. Restored." with 4 stat cards
     (50K+ silenced ministry · Millions of views · Multi-Platinum
     plaques · Frequency 2674 restored) and a 4-tile grid showcasing
