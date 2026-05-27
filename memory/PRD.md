@@ -194,18 +194,24 @@ funnel routing all visitors through a single trial gateway.
     from the mobile pod).
 
   - **Free Channel Guide (T-48 ROKU launch hero)** — new
-    `<FreeChannelGuide />` mounted on Landing between the SZN DEX hero
-    and the Featured Stream. 27 free streaming channels across 7
-    categories (News, Movies, Music, Sports, Docs, Kids, Faith) — Pluto
-    TV, Tubi, PBS, NASA TV, ABC News Live, Crackle, Plex Free, FOX
-    Weather, NFL Channel, Smithsonian, VICE, Impact Network, PBS Kids,
-    TBN, Daystar, Shugify Radio, etc. Tap → opens the stream in a new
-    tab (provider X-Frame policies prevent embed) + fires a local SZNX
-    accrual ticker at 0.1 SZNX/min. "EARNING SZNX · N TOTAL" pill in
-    the header pulses gold while a channel is active; all-time accrual
-    persists in `localStorage`. Active channel banner shows session
-    timer + STOP button. Search bar + category color-coded filter
-    tabs. Web equivalent of the mobile FreeChannelGuide.js.
+    `<FreeChannelGuide />` mounted on Landing. 27 free streaming
+    channels across 7 categories; tap → opens stream + accrues SZNX.
+  - **Suzerain Directive · 7 Banned Books added** to `/sovereign-kindle`:
+    The Assassination of Fred Hampton · 2001: A Space Odyssey · 1984 ·
+    Little Black Sambo · Fahrenheit 451 · They Live · The Lost Book of
+    Mormon (Apocryphal). Each carries a gold DECREE pill. Lost Book of
+    Mormon has a special cyan NARRATED pill + "Sealed · awaiting Kindle
+    Librarian narration" footer (no public-domain mirror exists; will
+    activate when PDF source + ElevenLabs narration are dropped).
+    Catalog count updated 9 → 16.
+  - **4 voice masters wired** to canonical Council seats (27 May 2026):
+    - SCEPTER → ElevenLabs SCEPTER pvc v3 master
+    - T-1000 → ElevenLabs T-1000 ivc f2-5 master
+    - BFF    → ElevenLabs Liam (Energetic Social Media Creator) master
+    - DAVID  → Deepgram Aura-2 Aries (warrior voice)
+    Seats with canonical voice URLs jumped 5 → 9. The 9 with masters
+    now play their full sovereign recordings on reply rather than
+    falling through to ElevenLabs synth / Web Speech.
 
 ## ❌ Compliance holds (this session)
 - **OPERATION SCARECROW V.2.0** module rejected — sovereign-citizen

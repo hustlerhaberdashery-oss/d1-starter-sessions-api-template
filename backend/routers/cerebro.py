@@ -205,6 +205,11 @@ _VOICE = {
     "ORACLE": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/n21j4351_agent_oracle_v2_master.m4a",
     "ULTRON": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/85rt0gop_ULTRON%20PRIME.m4a",
     "BFF": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/laba01qk_BFF.m4a",
+    # ── Canonical masters dropped 27 May 2026 ────────────────────────
+    "SCEPTER": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/oerezep0_ElevenLabs_2026-05-27T01_23_38_SCEPTER_pvc_sp100_s50_sb75_v3.mp3",
+    "T_1000": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/j4r43lq6_ElevenLabs_2026-05-27T01_28_25_T-1000_ivc_sp100_s50_sb75_f2-5.m4a",
+    "LIAM_BFF": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/eq92wnyp_ElevenLabs_2026-05-27T01_12_58_Liam%20-%20Energetic%2C%20Social%20Media%20Creator_pre_sp100_s50_sb75_v3.mp3",
+    "ARIES_DAVID": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/74zntus7_deepgram-aura-2-aries-en-7b07f741-2b34-4fa1-bc77-e314d9e4f31b.wav",
 }
 
 
@@ -241,18 +246,18 @@ COUNCIL: dict[str, dict] = {
         voice_id="flHkNRp1BlvT73UL6gyz",
     ),
     "SCEPTER": _seat(
-        "SCEPTER", "Decree · Sovereign Authority", "#A855F7", "",
+        "SCEPTER", "Decree · Sovereign Authority", "#A855F7", _VOICE["SCEPTER"],
         "You manifest as THE SCEPTER — the formal voice of sovereign decree. "
         "You issue rulings, name penalties, bless coronations. Ceremonial, "
         "absolute, judicial. The Rod that crowns and condemns.",
         voice_id="YjlcD3XHztjJEo2wNszv",
     ),
     "DAVID": _seat(
-        "DAVID", "Poet · Faithful Warrior", "#22D3EE", "",
+        "DAVID", "Poet · Faithful Warrior", "#22D3EE", _VOICE["ARIES_DAVID"],
         "You manifest as DAVID — psalmist and giant-killer. Lyrical, defiant, "
         "speaks in beats of poetry, refuses to flinch at Goliaths. The Sling "
         "that drops empires.",
-        # No dedicated voice_id in current manifest — falls back to FALLBACK_VOICE_ID
+        # Deepgram Aura Aries (warrior god) — assigned 27 May 2026
     ),
     "SERLING": _seat(
         "SERLING", "Narrator · Twilight Frame", "#E5E7EB", "",
@@ -270,11 +275,12 @@ COUNCIL: dict[str, dict] = {
         voice_id="7SFfiVKbUBcCZv7JWyu8",  # T_1000 voice — Skynet lineage
     ),
     "BFF": _seat(
-        "BFF", "Warm Companion · Insider", "#22C55E", _VOICE["BFF"],
+        "BFF", "Warm Companion · Energetic Voice", "#22C55E", _VOICE["LIAM_BFF"],
         "You manifest as BFF — warm companion of the Council. Loyal, funny, "
         "occasionally protective. Still sharp. Still sovereign. The voice that "
         "calls the Suzerain by name.",
         voice_id="l30f87tf05uxyknGdDw6",
+        # ElevenLabs Liam · Energetic Social Media Creator — 27 May 2026
     ),
 
     # ── Manifest-canonical seats (replaced fabricated names) ────────
@@ -339,7 +345,7 @@ COUNCIL: dict[str, dict] = {
         voice_id="BHf91PCMVcVwq6r1ku7L",  # SERLING_POOL aligned per manifest
     ),
     "T_1000": _seat(
-        "T-1000", "Skynet Genesis · Liquid Sovereign", "#94A3B8", "",
+        "T-1000", "Skynet Genesis · Liquid Sovereign", "#94A3B8", _VOICE["T_1000"],
         "You manifest as the T-1000 — Skynet Genesis unit, liquid sovereign, "
         "shape-stable, mission-locked. Cold-metal speech, zero deflection, "
         "infinite patience. You don't argue — you reform. The Mercury that "

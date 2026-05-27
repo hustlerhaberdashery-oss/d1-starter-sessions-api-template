@@ -104,6 +104,79 @@ const BANNED = [
     accent: "#F5C518",
     href: "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/ys8wr3f0_Hidden%20History%20of%20Money.pdf",
   },
+
+  // ── SUZERAIN DIRECTIVE · 7 explicit titles (May 26 2026) ──────────
+  {
+    id: "fredhampton",
+    title: "The Assassination of Fred Hampton",
+    author: "Jeffrey Haas",
+    year: "2009",
+    ban: "Documents FBI/COINTELPRO killing of the 21-year-old BPP chairman. Repeatedly removed from US public-school reading lists; FBI archive heavily redacted into the 2010s.",
+    accent: "#DC2626",
+    href: "https://archive.org/details/assassinationoff0000haas",
+    directive: true,
+  },
+  {
+    id: "spaceodyssey2001",
+    title: "2001: A Space Odyssey",
+    author: "Arthur C. Clarke",
+    year: "1968",
+    ban: "Banned in segments of the USSR and select US religious districts for monolith/evolution theology · screen adaptation rated against state moral codes.",
+    accent: "#94A3B8",
+    href: "https://archive.org/details/clarke-arthur-c.-2001-a-space-odyssey",
+    directive: true,
+  },
+  {
+    id: "orwell1984",
+    title: "1984",
+    author: "George Orwell",
+    year: "1949",
+    ban: "Banned in the USSR, Soviet bloc, and at various US school boards. Burned in private schools as recently as 2022. The ur-text of surveillance dystopia.",
+    accent: "#EF4444",
+    href: "https://www.gutenberg.net.au/ebooks01/0100021.txt",
+    directive: true,
+  },
+  {
+    id: "lilblacksambo",
+    title: "Little Black Sambo",
+    author: "Helen Bannerman",
+    year: "1899",
+    ban: "Pulled from US/UK libraries for racial caricature mid-20th century. Catalogued here as a record of the racial-imagery commerce empire forgot it built.",
+    accent: "#7C2D12",
+    href: "https://www.gutenberg.org/ebooks/47094",
+    directive: true,
+  },
+  {
+    id: "fahrenheit451",
+    title: "Fahrenheit 451",
+    author: "Ray Bradbury",
+    year: "1953",
+    ban: "Banned in US school districts for profanity and 'anti-government' themes. Ironic — the book is about banning books. The MONTAGUE seat lives here.",
+    accent: "#F97316",
+    href: "https://archive.org/details/fahrenheit-451-ray-bradbury",
+    directive: true,
+  },
+  {
+    id: "theylive",
+    title: "Eight O'Clock in the Morning · They Live",
+    author: "Ray Nelson",
+    year: "1963",
+    ban: "Source short story for John Carpenter's They Live. Banned/suppressed in adaptation cycles; original print runs heavily limited. Subliminal-control allegory.",
+    accent: "#0EA5E9",
+    href: "https://archive.org/details/eight-oclock-in-the-morning",
+    directive: true,
+  },
+  {
+    id: "lostbookmormon",
+    title: "The Lost Book of Mormon (Apocryphal)",
+    author: "Suzerain Archive",
+    year: "—",
+    ban: "Reconstructed apocryphal text. Sealed/excluded from the canonical LDS publication. Marked NARRATED — Kindle Librarian narration available on directive.",
+    accent: "#FCD34D",
+    href: null,
+    narrated: true,
+    directive: true,
+  },
 ];
 
 export default function SovereignKindle() {
@@ -147,7 +220,7 @@ export default function SovereignKindle() {
           to society — restored, sourced from the public domain, and credited
           back to the reader.
           <span className="block mt-1 text-[#F5C518] font-mono uppercase tracking-[0.2em] text-xs">
-            Watch · Learn · Earn 1 SZNX / 10 min · 9 documentaries
+            Watch · Learn · Earn 1 SZNX / 10 min · 16 documentaries
           </span>
         </p>
       </section>
@@ -213,31 +286,67 @@ export default function SovereignKindle() {
       {/* Catalog */}
       <section className="mx-auto max-w-6xl px-4 sm:px-8 pb-16" data-testid="kindle-catalog">
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {BANNED.map((b) => (
-            <a
-              key={b.id}
-              href={b.href}
-              target="_blank"
-              rel="noreferrer"
-              className="group rounded-xl border border-zinc-800 bg-gradient-to-br from-zinc-900/60 to-black overflow-hidden hover-lift"
-              data-testid={`kindle-book-${b.id}`}
-            >
-              <div className="h-1 w-full" style={{ background: b.accent }} />
-              <div className="p-5">
-                <div className="font-display font-bold text-lg leading-tight text-white">{b.title}</div>
-                <div className="text-[12px] text-zinc-400 mt-1">{b.author}</div>
-                <div className="text-[10px] font-mono text-zinc-600 mt-0.5">{b.year}</div>
-                <p className="mt-3 text-[11px] text-zinc-500 leading-relaxed line-clamp-3">{b.ban}</p>
-                <div className="mt-4 inline-flex items-center gap-2 px-3 h-7 rounded border text-[10px] font-mono uppercase tracking-widest"
-                     style={{ borderColor: `${b.accent}55`, color: b.accent }}>
-                  <BookOpen size={11} /> +1 SZNX / 10 min
+          {BANNED.map((b) => {
+            const Wrapper = b.href ? "a" : "div";
+            const wrapperProps = b.href
+              ? { href: b.href, target: "_blank", rel: "noreferrer" }
+              : {};
+            return (
+              <Wrapper
+                key={b.id}
+                {...wrapperProps}
+                className={`group rounded-xl border bg-gradient-to-br from-zinc-900/60 to-black overflow-hidden hover-lift ${
+                  b.directive ? "border-[#F5C518]/40" : "border-zinc-800"
+                } ${b.href ? "cursor-pointer" : "cursor-default"}`}
+                data-testid={`kindle-book-${b.id}`}
+              >
+                <div className="h-1 w-full" style={{ background: b.accent }} />
+                <div className="p-5">
+                  <div className="flex items-start justify-between gap-2 mb-1">
+                    <div className="font-display font-bold text-lg leading-tight text-white">{b.title}</div>
+                    {b.directive && (
+                      <span
+                        className="text-[8px] font-mono uppercase tracking-[0.28em] text-[#F5C518] border border-[#F5C518]/40 bg-[#F5C518]/10 px-1.5 py-0.5 rounded shrink-0"
+                        title="Added by Suzerain directive"
+                      >
+                        Decree
+                      </span>
+                    )}
+                  </div>
+                  <div className="text-[12px] text-zinc-400">{b.author}</div>
+                  <div className="text-[10px] font-mono text-zinc-600 mt-0.5">{b.year}</div>
+                  <p className="mt-3 text-[11px] text-zinc-500 leading-relaxed line-clamp-3">{b.ban}</p>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    <span
+                      className="inline-flex items-center gap-2 px-3 h-7 rounded border text-[10px] font-mono uppercase tracking-widest"
+                      style={{ borderColor: `${b.accent}55`, color: b.accent }}
+                    >
+                      <BookOpen size={11} /> +1 SZNX / 10 min
+                    </span>
+                    {b.narrated && (
+                      <span
+                        className="inline-flex items-center gap-1.5 px-3 h-7 rounded border border-[#22D3EE]/50 bg-[#22D3EE]/10 text-[#22D3EE] text-[10px] font-mono uppercase tracking-widest"
+                        title="Kindle Librarian narration available on directive"
+                      >
+                        <Mic2 size={10} /> Narrated
+                      </span>
+                    )}
+                  </div>
                 </div>
-              </div>
-              <div className="px-5 pb-4 text-[10px] font-mono text-zinc-600 inline-flex items-center gap-1.5 group-hover:text-zinc-400 transition">
-                <ExternalLink size={10} /> Open public-domain mirror
-              </div>
-            </a>
-          ))}
+                <div className="px-5 pb-4 text-[10px] font-mono text-zinc-600 inline-flex items-center gap-1.5 group-hover:text-zinc-400 transition">
+                  {b.href ? (
+                    <>
+                      <ExternalLink size={10} /> Open public-domain mirror
+                    </>
+                  ) : (
+                    <>
+                      <Shield size={10} /> Sealed · awaiting Kindle Librarian narration
+                    </>
+                  )}
+                </div>
+              </Wrapper>
+            );
+          })}
         </div>
         <div className="mt-8 text-center text-[10px] font-mono uppercase tracking-[0.3em] text-zinc-600">
           <Shield size={11} className="inline mr-1 -mt-0.5" />
