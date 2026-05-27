@@ -1,0 +1,39 @@
+{
+  "summary": "Web-pod backend regression sweep (iteration 17). 21/22 pytest assertions passed (95.4%). Verified: 18-seat Cerebro Council, multi-entity chat with persisted memory (CEREBRO/BFF/SUZERAIN), Tier-5 sovereign awareness end-to-end (is_citizen=true → yield_multiplier=4.0 → ritual greeting injected → reply differs from non-citizen against identical prompt), Vision Uplink (/cerebro/scan) returns 200 with reply, Awakening grader returns score+verdict and persists tier on PASS, /sznx/watch-ping credits sznx_ledger, NEW /surfaces/octagon returns RESURRECTION_PROTOCOL shape (5 nodes, 4 apps, minted_sznx float, citizens int, bounty_rate=50), all 5 surface smokes (d1/wallet/alexa/skycap/cinema), originals lists POET_SAAV_01 + FOET_SAAV_BTA_01, shugify=36 tracks, admin login (role=admin), guest login, root /health probe. ONE failure: /api/content/iptv returns 16 channels not 27 as decreed.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "/api/content/iptv", "issue": "Returns 16 channels but PRD decrees 27 (Free Channel Guide hero). IPTV_CHANNELS list in server.py (~line 750-822) is short by 11 entries."},
+      {"endpoint": "/api/sznx/watch-ping", "issue": "Does NOT apply Tier-5 sovereign yield multiplier (PRD says 4.0× for FULL SOVEREIGN). Only overclock_mult (×2) and sector_bonus are applied. /cerebro/chat returns yield_multiplier=4.0 in payload but watch-ping does not consume it. Asymmetric ladder.", "priority": "MEDIUM"}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iter17_web_pod_sweep.py",
+    "/app/test_reports/pytest/iter17_results.xml"
+  ],
+  "action_items": [
+    "Backfill /api/content/iptv to 27 channels per PRD (currently 16). Add 11 more entries to IPTV_CHANNELS in /app/backend/server.py.",
+    "Apply Tier-5 (and Tier-1) yield multipliers inside /api/sznx/watch-ping so FULL SOVEREIGN actors actually earn 4× SZNX per ping. Currently the multiplier is computed and exposed by /cerebro/chat but never honored by the watch-to-earn ledger insertion."
+  ],
+  "critical_code_review_comments": [
+    "server.py is 2835 lines — exceeds 700-line guideline. Recommend splitting auth, sznx, content, system routes into routers/ modules (cerebro/awakening/surfaces are already extracted).",
+    "cerebro.py: lines 489-498 and 633-644 duplicate the is_citizen / tiers_passed / yield_multiplier computation (loaded twice per chat request — once pre-LLM, once post-LLM). DRY violation; second block can be removed since the first already produces the values returned.",
+    "watch-ping does not consider is_citizen Tier 5 sovereign multiplier — economic ladder inconsistency vs the value the chat endpoint reports back.",
+    "Tests rely on a deterministic 1×1 PNG for /cerebro/scan; Claude Sonnet 4 returns a verdict even for a transparent pixel, but if vision rate-limits change, this should be flagged as external-dependency flaky."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iter17_web_pod_sweep.py"
+  ],
+  "success_rate": {"backend": "95.4% (21/22)", "frontend": "skipped per request"},
+  "test_credentials": "Admin hustlerhaberdashery@gmail.com / BigHustler@54 verified; POST /api/auth/guest issues ephemeral JWT verified.",
+  "seed_data_creation": "Test transiently seeded citizen_unlocks{actor_key='a:iter17_sovereign_*', tiers_passed:[1..5]} for Tier-5 vs regular comparison; cleaned up at end of test. Also created council_threads and citizen_attestations rows under TEST thread_ids; tearDown removes them.",
+  "retest_needed": true,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Iter 17 added /app/backend/tests/test_iter17_web_pod_sweep.py — reusable regression covering 18-seat council, Tier-5 awareness, Vision scan, Awakening grader, /sznx/watch-ping, /surfaces/octagon + 5 surface smokes, originals, shugify, iptv, /health. Only failure: IPTV channel count mismatch (16 vs 27 PRD). Tier-5 awareness flow is now end-to-end verified — is_citizen + ritual greeting + yield_multiplier 4× returned correctly by /cerebro/chat. Watch-ping does not honor that multiplier — flagged for main agent.",
+  "rca of the issue": "iptv channel shortfall: server.py defines IPTV_CHANNELS as a hardcoded Python list with 16 entries. PRD says 27. Resolution: append 11 additional channel dicts (id/name/category/logo/viewers/url/epg) to the IPTV_CHANNELS array. watch-ping multiplier omission: server.py watch_ping() at line 601 only fetches users.overclock_until and sector earn_bonus — never queries citizen_unlocks for tiers_passed. Mitigation: load tiers_passed from citizen_unlocks by user actor_key, compute multiplier = 4.0 if 5 in tiers_passed else (2.0 if 1 in tiers_passed else 1.0), fold into amount calculation alongside overclock_mult and sector_bonus."
+}
