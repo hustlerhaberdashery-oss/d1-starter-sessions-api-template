@@ -126,4 +126,63 @@ async def skycap_state():
     }
 
 
+# ── FLIXX cinema playlist — public-domain films from archive.org ─────
+import json
+_FLIXX_CACHE: Optional[dict] = None
+
+
+def _load_flixx() -> dict:
+    """Lazy-load the parsed FLIXX m3u playlist."""
+    global _FLIXX_CACHE
+    if _FLIXX_CACHE is not None:
+        return _FLIXX_CACHE
+    path = os.path.join(os.path.dirname(__file__), "..", "flixx_playlist.json")
+    try:
+        with open(os.path.abspath(path)) as f:
+            _FLIXX_CACHE = json.load(f)
+    except Exception:
+        _FLIXX_CACHE = {"items": []}
+    return _FLIXX_CACHE
+
+
+@surfaces_bureau.get("/cinema")
+async def cinema_playlist(limit: int = 24, offset: int = 0):
+    """Public-domain cinema strip — sourced from the Suzerain FLIXX m3u
+    (archive.org noir/horror/classics). Each item carries a directly
+    embeddable .mp4 URL so they play inline."""
+    data = _load_flixx()
+    items = data.get("items", [])
+    sliced = items[offset : offset + max(1, min(100, limit))]
+    # Tag each with a synthetic genre lifted from the title text
+    def tag(title: str) -> str:
+        t = title.lower()
+        if "noir" in t:
+            return "noir"
+        if "horror" in t or "phantom" in t or "ghost" in t or "leech" in t:
+            return "horror"
+        if "western" in t:
+            return "western"
+        if "war" in t:
+            return "war"
+        if "cartoon" in t or "betty boop" in t or "popeye" in t:
+            return "cartoon"
+        return "classic"
+    enriched = [
+        {
+            "id": f"flixx_{offset + i:04d}",
+            "title": x["title"],
+            "url": x["url"],
+            "genre": tag(x["title"]),
+        }
+        for i, x in enumerate(sliced)
+    ]
+    return {
+        "total": len(items),
+        "offset": offset,
+        "limit": limit,
+        "items": enriched,
+        "source": "FLIXX_M3U",
+    }
+
+
 __all__ = ["surfaces_bureau"]

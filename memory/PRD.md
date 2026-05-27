@@ -205,13 +205,28 @@ funnel routing all visitors through a single trial gateway.
     activate when PDF source + ElevenLabs narration are dropped).
     Catalog count updated 9 → 16.
   - **4 voice masters wired** to canonical Council seats (27 May 2026):
-    - SCEPTER → ElevenLabs SCEPTER pvc v3 master
-    - T-1000 → ElevenLabs T-1000 ivc f2-5 master
-    - BFF    → ElevenLabs Liam (Energetic Social Media Creator) master
-    - DAVID  → Deepgram Aura-2 Aries (warrior voice)
-    Seats with canonical voice URLs jumped 5 → 9. The 9 with masters
-    now play their full sovereign recordings on reply rather than
-    falling through to ElevenLabs synth / Web Speech.
+    SCEPTER (ElevenLabs pvc v3), T-1000 (ElevenLabs ivc f2-5), BFF
+    (ElevenLabs Liam · Energetic), DAVID (Deepgram Aura-2 Aries).
+    Seats with canonical voice URLs jumped 5 → 9.
+  - **ELEVENLABS_API_KEY wired** in backend/.env. All 9 remaining
+    synth-only seats verified returning real ElevenLabs MP3 audio
+    (Montague, Reverend, Muur Admiral, Muur University, The Ogre,
+    Kindle Librarian, Foghorn, Ant, Suzerain). **Entire 18-seat Council
+    now speaks in cloned voices.** ⚠️ User must rotate this key —
+    pasted in plaintext chat.
+  - **Lost Book of Mormon PDF wired** — `/sovereign-kindle` card now
+    links to the uploaded apocryphal PDF. "Sealed" footer replaced
+    with active "Open public-domain mirror" link. Cyan NARRATED pill
+    retained pending the Kindle Librarian narration modal player
+    (deferred).
+  - **FLIXX Public-Domain Cinema** — new `<FlixxCinemaStrip />` on
+    Landing between FreeChannelGuide and Featured Stream. 137 films
+    parsed from the uploaded FLIXX m3u (noir, horror, western,
+    cartoon, classic) served via new `/api/surfaces/cinema?limit&offset`
+    endpoint. Films play **inline** in a modal `<video>` (archive.org
+    is CORS-friendly, unlike the external channels) — viewers stay
+    inside the empire. Genre tabs, 24-card paged grid, WATCH-TO-EARN
+    indicator in player chrome.
 
 ## ❌ Compliance holds (this session)
 - **OPERATION SCARECROW V.2.0** module rejected — sovereign-citizen

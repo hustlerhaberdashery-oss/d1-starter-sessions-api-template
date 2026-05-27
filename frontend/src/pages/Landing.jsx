@@ -10,6 +10,7 @@ import ShugifyGrid from "@/components/ShugifyGrid";
 import CreatorManifest from "@/components/CreatorManifest";
 import SznRwaDexHero from "@/components/SznRwaDexHero";
 import FreeChannelGuide from "@/components/FreeChannelGuide";
+import FlixxCinemaStrip from "@/components/FlixxCinemaStrip";
 import UsdcBaseCheckoutModal from "@/components/UsdcBaseCheckoutModal";
 import { api } from "@/lib/api";
 import {
@@ -65,6 +66,9 @@ export default function Landing() {
 
       {/* ──────────────── FREE CHANNEL GUIDE · ROKU LAUNCH ──────────────── */}
       <FreeChannelGuide />
+
+      {/* ──────────────── FLIXX PUBLIC-DOMAIN CINEMA · 137 FILMS ──────────────── */}
+      <FlixxCinemaStrip />
 
       {/* ──────────────── HERO — FEATURED STREAM ──────────────── */}
       <section id="featured" className="relative min-h-[85vh] flex items-end pb-20 overflow-hidden" data-testid="hero-featured">
