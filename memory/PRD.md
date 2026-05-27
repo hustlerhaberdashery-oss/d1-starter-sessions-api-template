@@ -193,6 +193,20 @@ funnel routing all visitors through a single trial gateway.
     of empire surface area, not interactive (the live surfaces ship
     from the mobile pod).
 
+  - **Free Channel Guide (T-48 ROKU launch hero)** — new
+    `<FreeChannelGuide />` mounted on Landing between the SZN DEX hero
+    and the Featured Stream. 27 free streaming channels across 7
+    categories (News, Movies, Music, Sports, Docs, Kids, Faith) — Pluto
+    TV, Tubi, PBS, NASA TV, ABC News Live, Crackle, Plex Free, FOX
+    Weather, NFL Channel, Smithsonian, VICE, Impact Network, PBS Kids,
+    TBN, Daystar, Shugify Radio, etc. Tap → opens the stream in a new
+    tab (provider X-Frame policies prevent embed) + fires a local SZNX
+    accrual ticker at 0.1 SZNX/min. "EARNING SZNX · N TOTAL" pill in
+    the header pulses gold while a channel is active; all-time accrual
+    persists in `localStorage`. Active channel banner shows session
+    timer + STOP button. Search bar + category color-coded filter
+    tabs. Web equivalent of the mobile FreeChannelGuide.js.
+
 ## ❌ Compliance holds (this session)
 - **OPERATION SCARECROW V.2.0** module rejected — sovereign-citizen
   federal complaint with real PII (UCC PA-20260128-018770, named trust)
