@@ -1,5 +1,5 @@
 import React from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import { Button } from "@/components/ui/button";
 import SznxTicker from "@/components/SznxTicker";
@@ -9,8 +9,12 @@ const LOGO = "https://customer-assets.emergentagent.com/job_flixx-engine/artifac
 export default function Navbar() {
   const { user, logout } = useAuth();
   const nav = useNavigate();
+  const location = useLocation();
   const authed = user && user !== false;
   const isAdmin = authed && (user?.role || "").toLowerCase() === "admin";
+  // On auth pages, the form already shows "Sign In" / "Start Free Trial".
+  // Showing them in the navbar too confuses users into tapping the wrong one.
+  const onAuthPage = location.pathname === "/login" || location.pathname === "/register";
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-white/5 backdrop-blur-xl bg-black/80" data-testid="app-navbar">
@@ -61,12 +65,16 @@ export default function Navbar() {
             </>
           ) : (
             <>
-              <Link to="/login" data-testid="nav-login-link">
-                <Button variant="ghost" className="text-white hover:bg-white/10 rounded-md font-semibold text-sm">Sign In</Button>
-              </Link>
-              <Link to="/register" data-testid="nav-register-link">
-                <Button className="bg-[#E50914] hover:bg-[#F40612] text-white rounded-md font-semibold text-sm px-5">Start Free Trial</Button>
-              </Link>
+              {!onAuthPage && (
+                <>
+                  <Link to="/login" data-testid="nav-login-link">
+                    <Button variant="ghost" className="text-white hover:bg-white/10 rounded-md font-semibold text-sm">Sign In</Button>
+                  </Link>
+                  <Link to="/register" data-testid="nav-register-link">
+                    <Button className="bg-[#E50914] hover:bg-[#F40612] text-white rounded-md font-semibold text-sm px-5">Start Free Trial</Button>
+                  </Link>
+                </>
+              )}
             </>
           )}
         </div>

@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import Navbar from "@/components/Navbar";
-import { formatApiError } from "@/lib/api";
+import { formatApiError, TOKEN_KEY } from "@/lib/api";
+import { toast } from "sonner";
 
 export default function Login() {
   const { login, guest } = useAuth();
@@ -22,9 +23,12 @@ export default function Login() {
     setLoading(true);
     try {
       await login(email, password);
+      toast.success("Welcome back, Suzerain.");
       nav("/dashboard");
     } catch (err) {
-      setError(formatApiError(err.response?.data?.detail) || err.message);
+      const msg = formatApiError(err.response?.data?.detail) || err.message || "Sign in failed.";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setLoading(false);
     }
@@ -35,12 +39,21 @@ export default function Login() {
     setGuestLoading(true);
     try {
       await guest();
+      toast.success("Gate opened. Welcome, citizen.");
       nav("/dashboard");
     } catch (err) {
-      setError(formatApiError(err.response?.data?.detail) || err.message);
+      const msg = formatApiError(err.response?.data?.detail) || err.message || "Guest entry failed.";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setGuestLoading(false);
     }
+  };
+
+  const clearAndRetry = () => {
+    try { localStorage.removeItem(TOKEN_KEY); } catch {}
+    setError("");
+    toast.info("Stale session cleared. Try signing in again.");
   };
 
   return (
@@ -81,7 +94,17 @@ export default function Login() {
                 className="bg-[#0A0A0A] border-white/10 rounded-md h-11 focus-visible:ring-[#29ABE2] focus-visible:ring-offset-0 focus-visible:border-[#29ABE2]"
                 data-testid="login-password-input" />
             </div>
-            {error && <div className="rounded-md border border-[#E50914]/40 bg-[#E50914]/10 px-3 py-2 text-xs text-[#FF9090]" data-testid="login-error">{error}</div>}
+            {error && (
+              <div className="rounded-md border border-[#E50914]/40 bg-[#E50914]/10 px-3 py-2 text-xs text-[#FF9090]" data-testid="login-error">
+                <div>{error}</div>
+                <button
+                  type="button"
+                  onClick={clearAndRetry}
+                  className="mt-2 text-[10px] font-mono uppercase tracking-widest text-[#F5C518] hover:underline"
+                  data-testid="login-clear-session-btn"
+                >▸ Clear stale session and retry</button>
+              </div>
+            )}
             <Button type="submit" disabled={loading}
               className="w-full bg-[#E50914] hover:bg-[#F40612] rounded-md h-11 font-bold"
               data-testid="login-submit-btn">

@@ -348,6 +348,27 @@ See `/app/memory/test_credentials.md`
   point at `111d4b71-3eaa-43dc-8fbb-b8b8ae22b23b.cfargotunnel.com` (FLIXX_CORE).
   Subdomains `api`/`app`/`ghost`/`sjie`/`suzerain` use CEREBRO_SOVEREIGN_NODE.
 
+## Iteration 28 (27 May 2026) — Production Login Hardened
+- **Root cause closed**: stale `flixx_access_token` from a previous deploy
+  was being attached by the axios request interceptor to `/api/auth/login`
+  itself, causing silent 401s for returning users. Fixed in
+  `/app/frontend/src/lib/api.js`:
+  1. Interceptor now skips `/auth/login`, `/auth/register`, `/auth/guest`.
+  2. New response interceptor auto-evicts the token on any 401 from a
+     non-auth endpoint — no more dead-token loops.
+- `AuthContext.fetchMe()` now short-circuits to `user=false` when no
+  token exists in localStorage (saves a guaranteed-401 round-trip on
+  every cold load).
+- `login()`, `register()`, `guest()` all wipe stale token BEFORE the
+  call as defence in depth.
+- **Navbar dup fixed**: "Sign In" + "Start Free Trial" hidden when
+  already on `/login` or `/register`. No more two-button confusion.
+- **Toast feedback**: success and failure both fire sonner toasts now.
+- **Recovery button**: "▸ Clear stale session and retry" appears
+  inside the login error block — one click, fresh slate.
+- Verified live on preview: clean login lands on /dashboard,
+  stale-token login lands on /dashboard, navbar dup hidden.
+
 ## Iteration 27 (27 May 2026) — SZNX Radio Cleanup
 - **12 null-audio tracks erased** from `SHUGIFY_TRACKS` in `server.py`:
   `sg1` Street Gospel Vol. 1 · `sg2` Brong Ahafo Badness Intro ·
