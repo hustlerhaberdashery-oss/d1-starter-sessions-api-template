@@ -38,6 +38,9 @@ export default function Navbar() {
           <NavLink to="/cerebro" className={({isActive}) => `hover:text-white transition-colors ${isActive ? "text-[#F5C518]" : "text-[#B3B3B3]"}`} data-testid="nav-cerebro">Council</NavLink>
           <NavLink to="/passages" className={({isActive}) => `hover:text-white transition-colors ${isActive ? "text-[#F5C518]" : "text-[#B3B3B3]"}`} data-testid="nav-passages">Gnosis</NavLink>
           {isAdmin && (
+            <NavLink to="/hercules-os" className={({isActive}) => `hover:text-white transition-colors ${isActive ? "text-[#F5C518]" : "text-[#F5C518]/80"}`} data-testid="nav-hercules">HERCULES</NavLink>
+          )}
+          {isAdmin && (
             <NavLink to="/admin/treasury" className={({isActive}) => `hover:text-white transition-colors ${isActive ? "text-emerald-400" : "text-emerald-500/80"}`} data-testid="nav-treasury">Treasury</NavLink>
           )}
           <a href="/#shop" className="text-[#B3B3B3] hover:text-white transition-colors" data-testid="nav-shop">Shop</a>

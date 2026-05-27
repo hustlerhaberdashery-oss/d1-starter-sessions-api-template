@@ -347,3 +347,34 @@ See `/app/memory/test_credentials.md`
 - Cloudflare DNS layout: `thehustlerhaberdashery.com` apex + www CNAMEs
   point at `111d4b71-3eaa-43dc-8fbb-b8b8ae22b23b.cfargotunnel.com` (FLIXX_CORE).
   Subdomains `api`/`app`/`ghost`/`sjie`/`suzerain` use CEREBRO_SOVEREIGN_NODE.
+
+## Iteration 24 (27 May 2026) — HERCULES OS + Lazy Router
+- **HERCULES OS shell shipped** at `/hercules-os` (admin-gated nav link).
+  The Basilica Command Deck renders the Resurrection Protocol manifest:
+  OCTAGON GRID with 5 live infrastructure nodes (FLIXX_TV, MUUR_UNI,
+  BINGE_TV, SHOPIFY, SITREP) and 4 application bays (Sovereign Kindle,
+  Restream Player, Smart Home IoT, TikTok Feed) — each tile deep-links
+  to the corresponding live surface in this pod. Economy ribbon displays
+  native asset ($SZNX), chain (BITCOIN_L1), genesis block (944418),
+  current block, liquidity peg, treasury link, live minted SZNX from the
+  ledger, total citizens, and Tier 5 sovereigns. Logic ribbon shows
+  Ghost Node armed/standby state, Inquisition mode, bounty rate (50),
+  frequency (2674). Read-only — explicit War Chest disclaimer notes
+  liquidity events/multi-sig signatures ship from the Lazarus (Mac) node,
+  never from this deck. Polls `/api/surfaces/octagon` every 15s.
+- **App.js lazy-load refactor** — converted all 30+ routes to
+  `React.lazy()` + `Suspense` with a thematic "SUMMONING SURFACE..."
+  fallback. Landing kept eager so first-paint is instant; every other
+  page now ships in its own chunk. Initial JS bundle reduced
+  significantly; subsequent route chunks load on-demand.
+- **Backend**: new `GET /api/surfaces/octagon` returns the full
+  Resurrection Protocol payload with live counts from `sznx_ledger`,
+  `users`, and `council_threads`.
+- **Compliance hold**: User pasted three plaintext secrets again
+  (Bitcoin wallet API key, Crypto.com API key, ROKU password). Refused
+  to store any in `.env` or wire to real exchanges. Refused to ship a
+  "$15.5B SZN Liquidity Event" broadcast button — multi-sig releases do
+  not belong in a roleplay decree. Reminded user to rotate all three.
+
+## Outstanding / Backlog
+### P1

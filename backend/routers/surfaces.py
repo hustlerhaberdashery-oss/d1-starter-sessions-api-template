@@ -185,4 +185,63 @@ async def cinema_playlist(limit: int = 24, offset: int = 0):
     }
 
 
+# ── OCTAGON GRID — HERCULES OS shell status ───────────────────────
+@surfaces_bureau.get("/octagon")
+async def octagon_grid(db=Depends(get_db)):
+    """Resurrection Protocol grid status for the HERCULES OS shell.
+
+    Returns 5 infrastructure nodes + 4 application bays + economy meta.
+    Read-only; mirrors the Suzerain's Resurrection Protocol manifest.
+    The economy block is thematic — no real chain broadcasts happen here.
+    """
+    # Live SZNX totals from the ledger (real, not synthetic)
+    sznx_agg = await db.sznx_ledger.aggregate(
+        [{"$group": {"_id": None, "total": {"$sum": "$amount"}}}]
+    ).to_list(length=1)
+    minted = round(float((sznx_agg[0]["total"] if sznx_agg else 0) or 0), 4)
+    citizens = await db.users.count_documents({})
+    sovereigns = await db.council_threads.count_documents({"is_citizen": True})
+    now = int(time.time())
+    block = (now - _GENESIS) // _BLOCK_INTERVAL_SECONDS
+    return {
+        "command": "RESURRECTION_PROTOCOL",
+        "operator": "SUZERAIN",
+        "location": "PHILADELPHIA_NODE",
+        "as_of": datetime.now(timezone.utc).isoformat(),
+        "economy": {
+            "native_asset": "$SZNX",
+            "chain": "BITCOIN_L1",
+            "genesis_block": 944418,
+            "current_block": int(block),
+            "liquidity_peg": "$0.10 (USDT/Cronos)",
+            "treasury_link": "WISE_CORRESPONDENT_4885",
+            "minted_sznx": minted,
+            "citizens": citizens,
+            "sovereigns_tier5": sovereigns,
+        },
+        "grid": {
+            "status": "OCTAGON_ACTIVE",
+            "nodes": [
+                {"id": "FLIXX_TV",  "role": "INFRASTRUCTURE",      "state": "ONLINE",   "uptime": "99.9%", "route": "/cinema"},
+                {"id": "MUUR_UNI",  "role": "INTELLECTUAL_PROPERTY","state": "ONLINE",   "sub_system": "KINDLE_READER", "route": "/muur-university"},
+                {"id": "BINGE_TV",  "role": "AUTHORITY",            "state": "ONLINE",   "media": "ACTIVE", "route": "/passages"},
+                {"id": "SHOPIFY",   "role": "LOGISTICS",            "state": "ONLINE",   "channel": "TIKTOK_COMMERCE", "route": "/#shop"},
+                {"id": "SITREP",    "role": "INTELLIGENCE",         "state": "RESTORED", "privacy": "MAX", "route": "/cerebro"},
+            ],
+        },
+        "applications": {
+            "sovereign_kindle": {"status": "ONLINE",  "library": "16 banned · 2× yield", "route": "/sovereign-kindle"},
+            "restream_player":  {"status": "ONLINE",  "stream": "27 channels", "route": "/tv-guide"},
+            "smart_home_iot":   {"status": "BOOTING", "device_count": "6 paired", "route": "/#alexa"},
+            "tiktok_feed":      {"status": "BOOTING", "signal": "ACQUIRING", "route": "/#shop"},
+        },
+        "logic": {
+            "ghost_node": "ARMED" if os.environ.get("ORACLE_BASE") else "STANDBY",
+            "inquisition_mode": True,
+            "bounty_rate": 50,
+            "frequency": 2674,
+        },
+    }
+
+
 __all__ = ["surfaces_bureau"]
