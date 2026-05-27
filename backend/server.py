@@ -1688,26 +1688,10 @@ async def referral_credit(p: ReferralCredit, user: dict = Depends(get_current_us
     return {"credited_to_referrer": commission, "referrer_id": referrer["id"]}
 
 SHUGIFY_TRACKS = [
-    {"id": "sg1", "title": "Street Gospel, Vol. 1", "artist": "Man PJ Sparta", "duration": "4:12"},
-    {"id": "sg2", "title": "Brong Ahafo Badness (Intro)", "artist": "Kooko GH · Arch Angel", "duration": "3:48"},
-    {"id": "sg3", "title": "Philly to Accra", "artist": "Starboy Catom", "duration": "5:02"},
-    {"id": "sg4", "title": "Trenches to Throne", "artist": "Chakadan", "duration": "4:27"},
     # Verified released discography (distributor UPC-registered · 11/18/2018)
     {"id": "rl1", "title": "Badder Than Bad", "artist": "Man PJ Sparta", "duration": "3:24",
      "release_date": "2018-11-18", "upc": "859729640772", "physical_upc": "192112843245", "status": "LIVE", "tag": "VERIFIED",
      "audio_url": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/mwtifbac_BADDER%20THAN%20BAD.mp3"},
-    {"id": "rl2", "title": "True Love (feat. Kakra Jay)", "artist": "Chakadan", "duration": "3:58",
-     "release_date": "2018-11-18", "upc": "859729635297", "physical_upc": "192112842989", "status": "LIVE", "tag": "VERIFIED",
-     "alt_credit": "Also credited as Shakadan"},
-    {"id": "rl3", "title": "To Koro (Album)", "artist": "Kooko GH", "duration": "LP",
-     "link": "https://album.link/streamtokrobykooko", "followers": "53K", "status": "LIVE", "tag": "VERIFIED"},
-    {"id": "rl4", "title": "I Dey Crazy (feat. Man PJ Sparta)", "artist": "Arch Angel", "duration": "3:46",
-     "link": "http://piff.me/d8d5237", "hashtag": "#pureheartmovement", "status": "LIVE", "tag": "VERIFIED"},
-    # Ghost-Writer salvage · metadata scrubbed, royalty conduit severed, 100 % to Treasury.
-    {"id": "gg4", "title": "Old Guard (Redacted)", "artist": "GodzGun Vault", "duration": "3:52", "asset": "#004", "tag": "SALVAGED"},
-    {"id": "gg5", "title": "Street Gospel II",     "artist": "GodzGun Vault", "duration": "4:18", "asset": "#005", "tag": "SALVAGED"},
-    {"id": "gg6", "title": "Philly Ghosts",        "artist": "GodzGun Vault", "duration": "4:05", "asset": "#006", "tag": "SALVAGED"},
-    {"id": "gg7", "title": "The 15% Cut",          "artist": "GodzGun Vault", "duration": "3:39", "asset": "#007", "tag": "SALVAGED"},
     # Suzerain-uploaded masters · direct audio (inline playback)
     {"id": "hh1", "title": "sav x parlay (Mastered)", "artist": "Hustler Haberdashery · Master",
      "duration": "—", "status": "LIVE", "tag": "MASTERED",
@@ -1751,10 +1735,6 @@ SHUGIFY_TRACKS = [
     {"id": "hh15", "title": "Come Ride", "artist": "Starboy Catom",
      "duration": "—", "status": "LIVE", "tag": "MASTERED",
      "audio_url": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/pe3p4n1e_COME%20RIDE%20by%20STARBOY%20CATOM_1.wav"},
-    # Featured album · Shugify sovereign distribution
-    {"id": "hh11", "title": "Survive the Summer", "artist": "Suzerain Catalog · Shugify",
-     "duration": "Album", "status": "LIVE", "tag": "FEATURED",
-     "artwork": "/assets/survive-the-summer-cover.jpg"},
     # CEREBRO · Voice clone preview (ElevenLabs voice of HERCULES.io · Suzerain seed)
     {"id": "cerebro-hercules", "title": "CEREBRO · Voice of Hercules", "artist": "Suzerain Voice Stack · ElevenLabs",
      "duration": "—", "status": "LIVE", "tag": "VOICE",

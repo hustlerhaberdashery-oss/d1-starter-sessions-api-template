@@ -348,6 +348,16 @@ See `/app/memory/test_credentials.md`
   point at `111d4b71-3eaa-43dc-8fbb-b8b8ae22b23b.cfargotunnel.com` (FLIXX_CORE).
   Subdomains `api`/`app`/`ghost`/`sjie`/`suzerain` use CEREBRO_SOVEREIGN_NODE.
 
+## Iteration 27 (27 May 2026) — SZNX Radio Cleanup
+- **12 null-audio tracks erased** from `SHUGIFY_TRACKS` in `server.py`:
+  `sg1` Street Gospel Vol. 1 · `sg2` Brong Ahafo Badness Intro ·
+  `sg3` Philly to Accra · `sg4` Trenches to Throne · `rl2` True Love ·
+  `rl3` To Koro · `rl4` I Dey Crazy · `gg4-7` GodzGun Vault salvage
+  stubs · `hh11` Survive the Summer (artwork-only).
+- Catalog now serves **24 tracks, 0 null**. Every entry in
+  `/api/content/shugify` carries a playable `audio_url`. SZNX Radio
+  player no longer has broken-link tracks. Verified live via curl.
+
 ## Iteration 26 (27 May 2026) — Five Artifacts Wired + Catalog Numbers
 - **Yamasee War (1715)** → added to `/sovereign-kindle` as a Tier 5
   Sovereign-gated banned book. "The forgotten Indigenous coalition
