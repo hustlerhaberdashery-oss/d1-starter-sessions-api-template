@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { api, formatApiError } from "@/lib/api";
+import { api, describeAxiosError } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { X, Ghost, RotateCcw, Loader2 } from "lucide-react";
@@ -63,7 +63,7 @@ export default function GhostOracleModal({ onClose, onSolved }) {
         }
       }
     } catch (e) {
-      toast.error(formatApiError(e?.response?.data?.detail));
+      toast.error(describeAxiosError(e));
     } finally {
       setBusy(false);
     }

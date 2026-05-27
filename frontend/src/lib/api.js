@@ -48,10 +48,31 @@ api.interceptors.response.use(
 );
 
 export function formatApiError(detail) {
-  if (detail == null) return "Something went wrong. Please try again.";
+  // Returns null (not a placeholder string) when there's nothing to format, so
+  // callers can fall back to `err.message` (e.g., "Network Error") without
+  // getting clobbered by a generic "Something went wrong" mask.
+  if (detail == null) return null;
   if (typeof detail === "string") return detail;
   if (Array.isArray(detail))
     return detail.map((e) => (e && typeof e.msg === "string" ? e.msg : JSON.stringify(e))).filter(Boolean).join(" ");
   if (detail && typeof detail.msg === "string") return detail.msg;
   return String(detail);
+}
+
+// Build a human-readable error message from an axios failure. Inspects the
+// full error shape (response status, body, network failure) so users see the
+// actual cause instead of a placeholder.
+export function describeAxiosError(err) {
+  if (!err) return "Unknown error.";
+  if (err.response) {
+    const status = err.response.status;
+    const fromDetail = formatApiError(err.response?.data?.detail);
+    if (fromDetail) return `${fromDetail} (HTTP ${status})`;
+    return `Request rejected · HTTP ${status}`;
+  }
+  // No response object = network-level failure (CORS, offline, blocked).
+  if (err.request) {
+    return `Network unreachable. ${err.message || "Check connection or browser extensions."}`;
+  }
+  return err.message || "Unexpected error.";
 }

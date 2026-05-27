@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { api, formatApiError } from "@/lib/api";
+import { api, describeAxiosError } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { Lock, CheckCircle2, Key, Skull, Eye, Flame, Send, Tv } from "lucide-react";
@@ -51,7 +51,7 @@ export default function AnorakBountyGrid() {
       await load();
       window.dispatchEvent(new Event("sznx:ticker"));
     } catch (e) {
-      toast.error(formatApiError(e?.response?.data?.detail));
+      toast.error(describeAxiosError(e));
     } finally {
       setBusy(null);
     }

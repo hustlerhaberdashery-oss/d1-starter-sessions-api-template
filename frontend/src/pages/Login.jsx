@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import Navbar from "@/components/Navbar";
-import { formatApiError, TOKEN_KEY } from "@/lib/api";
+import { formatApiError, describeAxiosError, TOKEN_KEY } from "@/lib/api";
 import { toast } from "sonner";
 
 export default function Login() {
@@ -16,17 +16,19 @@ export default function Login() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [guestLoading, setGuestLoading] = useState(false);
+  const [diag, setDiag] = useState("");
 
   const submit = async (e) => {
     e.preventDefault();
     setError("");
+    setDiag("");
     setLoading(true);
     try {
       await login(email, password);
       toast.success("Welcome back, Suzerain.");
       nav("/dashboard");
     } catch (err) {
-      const msg = formatApiError(err.response?.data?.detail) || err.message || "Sign in failed.";
+      const msg = describeAxiosError(err);
       setError(msg);
       toast.error(msg);
     } finally {
@@ -36,13 +38,14 @@ export default function Login() {
 
   const tryGuest = async () => {
     setError("");
+    setDiag("");
     setGuestLoading(true);
     try {
       await guest();
       toast.success("Gate opened. Welcome, citizen.");
       nav("/dashboard");
     } catch (err) {
-      const msg = formatApiError(err.response?.data?.detail) || err.message || "Guest entry failed.";
+      const msg = describeAxiosError(err);
       setError(msg);
       toast.error(msg);
     } finally {
@@ -53,7 +56,22 @@ export default function Login() {
   const clearAndRetry = () => {
     try { localStorage.removeItem(TOKEN_KEY); } catch {}
     setError("");
+    setDiag("");
     toast.info("Stale session cleared. Try signing in again.");
+  };
+
+  // Direct fetch self-test — bypasses axios entirely so the user can see
+  // whether the actual network path to the backend is even reachable.
+  const runDiagnostic = async () => {
+    setDiag("Pinging backend...");
+    // /health lives at root (K8s probe), not under /api.
+    const url = `${process.env.REACT_APP_BACKEND_URL}/health`;
+    try {
+      const r = await fetch(url, { method: "GET", cache: "no-store" });
+      setDiag(`✓ Backend reachable · HTTP ${r.status} · ${url}`);
+    } catch (e) {
+      setDiag(`✗ Backend UNREACHABLE · ${url} · ${e?.message || e}. Check browser extensions (uBlock / Privacy Badger), VPN, or corporate firewall.`);
+    }
   };
 
   return (
@@ -96,13 +114,24 @@ export default function Login() {
             </div>
             {error && (
               <div className="rounded-md border border-[#E50914]/40 bg-[#E50914]/10 px-3 py-2 text-xs text-[#FF9090]" data-testid="login-error">
-                <div>{error}</div>
-                <button
-                  type="button"
-                  onClick={clearAndRetry}
-                  className="mt-2 text-[10px] font-mono uppercase tracking-widest text-[#F5C518] hover:underline"
-                  data-testid="login-clear-session-btn"
-                >▸ Clear stale session and retry</button>
+                <div className="font-mono break-words">{error}</div>
+                <div className="mt-2 flex flex-wrap gap-3">
+                  <button
+                    type="button"
+                    onClick={clearAndRetry}
+                    className="text-[10px] font-mono uppercase tracking-widest text-[#F5C518] hover:underline"
+                    data-testid="login-clear-session-btn"
+                  >▸ Clear session and retry</button>
+                  <button
+                    type="button"
+                    onClick={runDiagnostic}
+                    className="text-[10px] font-mono uppercase tracking-widest text-cyan-300 hover:underline"
+                    data-testid="login-diagnostic-btn"
+                  >▸ Run diagnostic</button>
+                </div>
+                {diag && (
+                  <div className="mt-2 text-[10px] font-mono text-zinc-300 break-words" data-testid="login-diagnostic-result">{diag}</div>
+                )}
               </div>
             )}
             <Button type="submit" disabled={loading}

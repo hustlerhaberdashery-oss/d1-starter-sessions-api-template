@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { api, formatApiError } from "@/lib/api";
+import { api, describeAxiosError } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { toast } from "sonner";
 import { Radio, Send, ExternalLink, AlertTriangle, CheckCircle2, Hash } from "lucide-react";
@@ -63,7 +63,7 @@ export default function DecreeWarRoom() {
       setUrgent(false);
       await refresh();
     } catch (err) {
-      toast.error(formatApiError(err?.response?.data?.detail || err.message));
+      toast.error(describeAxiosError(err));
     } finally {
       setPosting(false);
     }
