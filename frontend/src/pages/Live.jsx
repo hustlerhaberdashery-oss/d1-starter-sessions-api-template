@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import SovereignSeal from "@/components/SovereignSeal";
 import SimulcastRibbon from "@/components/SimulcastRibbon";
-import { api } from "@/lib/api";
+import { api, BACKEND_URL } from "@/lib/api";
 import { Radio, ExternalLink, Zap } from "lucide-react";
 
 /**
@@ -22,7 +22,7 @@ export default function Live() {
   }, []);
 
   const isLive = state?.status === "LIVE";
-  const qrUrl = `${process.env.REACT_APP_BACKEND_URL}/api/qr/singularity.png`;
+  const qrUrl = `${BACKEND_URL}/api/qr/singularity.png`;
 
   return (
     <div className="min-h-screen bg-[#050505] text-zinc-100">

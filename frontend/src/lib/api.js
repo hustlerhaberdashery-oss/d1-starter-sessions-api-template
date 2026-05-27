@@ -1,6 +1,30 @@
 import axios from "axios";
 
-export const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+// SOVEREIGN-FRONTED HOSTS — when the SPA is served from any of these, all
+// /api/* calls go to the SAME origin instead of the configured backend URL.
+// The Cloudflare Workers in front of these domains (cerebro-sovereign-worker,
+// szn-ghost-node) pass /api/* through to the FastAPI pod via a hardened
+// FALLBACK_ORIGIN. This sidesteps any client-side DNS / extension issue
+// with *.emergent.host because the browser never has to resolve it.
+const SOVEREIGN_HOSTS = new Set([
+  "suzerain.online",
+  "www.suzerain.online",
+  "thehustlerhaberdashery.com",
+  "www.thehustlerhaberdashery.com",
+]);
+
+function resolveBackend() {
+  const envUrl = process.env.REACT_APP_BACKEND_URL || "";
+  if (typeof window !== "undefined" && window.location && window.location.host) {
+    if (SOVEREIGN_HOSTS.has(window.location.host)) {
+      // Same-origin — Cloudflare Worker handles the /api/* passthrough.
+      return window.location.origin;
+    }
+  }
+  return envUrl;
+}
+
+export const BACKEND_URL = resolveBackend();
 export const API = `${BACKEND_URL}/api`;
 
 export const TOKEN_KEY = "flixx_access_token";

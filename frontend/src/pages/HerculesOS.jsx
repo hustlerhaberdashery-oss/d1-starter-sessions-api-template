@@ -3,7 +3,9 @@ import { Link } from "react-router-dom";
 import axios from "axios";
 import Navbar from "@/components/Navbar";
 
-const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
+import { BACKEND_URL } from "@/lib/api";
+
+const API = `${BACKEND_URL}/api`;
 
 const NODE_GLYPH = {
   FLIXX_TV: "▶",

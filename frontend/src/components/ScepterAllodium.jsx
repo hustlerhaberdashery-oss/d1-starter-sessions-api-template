@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { api } from "@/lib/api";
+import { api, BACKEND_URL } from "@/lib/api";
 import { Crown, Download, Banknote, Scroll, ShieldCheck, FileText } from "lucide-react";
 
 /**
@@ -18,7 +18,7 @@ export default function ScepterAllodium() {
   if (err) return null;
   if (!data) return null;
 
-  const backend = process.env.REACT_APP_BACKEND_URL || "";
+  const backend = BACKEND_URL || "";
 
   return (
     <section

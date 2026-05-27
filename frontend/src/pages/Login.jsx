@@ -64,8 +64,13 @@ export default function Login() {
   // whether the actual network path to the backend is even reachable.
   const runDiagnostic = async () => {
     setDiag("Pinging backend...");
-    // /health lives at root (K8s probe), not under /api.
-    const url = `${process.env.REACT_APP_BACKEND_URL}/health`;
+    // Use the SAME resolved backend the rest of the app uses — that way the
+    // diagnostic actually tests the live API path (Worker-fronted on prod hosts).
+    const base = (typeof window !== "undefined" && window.location?.origin) || "";
+    const sovereign = ["suzerain.online", "www.suzerain.online", "thehustlerhaberdashery.com", "www.thehustlerhaberdashery.com"];
+    const host = (typeof window !== "undefined" && window.location?.host) || "";
+    const apiBase = sovereign.includes(host) ? base : (process.env.REACT_APP_BACKEND_URL || base);
+    const url = `${apiBase}/health`;
     try {
       const r = await fetch(url, { method: "GET", cache: "no-store" });
       setDiag(`✓ Backend reachable · HTTP ${r.status} · ${url}`);
