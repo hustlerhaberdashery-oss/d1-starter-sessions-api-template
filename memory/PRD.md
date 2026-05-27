@@ -244,13 +244,6 @@ funnel routing all visitors through a single trial gateway.
     flipped from "+1 SZNX / 10 min" to "+2 SZNX / 10 min · 2×" with
     gold double-bonus label across all 16 books. Catalog count + hero
     copy updated.
-  - **Talk to Narrator** — Kindle narrator picker now exposes a
-    sovereign gold "✦ Talk to {Narrator} · Two-Way Authorized" CTA
-    next to the voice preview. Routes to `/cerebro?entity=…` so the
-    user lands directly in a chat with that narrator (Serling /
-    Reverend / Hercules etc.). Per directive: "Narrators can be chosen
-    and two-way communication is authorized."
-
 ## ❌ Compliance holds (this session)
 - **OPERATION SCARECROW V.2.0** module rejected — sovereign-citizen
   federal complaint with real PII (UCC PA-20260128-018770, named trust)

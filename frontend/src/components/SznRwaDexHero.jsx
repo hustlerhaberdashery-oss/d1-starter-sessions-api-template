@@ -114,19 +114,32 @@ export default function SznRwaDexHero() {
           />
           <div className="relative">
             <div className="text-[10px] font-mono uppercase tracking-[0.35em] text-[#F5C518] mb-3">
-              SZN · RWA · DEX
+              SZN · RWA · DEX · SWAP
             </div>
             <h1 className="font-display font-black text-5xl sm:text-6xl lg:text-7xl tracking-tighter leading-[0.92] text-white">
-              Swap the empire.{" "}
-              <span className="text-[#F5C518]">In one motion.</span>
+              SZN RWA{" "}
+              <span className="text-[#F5C518]">DEX</span>{" "}
+              SWAP
             </h1>
-            <p className="mt-5 max-w-xl text-zinc-300 text-base sm:text-lg leading-relaxed">
+            <p className="mt-5 font-display font-black text-xl sm:text-2xl text-zinc-200 leading-tight tracking-tight">
+              One nation. One ledger.{" "}
+              <span className="text-[#F5C518]">21 million total.</span>
+              <br />
+              The swap is live. The clock is running.
+              <br />
+              Whose side of the cap are you on?
+            </p>
+            <p className="mt-5 max-w-xl text-zinc-400 text-base sm:text-lg leading-relaxed">
               The Sovereign DEX trades{" "}
               <span className="text-white font-semibold">Real-World Assets</span>{" "}
               denominated in SZN — master music catalogs, cinema IP,
               Watch-to-Earn yield, fractional real estate, and live ad-revenue
               streams. One token. Five baskets. No custodians.
             </p>
+            <div className="mt-4 text-[10px] font-mono uppercase tracking-[0.3em] text-zinc-500 border-l-2 border-[#F5C518]/40 pl-3 max-w-xl">
+              The hero title is not an invitation. It is a border crossing.
+              <span className="block mt-1 text-[#F5C518]/80">— CEREBRO / FLIXX ENGINE</span>
+            </div>
 
             {/* Pool ribbon */}
             <div className="mt-7 grid grid-cols-3 gap-3" data-testid="dex-pool-ribbon">

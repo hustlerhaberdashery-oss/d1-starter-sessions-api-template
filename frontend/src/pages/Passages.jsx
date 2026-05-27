@@ -165,6 +165,7 @@ function PassageCard({ num, passage, playing, onPlay }) {
 const SERIES = [
   { id: "all", label: "All Chapters", kinds: null, accent: "#F5C518" },
   { id: "gnosis", label: "Genesis · Gnosis", kinds: ["gnosis"], accent: "#22D3EE" },
+  { id: "awakening", label: "Awakening Archive", kinds: ["awakening"], accent: "#EF4444" },
   { id: "live", label: "Live · Chainflower", kinds: ["live", "performance"], accent: "#EF4444" },
   { id: "awards", label: "Binge TV Awards", kinds: ["awards"], accent: "#A855F7" },
 ];

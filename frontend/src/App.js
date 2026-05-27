@@ -31,6 +31,7 @@ import TvGuide from "@/pages/TvGuide";
 import Cinema from "@/pages/Cinema";
 import Manifesto from "@/pages/Manifesto";
 import Cerebro from "@/pages/Cerebro";
+import CouncilArena from "@/pages/CouncilArena";
 import Passages from "@/pages/Passages";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import ScrollToHash from "@/components/ScrollToHash";
@@ -70,6 +71,7 @@ export default function App() {
             <Route path="/cinema" element={<Cinema />} />
             <Route path="/manifesto" element={<Manifesto />} />
             <Route path="/cerebro" element={<Cerebro />} />
+            <Route path="/council-arena" element={<CouncilArena />} />
             <Route path="/passages" element={<Passages />} />
             <Route path="/effect-protocol" element={<EffectProtocol />} />
             <Route path="/earn-engine" element={<EarnEngine />} />

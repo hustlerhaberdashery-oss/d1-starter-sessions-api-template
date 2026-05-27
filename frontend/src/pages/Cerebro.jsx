@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Send, Mic, MicOff, Volume2, VolumeX, Loader2, ScanLine, Brain, Trash2 } from "lucide-react";
+import { ArrowLeft, Send, Mic, MicOff, Volume2, VolumeX, Loader2, ScanLine, Brain, Trash2, Sparkles } from "lucide-react";
 import { api } from "@/lib/api";
 import CouncilScanner from "@/components/CouncilScanner";
 
@@ -243,6 +243,15 @@ export default function Cerebro() {
             Council Chat
           </div>
           <div className="flex items-center gap-2">
+            <Link
+              to="/council-arena"
+              className="hidden sm:inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-[#F5C518]/50 text-[#F5C518] text-[10px] font-mono uppercase tracking-widest hover:bg-[#F5C518]/10"
+              title="Open the gamefi Council Arena"
+              data-testid="cerebro-arena-link"
+            >
+              <Sparkles size={11} />
+              Arena
+            </Link>
             {memoryCount > 0 && (
               <div
                 className="hidden sm:inline-flex items-center gap-1.5 h-8 px-2.5 rounded-full border border-[#22C55E]/40 bg-[#22C55E]/10 text-[#22C55E] text-[10px] font-mono uppercase tracking-widest"
