@@ -42,6 +42,9 @@ export default function Cerebro() {
   const [showScanner, setShowScanner] = useState(false);
   const [memoryCount, setMemoryCount] = useState(0);
   const [actorLabel, setActorLabel] = useState(null);
+  const [citizenRank, setCitizenRank] = useState(null);
+  const [isCitizen, setIsCitizen] = useState(false);
+  const [yieldMultiplier, setYieldMultiplier] = useState(1.0);
   const threadId = useMemo(() => getOrCreateThreadId(), []);
   const audioRef = useRef(null);
   const recogRef = useRef(null);
@@ -168,6 +171,12 @@ export default function Cerebro() {
       const audioUrl = reply.audio_data_url || reply.voice_url || null;
       setMemoryCount(reply.memory_turns || 0);
       if (reply.actor_label) setActorLabel(reply.actor_label);
+      if (typeof reply.is_citizen === "boolean") setIsCitizen(reply.is_citizen);
+      if (reply.citizen_rank) setCitizenRank(reply.citizen_rank);
+      if (reply.yield_multiplier) {
+        setYieldMultiplier(reply.yield_multiplier);
+        try { window.localStorage.setItem("flixx_yield_multiplier", String(reply.yield_multiplier)); } catch { /* noop */ }
+      }
       setMessages((m) => [
         ...m,
         {
@@ -244,6 +253,25 @@ export default function Cerebro() {
             Council Chat
           </div>
           <div className="flex items-center gap-2">
+            {isCitizen && (
+              <div
+                className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-gradient-to-r from-[#FCD34D] via-[#F5C518] to-[#FCD34D] text-black text-[10px] font-mono uppercase tracking-widest font-black"
+                title="Full Sovereign Citizen · Tier 5 unlocked"
+                data-testid="cerebro-citizen-badge"
+              >
+                <Sparkles size={11} />
+                ♛ Citizen
+              </div>
+            )}
+            {!isCitizen && citizenRank && citizenRank !== "INITIATE · 0/5" && (
+              <div
+                className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-full border border-[#22D3EE]/40 bg-[#22D3EE]/10 text-[#22D3EE] text-[10px] font-mono uppercase tracking-widest"
+                title="Awakening progress"
+                data-testid="cerebro-rank-badge"
+              >
+                {citizenRank}
+              </div>
+            )}
             <Link
               to="/council-arena"
               className="hidden sm:inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-[#F5C518]/50 text-[#F5C518] text-[10px] font-mono uppercase tracking-widest hover:bg-[#F5C518]/10"

@@ -540,6 +540,20 @@ async def council_chat(
         upsert=True,
     )
 
+    # ── Citizen designation (Tier 5 sovereignty unlock) ──────────────
+    unlocks_doc = await db.citizen_unlocks.find_one(
+        {"actor_key": actor_key}, {"_id": 0, "tiers_passed": 1, "unlocks": 1}
+    ) or {}
+    tiers_passed = sorted(set(unlocks_doc.get("tiers_passed", [])))
+    is_citizen = 5 in tiers_passed
+    citizen_rank = (
+        "FULL SOVEREIGN" if is_citizen
+        else ("OBSERVER" if 4 in tiers_passed else f"INITIATE · {len(tiers_passed)}/5")
+    )
+    # Tier 5 yield modifier: full citizens get +1× bonus (effective 2×)
+    # Tier 1+ already get the base Read-to-Earn 2×; Tier 5 stacks to 4×.
+    yield_multiplier = 4.0 if is_citizen else (2.0 if 1 in tiers_passed else 1.0)
+
     # ── Voice resolution (unchanged) ─────────────────────────────────
     audio_data_url: Optional[str] = None
     if not seat["voice_url"] and p.synthesize:
@@ -555,6 +569,10 @@ async def council_chat(
         "session_id": session_id,
         "memory_turns": len(prior_turns) + 2,
         "actor_label": user_label,
+        "is_citizen": is_citizen,
+        "citizen_rank": citizen_rank,
+        "tiers_passed": tiers_passed,
+        "yield_multiplier": yield_multiplier,
     }
 
 

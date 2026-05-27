@@ -74,7 +74,13 @@ const CHANNELS = [
 ];
 
 const STORAGE_KEY = "fcg_total_sznx_v1";
-const RATE_PER_MIN = 0.1; // synthetic accrual until backend ping wired
+const RATE_PER_MIN = 0.1; // synthetic base accrual until backend ping wired
+
+function readMultiplier() {
+  if (typeof window === "undefined") return 1;
+  const n = parseFloat(window.localStorage.getItem("flixx_yield_multiplier") || "1");
+  return Number.isFinite(n) && n > 0 ? n : 1;
+}
 
 function formatTime(s) {
   const m = Math.floor(s / 60);
@@ -89,14 +95,16 @@ export default function FreeChannelGuide() {
   const [elapsed, setElapsed] = useState(0);
   const [sessionSznx, setSessionSznx] = useState(0);
   const [totalSznx, setTotalSznx] = useState(0);
+  const [multiplier, setMultiplier] = useState(1);
   const timerRef = useRef(null);
 
-  // Hydrate all-time total
+  // Hydrate all-time total + yield multiplier
   useEffect(() => {
     try {
       const stored = parseFloat(window.localStorage.getItem(STORAGE_KEY) || "0");
       if (!Number.isNaN(stored)) setTotalSznx(stored);
     } catch { /* noop */ }
+    setMultiplier(readMultiplier());
   }, []);
 
   // Earning timer
@@ -111,13 +119,15 @@ export default function FreeChannelGuide() {
       } catch { return "CEREBRO"; }
     })();
     const tid = window.localStorage.getItem("cerebro_thread_id");
+    const mult = readMultiplier();
+    const effectiveRate = RATE_PER_MIN * mult;
     timerRef.current = setInterval(() => {
       setElapsed((e) => {
         const next = e + 1;
-        const accrued = +(RATE_PER_MIN * (next / 60)).toFixed(4);
+        const accrued = +(effectiveRate * (next / 60)).toFixed(4);
         setSessionSznx(accrued);
         setTotalSznx((prev) => {
-          const updated = +(prev + RATE_PER_MIN / 60).toFixed(4);
+          const updated = +(prev + effectiveRate / 60).toFixed(4);
           try { window.localStorage.setItem(STORAGE_KEY, String(updated)); } catch { /* noop */ }
           return updated;
         });
@@ -195,6 +205,11 @@ export default function FreeChannelGuide() {
             <span className={active ? "text-[#FCD34D]" : "text-zinc-300"}>
               {totalSznx.toFixed(4)} TOTAL
             </span>
+            {multiplier > 1 && (
+              <span className="text-[#FCD34D] ml-1.5" title="Citizen yield multiplier">
+                · {multiplier}× CITIZEN
+              </span>
+            )}
           </span>
         </div>
       </div>
