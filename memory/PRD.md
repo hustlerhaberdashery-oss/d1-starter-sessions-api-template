@@ -147,6 +147,20 @@ funnel routing all visitors through a single trial gateway.
     indicative rate quote (1 SZN ≈ 0.85 RWA-unit). Both CTAs deep-link
     to `/effect-protocol` where the actual Ghost Node mirror lives.
     Non-custodial badge clarifies execution rail lives in mobile pod.
+  - **Council Memory (T-48 ship)** — entities now retain per-user
+    conversation memory. New collection `council_threads` keyed by
+    `(actor_key, entity)` where `actor_key` resolves to `u:<user_id>`
+    when authenticated or `a:<localStorage UUID>` for anonymous
+    visitors. Rolling history of last 30 round-trips (60 messages) is
+    injected into the system prompt as a "PRIOR CONVERSATION" block on
+    every turn. Frontend hydrates prior turns when switching seats,
+    shows a green "N turns" pill in the header, and provides a clear-
+    memory trash button. New endpoints:
+    - `GET /api/cerebro/thread?entity=X&thread_id=Y`
+    - `DELETE /api/cerebro/thread?entity=X&thread_id=Y`
+    Verified live: BFF correctly recalled "Brong Ahafo Badness" /
+    "SCEPTER for legal docs" across multiple turns in both curl and
+    browser tests.
     Headline "Multi-Platinum. Muted. Restored." with 4 stat cards
     (50K+ silenced ministry · Millions of views · Multi-Platinum
     plaques · Frequency 2674 restored) and a 4-tile grid showcasing

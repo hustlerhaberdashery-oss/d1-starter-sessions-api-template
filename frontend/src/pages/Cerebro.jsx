@@ -1,8 +1,27 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Send, Mic, MicOff, Volume2, VolumeX, Loader2, ScanLine } from "lucide-react";
+import { ArrowLeft, Send, Mic, MicOff, Volume2, VolumeX, Loader2, ScanLine, Brain, Trash2 } from "lucide-react";
 import { api } from "@/lib/api";
 import CouncilScanner from "@/components/CouncilScanner";
+
+// Persistent anonymous thread id — keyed in localStorage so the Council
+// remembers the visitor across page reloads / browser restarts.
+const THREAD_KEY = "cerebro_thread_id";
+function getOrCreateThreadId() {
+  if (typeof window === "undefined") return null;
+  let id = window.localStorage.getItem(THREAD_KEY);
+  if (!id) {
+    id =
+      (window.crypto?.randomUUID && window.crypto.randomUUID()) ||
+      `t_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+    try {
+      window.localStorage.setItem(THREAD_KEY, id);
+    } catch {
+      /* noop */
+    }
+  }
+  return id;
+}
 
 /**
  * /cerebro — Council Chat
@@ -21,9 +40,33 @@ export default function Cerebro() {
   const [muted, setMuted] = useState(false);
   const [error, setError] = useState(null);
   const [showScanner, setShowScanner] = useState(false);
+  const [memoryCount, setMemoryCount] = useState(0);
+  const [actorLabel, setActorLabel] = useState(null);
+  const threadId = useMemo(() => getOrCreateThreadId(), []);
   const audioRef = useRef(null);
   const recogRef = useRef(null);
   const scrollRef = useRef(null);
+
+  // Hydrate prior thread when entity changes
+  useEffect(() => {
+    if (!threadId) return;
+    api
+      .get(`/cerebro/thread?entity=${entity}&thread_id=${threadId}`)
+      .then((r) => {
+        const turns = r.data.turns || [];
+        const hydrated = turns.map((t) => ({
+          role: t.role,
+          text: t.text,
+          entity: t.role === "assistant" ? entity : undefined,
+        }));
+        setMessages(hydrated);
+        setMemoryCount(turns.length);
+      })
+      .catch(() => {
+        setMessages([]);
+        setMemoryCount(0);
+      });
+  }, [entity, threadId]);
 
   // Fetch entities once
   useEffect(() => {
@@ -119,9 +162,11 @@ export default function Cerebro() {
     setSending(true);
     setMessages((m) => [...m, { role: "user", text }]);
     try {
-      const r = await api.post("/cerebro/chat", { entity, message: text, synthesize: true });
+      const r = await api.post("/cerebro/chat", { entity, message: text, synthesize: true, thread_id: threadId });
       const reply = r.data;
       const audioUrl = reply.audio_data_url || reply.voice_url || null;
+      setMemoryCount(reply.memory_turns || 0);
+      if (reply.actor_label) setActorLabel(reply.actor_label);
       setMessages((m) => [
         ...m,
         {
@@ -169,6 +214,18 @@ export default function Cerebro() {
     }
   };
 
+  const clearMemory = async () => {
+    if (!threadId) return;
+    if (!window.confirm(`Wipe ${entity}'s memory of this conversation?`)) return;
+    try {
+      await api.delete(`/cerebro/thread?entity=${entity}&thread_id=${threadId}`);
+      setMessages([]);
+      setMemoryCount(0);
+    } catch {
+      setError("Could not clear memory.");
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#050505] text-zinc-100 flex flex-col">
       {/* Header */}
@@ -186,6 +243,26 @@ export default function Cerebro() {
             Council Chat
           </div>
           <div className="flex items-center gap-2">
+            {memoryCount > 0 && (
+              <div
+                className="hidden sm:inline-flex items-center gap-1.5 h-8 px-2.5 rounded-full border border-[#22C55E]/40 bg-[#22C55E]/10 text-[#22C55E] text-[10px] font-mono uppercase tracking-widest"
+                title="Memory turns retained for this seat"
+                data-testid="cerebro-memory-badge"
+              >
+                <Brain size={11} />
+                {memoryCount} turns
+              </div>
+            )}
+            {memoryCount > 0 && (
+              <button
+                onClick={clearMemory}
+                className="inline-flex items-center justify-center w-8 h-8 rounded-full border border-zinc-700 text-zinc-400 hover:border-red-500/60 hover:text-red-400 transition-colors"
+                title="Clear memory for this seat"
+                data-testid="cerebro-clear-memory"
+              >
+                <Trash2 size={12} />
+              </button>
+            )}
             <button
               onClick={() => setShowScanner((s) => !s)}
               className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-full border text-[10px] font-mono uppercase tracking-widest transition-colors ${
@@ -250,6 +327,9 @@ export default function Cerebro() {
         {active && (
           <div className="mt-2 text-xs text-zinc-500 font-mono">
             <span style={{ color: active.color }}>●</span> {active.subtitle}
+            {actorLabel && (
+              <span className="ml-3 text-zinc-600">· speaking to {actorLabel}</span>
+            )}
           </div>
         )}
       </div>

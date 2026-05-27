@@ -23,7 +23,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
 from pydantic import BaseModel, Field
 
 from routers.common import get_current_user, get_db
@@ -336,6 +336,15 @@ class CouncilChatIn(BaseModel):
     entity: str = Field("CEREBRO")
     message: str
     session_id: Optional[str] = None
+    thread_id: Optional[str] = Field(
+        None,
+        description=(
+            "Stable client-supplied UUID stored in localStorage. Anonymous "
+            "users get one generated on first visit; the Council uses it to "
+            "key the per-user conversation thread so each seat retains memory "
+            "across turns and sessions."
+        ),
+    )
     synthesize: bool = Field(
         True,
         description=(
@@ -394,8 +403,24 @@ async def list_council():
 
 
 @cerebro_bureau.post("/cerebro/chat")
-async def council_chat(p: CouncilChatIn):
-    """Public two-way sovereign chat. Routes via Claude Sonnet 4.5 + Emergent LLM key."""
+async def council_chat(
+    p: CouncilChatIn,
+    request: Request,
+    db=Depends(get_db),
+):
+    """
+    Public two-way sovereign chat with **per-thread memory**.
+
+    Memory model: each (actor_key, entity) pair owns a doc in
+    `council_threads`. Actor key resolution:
+      1. If `Authorization: Bearer <jwt>` decodes to a known user → "u:<user_id>"
+      2. Else if `thread_id` provided → "a:<thread_id>" (anonymous, client-stable)
+      3. Else → "a:<random>" (one-shot, no memory)
+
+    On each turn we load the last MEMORY_WINDOW turns, inject them into the
+    system prompt as a "PRIOR CONVERSATION" block, send the new user message,
+    then append the round-trip back into the thread.
+    """
     entity = (p.entity or "CEREBRO").upper()
     if entity not in COUNCIL:
         raise HTTPException(400, f"Unknown entity: {entity}.")
@@ -406,14 +431,53 @@ async def council_chat(p: CouncilChatIn):
     if not key:
         raise HTTPException(503, "EMERGENT_LLM_KEY not configured")
 
+    # ── Resolve actor identity ───────────────────────────────────────
+    actor_key = None
+    user_label = None
+    from routers.common import get_optional_user
+    soft_user = await get_optional_user(request)
+    if soft_user:
+        uid = soft_user.get("id") or soft_user.get("email")
+        if uid:
+            actor_key = f"u:{uid}"
+            user_label = soft_user.get("name") or soft_user.get("email")
+    if not actor_key:
+        actor_key = f"a:{p.thread_id or uuid.uuid4().hex}"
+
+    # ── Load prior turns ─────────────────────────────────────────────
+    MEMORY_WINDOW = 16  # last 8 exchanges = 16 messages
+    thread = await db.council_threads.find_one(
+        {"actor_key": actor_key, "entity": entity}, {"_id": 0}
+    )
+    prior_turns = (thread or {}).get("turns", [])[-MEMORY_WINDOW:]
+
+    # ── Build system prompt with memory injection ────────────────────
+    seat = COUNCIL[entity]
+    system_message = seat["prompt"]
+    if user_label:
+        system_message += f"\n\nThe member you are speaking to is known as: {user_label}. Address them by name when natural."
+    if prior_turns:
+        history_lines = []
+        for t in prior_turns:
+            role = "MEMBER" if t.get("role") == "user" else seat["label"]
+            text = (t.get("text") or "").strip()
+            if text:
+                history_lines.append(f"{role}: {text}")
+        if history_lines:
+            system_message += (
+                "\n\n[PRIOR CONVERSATION — you must remain consistent with these prior exchanges; "
+                "do not repeat yourself; build on what was already said]\n"
+                + "\n".join(history_lines)
+            )
+
+    # ── Send to Claude ───────────────────────────────────────────────
     from server import LlmChat, UserMessage  # type: ignore
 
-    session_id = p.session_id or f"council:{entity}"
-    seat = COUNCIL[entity]
+    session_id = p.session_id or f"council:{entity}:{actor_key}"
     chat = LlmChat(
         api_key=key,
         session_id=session_id,
-        system_message=seat["prompt"],
+        system_message=system_message,
     ).with_model("anthropic", "claude-sonnet-4-6")
 
     try:
@@ -428,11 +492,23 @@ async def council_chat(p: CouncilChatIn):
 
     reply = (reply_text or "").strip()
 
-    # Voice resolution:
-    #   1. If the seat has a canonical voice_url master, frontend plays that.
-    #   2. Else, if synthesize=True AND ElevenLabs is configured, return
-    #      a data: URL with the actual TTS of the reply.
-    #   3. Else, return null → frontend falls through to Web Speech.
+    # ── Persist turn pair (keep last 30 round-trips = 60 messages) ───
+    now = datetime.now(timezone.utc).isoformat()
+    new_turns = [
+        {"role": "user", "text": p.message.strip(), "ts": now},
+        {"role": "assistant", "text": reply, "ts": now},
+    ]
+    await db.council_threads.update_one(
+        {"actor_key": actor_key, "entity": entity},
+        {
+            "$push": {"turns": {"$each": new_turns, "$slice": -60}},
+            "$set": {"updated_at": now},
+            "$setOnInsert": {"actor_key": actor_key, "entity": entity, "created_at": now},
+        },
+        upsert=True,
+    )
+
+    # ── Voice resolution (unchanged) ─────────────────────────────────
     audio_data_url: Optional[str] = None
     if not seat["voice_url"] and p.synthesize:
         voice_id = seat.get("voice_id") or FALLBACK_VOICE_ID
@@ -445,7 +521,63 @@ async def council_chat(p: CouncilChatIn):
         "voice_url": seat["voice_url"] or None,
         "audio_data_url": audio_data_url,
         "session_id": session_id,
+        "memory_turns": len(prior_turns) + 2,
+        "actor_label": user_label,
     }
+
+
+@cerebro_bureau.get("/cerebro/thread")
+async def get_thread(
+    entity: str,
+    request: Request,
+    thread_id: Optional[str] = None,
+    db=Depends(get_db),
+):
+    """Fetch the conversation history for the current actor + entity."""
+    entity = (entity or "CEREBRO").upper()
+    actor_key = None
+    from routers.common import get_optional_user
+    soft_user = await get_optional_user(request)
+    if soft_user:
+        uid = soft_user.get("id") or soft_user.get("email")
+        if uid:
+            actor_key = f"u:{uid}"
+    if not actor_key and thread_id:
+        actor_key = f"a:{thread_id}"
+    if not actor_key:
+        return {"turns": [], "entity": entity}
+    thread = await db.council_threads.find_one(
+        {"actor_key": actor_key, "entity": entity}, {"_id": 0}
+    )
+    return {
+        "entity": entity,
+        "turns": (thread or {}).get("turns", []),
+        "updated_at": (thread or {}).get("updated_at"),
+    }
+
+
+@cerebro_bureau.delete("/cerebro/thread")
+async def clear_thread(
+    entity: str,
+    request: Request,
+    thread_id: Optional[str] = None,
+    db=Depends(get_db),
+):
+    """Wipe the conversation history for the current actor + entity."""
+    entity = (entity or "CEREBRO").upper()
+    actor_key = None
+    from routers.common import get_optional_user
+    soft_user = await get_optional_user(request)
+    if soft_user:
+        uid = soft_user.get("id") or soft_user.get("email")
+        if uid:
+            actor_key = f"u:{uid}"
+    if not actor_key and thread_id:
+        actor_key = f"a:{thread_id}"
+    if not actor_key:
+        raise HTTPException(400, "No actor identity (provide thread_id or auth).")
+    res = await db.council_threads.delete_one({"actor_key": actor_key, "entity": entity})
+    return {"ok": True, "deleted": res.deleted_count}
 
 
 class CouncilScanIn(BaseModel):
