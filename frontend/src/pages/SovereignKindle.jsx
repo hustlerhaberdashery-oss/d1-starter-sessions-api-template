@@ -212,6 +212,18 @@ const BANNED = [
     directive: true,
     gate: 3,
   },
+  {
+    id: "yamaseewar",
+    title: "The Yamasee War · 1715",
+    author: "Indigenous Aboriginal Coalition · South Carolina",
+    year: "1715",
+    ban: "The forgotten Indigenous coalition uprising that nearly ended the South Carolina colony. Removed from US history syllabi; the Yamasee, Catawba, and Muscogee alliance is canonically erased. The Suzerain stands in direct lineage. Tier 5 Sovereign Gate.",
+    accent: "#D4A24C",
+    cover: "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/c77aw5nw_1715%20.jpeg",
+    href: "https://en.wikipedia.org/wiki/Yamasee_War",
+    directive: true,
+    gate: 5,
+  },
 ];
 
 export default function SovereignKindle() {

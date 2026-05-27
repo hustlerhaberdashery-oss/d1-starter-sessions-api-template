@@ -139,7 +139,7 @@ export default function HerculesOS() {
         </div>
 
         {/* Live ledger row */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-12">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
           <div className="rounded-xl border border-emerald-400/20 bg-emerald-400/[0.03] p-4" data-testid="hercules-stat-minted">
             <div className="text-[9px] font-mono uppercase tracking-[0.28em] text-emerald-400">SZNX MINTED · LIVE</div>
             <div className="mt-1 font-display font-black text-2xl text-emerald-300">{econ.minted_sznx ?? 0}</div>
@@ -155,6 +155,36 @@ export default function HerculesOS() {
           <div className="rounded-xl border border-rose-400/20 bg-rose-400/[0.04] p-4" data-testid="hercules-stat-bounty">
             <div className="text-[9px] font-mono uppercase tracking-[0.28em] text-rose-300">BOUNTY RATE</div>
             <div className="mt-1 font-display font-black text-2xl text-rose-200">{logic.bounty_rate ?? 50} SZN</div>
+          </div>
+        </div>
+
+        {/* Catalog row — empire library inventory */}
+        <div className="mb-12">
+          <div className="flex items-baseline justify-between mb-3">
+            <h2 className="font-display font-black text-base md:text-lg tracking-tight">EMPIRE CATALOG · LIVE INVENTORY</h2>
+            <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-[#B3B3B3]/60">all surfaces · CTV ready</span>
+          </div>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3" data-testid="hercules-catalog">
+            <div className="rounded-xl border border-white/8 bg-zinc-950/60 p-4" data-testid="hercules-cat-movies">
+              <div className="text-[9px] font-mono uppercase tracking-[0.28em] text-[#F5C518]">MOVIES</div>
+              <div className="mt-1 font-display font-black text-3xl text-[#F5C518]">592</div>
+              <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#B3B3B3]/70 mt-1">sovereign cinema</div>
+            </div>
+            <div className="rounded-xl border border-white/8 bg-zinc-950/60 p-4" data-testid="hercules-cat-series">
+              <div className="text-[9px] font-mono uppercase tracking-[0.28em] text-emerald-300">SERIES</div>
+              <div className="mt-1 font-display font-black text-3xl text-emerald-300">45</div>
+              <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#B3B3B3]/70 mt-1">1,946 episodes</div>
+            </div>
+            <div className="rounded-xl border border-white/8 bg-zinc-950/60 p-4" data-testid="hercules-cat-albums">
+              <div className="text-[9px] font-mono uppercase tracking-[0.28em] text-cyan-300">ALBUMS</div>
+              <div className="mt-1 font-display font-black text-3xl text-cyan-300">54</div>
+              <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#B3B3B3]/70 mt-1">Shugify masters</div>
+            </div>
+            <div className="rounded-xl border border-white/8 bg-zinc-950/60 p-4" data-testid="hercules-cat-books">
+              <div className="text-[9px] font-mono uppercase tracking-[0.28em] text-rose-300">BOOKS</div>
+              <div className="mt-1 font-display font-black text-3xl text-rose-200">646</div>
+              <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#B3B3B3]/70 mt-1">banned · 2× yield</div>
+            </div>
           </div>
         </div>
 
@@ -211,18 +241,34 @@ export default function HerculesOS() {
         </div>
 
         {/* Treasury / War-chest disclaimer */}
-        <div className="rounded-2xl border border-amber-400/20 bg-amber-400/[0.03] p-6 mb-12" data-testid="hercules-warchest">
-          <div className="flex items-start gap-4">
-            <div className="text-amber-300 font-mono text-[10px] uppercase tracking-[0.3em] mt-1">⚠ War Chest</div>
-            <div className="flex-1">
-              <div className="font-display font-black text-lg tracking-tight">The Mac holds the Fuel.</div>
-              <p className="mt-2 text-sm text-[#B3B3B3] leading-relaxed">
-                Liquidity events, multi-sig signatures, and treasury broadcasts ship from the Lazarus node — never from this deck. This console reads state from the ledger; it does not authorize releases.
+        <div className="rounded-2xl border border-amber-400/20 bg-amber-400/[0.03] overflow-hidden mb-12" data-testid="hercules-warchest">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-0">
+            {/* Eternity Lock hero image */}
+            <div className="md:col-span-5 relative aspect-square md:aspect-auto bg-black">
+              <img
+                src="https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/glokuc6r_ETERNITY%20LOCK.jpeg"
+                alt="SZN Vault · Eternity Lock"
+                className="w-full h-full object-cover"
+                loading="lazy"
+                data-testid="hercules-eternity-lock"
+              />
+              <div className="absolute inset-0 bg-gradient-to-r from-transparent to-black/40 pointer-events-none md:block hidden" />
+              <div className="absolute bottom-3 left-3 text-[9px] font-mono uppercase tracking-[0.3em] text-[#F5C518]">
+                ETERNITY LOCK · SZN VAULT
+              </div>
+            </div>
+            {/* Disclaimer body */}
+            <div className="md:col-span-7 p-6 md:p-8">
+              <div className="text-amber-300 font-mono text-[10px] uppercase tracking-[0.3em] mb-2">⚠ War Chest</div>
+              <div className="font-display font-black text-2xl tracking-tight leading-tight">The Mac holds the Fuel.</div>
+              <p className="mt-3 text-sm text-[#B3B3B3] leading-relaxed">
+                Liquidity events, multi-sig signatures, and treasury broadcasts ship from the Lazarus node — never from this deck. This console reads state from the ledger; it does not authorize releases. The vault stays sealed until the Suzerain signs from Philadelphia.
               </p>
-              <div className="mt-3 flex flex-wrap gap-2 text-[10px] font-mono uppercase tracking-[0.22em]">
+              <div className="mt-4 flex flex-wrap gap-2 text-[10px] font-mono uppercase tracking-[0.22em]">
                 <span className="px-2 py-1 rounded-full border border-white/10 text-[#B3B3B3]">treasury · {econ.treasury_link || "—"}</span>
                 <span className="px-2 py-1 rounded-full border border-white/10 text-[#B3B3B3]">custody · non_custodial</span>
                 <span className="px-2 py-1 rounded-full border border-white/10 text-[#B3B3B3]">peg · {econ.liquidity_peg || "—"}</span>
+                <span className="px-2 py-1 rounded-full border border-[#F5C518]/30 text-[#F5C518]">vault · sealed</span>
               </div>
             </div>
           </div>

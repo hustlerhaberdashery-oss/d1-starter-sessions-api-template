@@ -348,6 +348,30 @@ See `/app/memory/test_credentials.md`
   point at `111d4b71-3eaa-43dc-8fbb-b8b8ae22b23b.cfargotunnel.com` (FLIXX_CORE).
   Subdomains `api`/`app`/`ghost`/`sjie`/`suzerain` use CEREBRO_SOVEREIGN_NODE.
 
+## Iteration 26 (27 May 2026) — Five Artifacts Wired + Catalog Numbers
+- **Yamasee War (1715)** → added to `/sovereign-kindle` as a Tier 5
+  Sovereign-gated banned book. "The forgotten Indigenous coalition
+  uprising… the Suzerain stands in direct lineage." Cover artwork
+  embedded; gold accent.
+- **Roku 100M Households + HUSTLER TV broadcast slate** → new
+  `<CtvLaunchPitch />` component mounted on Landing between the
+  SZN·RWA·DEX hero and the Free Channel Guide. Headline
+  "100 MILLION HOUSEHOLDS. ONE EMPIRE." Two-image hero (broadcast
+  slate left, Roku 100M art right), 4 catalog stat tiles
+  (592 MOVIES · 45 SERIES / 1,946 EPISODES · 54 ALBUMS · 646 BOOKS),
+  and 3 CTA buttons deep-linking to /cinema, /sovereign-kindle, and
+  /earn-engine.
+- **ETERNITY LOCK** → wired into `/hercules-os` War Chest section as
+  a full-aspect hero image (md:col-span-5 of a 12-col grid). Sealed
+  vault on the left, war-chest disclaimer + treasury/custody/peg/vault
+  pills on the right. Added a `vault · sealed` gold pill.
+- **SUZERAIN map** → wired into `/admin/treasury` hero as background
+  admin chrome (18% opacity, gradient overlay for legibility).
+  Cartographic seal under the Treasury headline.
+- **Empire Catalog row** → new section in HERCULES OS displaying
+  592 / 45 (1,946 episodes) / 54 / 646 inventory stats with
+  testids `hercules-cat-{movies,series,albums,books}`.
+
 ## Iteration 25 (27 May 2026) — Tier 5 Yield Path Sealed
 - **Sweep ran (`/app/test_reports/iteration_17.json`)**: 21/22 backend
   assertions passed (95.4%) across the 18-seat Council, Tier-5 awareness,

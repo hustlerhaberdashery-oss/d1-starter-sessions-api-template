@@ -88,16 +88,31 @@ export default function AdminTreasury() {
       </div>
 
       <section className="mx-auto max-w-6xl px-4 sm:px-8 pt-10 pb-6" data-testid="treasury-hero">
-        <div className="text-[10px] font-mono uppercase tracking-[0.32em] text-emerald-400 mb-2">
-          Wise · Service Account · Live
+        <div className="relative rounded-2xl overflow-hidden border border-white/8 bg-gradient-to-br from-zinc-950 to-black">
+          {/* Suzerain map · admin chrome */}
+          <div
+            className="absolute inset-0 opacity-[0.18] pointer-events-none"
+            data-testid="treasury-suzerain-chrome"
+            style={{
+              backgroundImage: "url('https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/b68d153m_SHUG%20SZN%20SUZERAIN%20100.jpeg')",
+              backgroundSize: "cover",
+              backgroundPosition: "center",
+            }}
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/65 to-black/30 pointer-events-none" />
+          <div className="relative p-8 md:p-10">
+            <div className="text-[10px] font-mono uppercase tracking-[0.32em] text-emerald-400 mb-2">
+              Wise · Service Account · Live · Sovereign Cartography
+            </div>
+            <h1 className="font-display font-black text-4xl sm:text-5xl tracking-tighter text-white">
+              Treasury
+            </h1>
+            <p className="mt-2 text-sm text-zinc-300 max-w-xl">
+              Live fiat rail across {profiles.length} sovereign profile{profiles.length === 1 ? "" : "s"}.
+              Webhook auto-ingest mirrors USD inflows into the SZNX ledger.
+            </p>
+          </div>
         </div>
-        <h1 className="font-display font-black text-4xl sm:text-5xl tracking-tighter text-white">
-          Treasury
-        </h1>
-        <p className="mt-2 text-sm text-zinc-500">
-          Live fiat rail across {profiles.length} sovereign profile{profiles.length === 1 ? "" : "s"}.
-          Webhook auto-ingest mirrors USD inflows into the SZNX ledger.
-        </p>
       </section>
 
       {loading && (

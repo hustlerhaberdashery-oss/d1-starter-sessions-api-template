@@ -13,6 +13,7 @@ import FreeChannelGuide from "@/components/FreeChannelGuide";
 import FlixxCinemaStrip from "@/components/FlixxCinemaStrip";
 import BrongAhafoBlock from "@/components/BrongAhafoBlock";
 import WorldCupGlobalStrip from "@/components/WorldCupGlobalStrip";
+import CtvLaunchPitch from "@/components/CtvLaunchPitch";
 import UsdcBaseCheckoutModal from "@/components/UsdcBaseCheckoutModal";
 import { api } from "@/lib/api";
 import {
@@ -65,6 +66,9 @@ export default function Landing() {
 
       {/* ──────────────── MAGNUM OPUS · SZN · RWA · DEX ──────────────── */}
       <SznRwaDexHero />
+
+      {/* ──────────────── CTV LAUNCH · 100M HOUSEHOLDS · ROKU ──────────────── */}
+      <CtvLaunchPitch />
 
       {/* ──────────────── FREE CHANNEL GUIDE · ROKU LAUNCH ──────────────── */}
       <FreeChannelGuide />
