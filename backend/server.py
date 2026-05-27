@@ -344,6 +344,28 @@ async def register(data: UserRegister, request: Request, response: Response):
         pass
     return {"user": serialize_user(user_doc), "access_token": access}
 
+@api.post("/auth/guest")
+async def auth_guest(response: Response):
+    """One-click ephemeral guest account. No email, no password — just a
+    randomly-generated citizen tied to the JWT cookie. Used by the Landing
+    "Continue as Guest" button to remove all login friction for previews."""
+    gid = uuid.uuid4().hex[:10]
+    email = f"guest+{gid}@flixx.local"
+    user_doc = {
+        "id": str(uuid.uuid4()),
+        "email": email,
+        "password_hash": hash_password(uuid.uuid4().hex),  # unusable
+        "name": f"Guest · {gid[:4].upper()}",
+        "role": "guest",
+        "created_at": datetime.now(timezone.utc).isoformat(),
+    }
+    await db.users.insert_one(user_doc)
+    access = create_access_token(user_doc["id"], email)
+    refresh = create_refresh_token(user_doc["id"])
+    set_auth_cookies(response, access, refresh)
+    return {"user": serialize_user(user_doc), "access_token": access}
+
+
 @api.post("/auth/login")
 async def login(data: UserLogin, response: Response):
     email = data.email.lower().strip()

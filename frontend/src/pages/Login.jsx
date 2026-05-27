@@ -8,12 +8,13 @@ import Navbar from "@/components/Navbar";
 import { formatApiError } from "@/lib/api";
 
 export default function Login() {
-  const { login } = useAuth();
+  const { login, guest } = useAuth();
   const nav = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [guestLoading, setGuestLoading] = useState(false);
 
   const submit = async (e) => {
     e.preventDefault();
@@ -29,6 +30,19 @@ export default function Login() {
     }
   };
 
+  const tryGuest = async () => {
+    setError("");
+    setGuestLoading(true);
+    try {
+      await guest();
+      nav("/dashboard");
+    } catch (err) {
+      setError(formatApiError(err.response?.data?.detail) || err.message);
+    } finally {
+      setGuestLoading(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#0A0A0A] text-white">
       <Navbar />
@@ -36,7 +50,20 @@ export default function Login() {
         <div className="mx-auto max-w-md px-6 py-20">
           <div className="text-[11px] uppercase tracking-[0.3em] text-[#E50914] font-bold mb-3">Welcome back</div>
           <h1 className="font-display font-black text-4xl tracking-tighter mb-2">Sign In</h1>
-          <p className="text-sm text-[#B3B3B3] mb-10">Pick up where you left off.</p>
+          <p className="text-sm text-[#B3B3B3] mb-6">Pick up where you left off — or skip the gate.</p>
+
+          {/* ONE-CLICK GUEST — top of the page so previews don't bounce */}
+          <button
+            onClick={tryGuest}
+            disabled={guestLoading}
+            className="w-full mb-5 h-12 rounded-md bg-[#F5C518] hover:bg-[#FFD83D] text-black text-sm font-mono uppercase tracking-widest font-black disabled:opacity-60 inline-flex items-center justify-center gap-2 transition-colors"
+            data-testid="login-guest-btn"
+          >
+            {guestLoading ? "Opening the gate…" : "▸ Continue as Guest · No Signup"}
+          </button>
+          <div className="text-center text-[10px] font-mono uppercase tracking-widest text-zinc-600 mb-5">
+            or sign in with email
+          </div>
 
           <form onSubmit={submit} className="space-y-5 rounded-xl border border-white/10 bg-[#141414] p-8" data-testid="login-form">
             <div>

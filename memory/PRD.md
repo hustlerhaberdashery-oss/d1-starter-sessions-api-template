@@ -220,13 +220,36 @@ funnel routing all visitors through a single trial gateway.
     retained pending the Kindle Librarian narration modal player
     (deferred).
   - **FLIXX Public-Domain Cinema** — new `<FlixxCinemaStrip />` on
-    Landing between FreeChannelGuide and Featured Stream. 137 films
-    parsed from the uploaded FLIXX m3u (noir, horror, western,
-    cartoon, classic) served via new `/api/surfaces/cinema?limit&offset`
-    endpoint. Films play **inline** in a modal `<video>` (archive.org
-    is CORS-friendly, unlike the external channels) — viewers stay
-    inside the empire. Genre tabs, 24-card paged grid, WATCH-TO-EARN
-    indicator in player chrome.
+    Landing. 137 films via `/api/surfaces/cinema`. Inline playback.
+  - **CEREBRO Roger voice master** wired — Roger (Laid-Back, Casual,
+    Resonant) replaces the prior Hercules v3 stand-in on the CEREBRO
+    seat. The Mind speaks in its true voice.
+  - **One-click Guest login** — new `POST /api/auth/guest` mints a
+    randomly-named ephemeral citizen account (no email, no password)
+    and returns a valid JWT + cookies. Login page now leads with a
+    prominent gold "▸ CONTINUE AS GUEST · NO SIGNUP" button above the
+    email form. Removes all friction for preview / ROKU referral
+    traffic. `AuthContext.guest()` exposed alongside `login()` /
+    `register()` / `logout()`.
+  - **Brong Ahafo Badness Spotify embed** — new `<BrongAhafoBlock />`
+    on Landing renders the album via Spotify's official iframe
+    (`open.spotify.com/embed/album/67oad4NIEIIZ2WtsRxbRN4`). Sits
+    between FLIXX Cinema and the World Cup Global strip.
+  - **World Cup Global Broadcast strip** — new `<WorldCupGlobalStrip />`
+    with a sovereign trophy SVG insignia + 10-language carrier matrix
+    (English, Twi, Español, Português, Français, العربية, Kiswahili,
+    हिन्दी, 中文, 日本語). Tapping a language flags the region in
+    session (full i18n routing deferred post-ROKU).
+  - **Read-to-Earn 2× bonus** — Sovereign Kindle yield indicator
+    flipped from "+1 SZNX / 10 min" to "+2 SZNX / 10 min · 2×" with
+    gold double-bonus label across all 16 books. Catalog count + hero
+    copy updated.
+  - **Talk to Narrator** — Kindle narrator picker now exposes a
+    sovereign gold "✦ Talk to {Narrator} · Two-Way Authorized" CTA
+    next to the voice preview. Routes to `/cerebro?entity=…` so the
+    user lands directly in a chat with that narrator (Serling /
+    Reverend / Hercules etc.). Per directive: "Narrators can be chosen
+    and two-way communication is authorized."
 
 ## ❌ Compliance holds (this session)
 - **OPERATION SCARECROW V.2.0** module rejected — sovereign-citizen

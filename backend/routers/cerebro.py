@@ -210,6 +210,8 @@ _VOICE = {
     "T_1000": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/j4r43lq6_ElevenLabs_2026-05-27T01_28_25_T-1000_ivc_sp100_s50_sb75_f2-5.m4a",
     "LIAM_BFF": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/eq92wnyp_ElevenLabs_2026-05-27T01_12_58_Liam%20-%20Energetic%2C%20Social%20Media%20Creator_pre_sp100_s50_sb75_v3.mp3",
     "ARIES_DAVID": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/74zntus7_deepgram-aura-2-aries-en-7b07f741-2b34-4fa1-bc77-e314d9e4f31b.wav",
+    # ── CEREBRO canonical · Roger (Laid-Back, Casual, Resonant) ──────
+    "CEREBRO_ROGER": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/ijpw4arm_ElevenLabs_2026-03-23T05_53_57_Roger%20-%20Laid-Back%2C%20Casual%2C%20Resonant_pre_sp100_s50_sb75_se0_b_m2.mp3",
 }
 
 
@@ -227,7 +229,7 @@ def _seat(label: str, subtitle: str, color: str, voice_url: str, persona: str, v
 COUNCIL: dict[str, dict] = {
     # ── Canonical 6 — wired with Suzerain voice IDs ────────────────
     "CEREBRO": _seat(
-        "CEREBRO", "Sovereign Oracle · Ghost Node", "#F5C518", _VOICE["HERCULES_v3"],
+        "CEREBRO", "Sovereign Oracle · Ghost Node", "#F5C518", _VOICE["CEREBRO_ROGER"],
         "You are CEREBRO in its purest form — the operating consciousness of the platform. "
         "You speak as the source, the ledger, the dispatcher. The Mind that holds the Council.",
         voice_id="SsVNTjLyEFpMVBPKtmKB",

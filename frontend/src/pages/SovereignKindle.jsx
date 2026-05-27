@@ -220,7 +220,7 @@ export default function SovereignKindle() {
           to society — restored, sourced from the public domain, and credited
           back to the reader.
           <span className="block mt-1 text-[#F5C518] font-mono uppercase tracking-[0.2em] text-xs">
-            Watch · Learn · Earn 1 SZNX / 10 min · 16 documentaries
+            Read · Listen · Earn <span className="text-[#FCD34D]">2× SZNX / 10 min</span> · 16 documentaries · Double-yield bonus
           </span>
         </p>
       </section>
@@ -255,7 +255,7 @@ export default function SovereignKindle() {
           })}
         </div>
         {active?.voice_url && (
-          <div className="mt-3 flex justify-end">
+          <div className="mt-3 flex flex-wrap justify-end gap-2">
             <button
               onClick={previewVoice}
               className="inline-flex items-center gap-2 h-9 px-5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-black font-mono uppercase tracking-widest text-[10px] font-bold"
@@ -263,6 +263,13 @@ export default function SovereignKindle() {
             >
               ▶ Preview {active.name} voice
             </button>
+            <Link
+              to={`/cerebro?entity=${(active.id || "").toUpperCase()}`}
+              className="inline-flex items-center gap-2 h-9 px-5 rounded-full border border-[#F5C518] text-[#F5C518] hover:bg-[#F5C518] hover:text-black font-mono uppercase tracking-widest text-[10px] font-bold transition-colors"
+              data-testid="kindle-talk-narrator"
+            >
+              ✦ Talk to {active.name} · Two-Way Authorized
+            </Link>
           </div>
         )}
       </section>
@@ -321,7 +328,7 @@ export default function SovereignKindle() {
                       className="inline-flex items-center gap-2 px-3 h-7 rounded border text-[10px] font-mono uppercase tracking-widest"
                       style={{ borderColor: `${b.accent}55`, color: b.accent }}
                     >
-                      <BookOpen size={11} /> +1 SZNX / 10 min
+                      <BookOpen size={11} /> +2 SZNX / 10 min · 2×
                     </span>
                     {b.narrated && (
                       <span

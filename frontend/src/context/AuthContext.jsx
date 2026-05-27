@@ -40,8 +40,15 @@ export function AuthProvider({ children }) {
     setUser(false);
   };
 
+  const guest = async () => {
+    const { data } = await api.post("/auth/guest");
+    if (data.access_token) localStorage.setItem("flixx_access_token", data.access_token);
+    setUser(data.user);
+    return data.user;
+  };
+
   return (
-    <AuthContext.Provider value={{ user, bootstrapped, login, register, logout, refresh: fetchMe, formatApiError }}>
+    <AuthContext.Provider value={{ user, bootstrapped, login, register, logout, guest, refresh: fetchMe, formatApiError }}>
       {children}
     </AuthContext.Provider>
   );
