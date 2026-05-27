@@ -161,6 +161,30 @@ funnel routing all visitors through a single trial gateway.
     Verified live: BFF correctly recalled "Brong Ahafo Badness" /
     "SCEPTER for legal docs" across multiple turns in both curl and
     browser tests.
+  - **Council Roster · canonical refit** — replaced fabricated entities
+    (Phoenix, Atlas, Gaia, Merlin, Icarus, Nyx, Aurora) with the
+    canonical manifest seats: MONTAGUE (Fahrenheit 451), REVEREND
+    (Church), MUUR_ADMIRAL (Naval Command), MUUR_UNIVERSITY (Education
+    Portal), THE_OGRE (Lorekeeper), KINDLE_LIBRARIAN (Banned Archive),
+    T_1000 (Skynet Genesis). All 18 seats now carry real ElevenLabs
+    `voice_id` values from the Suzerain manifest — activates the moment
+    `ELEVENLABS_API_KEY` lands in backend/.env.
+  - **Empire Surfaces REBUILT** — static screenshots removed from
+    Creator Manifest. New `<EmpireSurfaces />` renders 4 live functional
+    micro-app tiles backed by `/api/surfaces/d1`, `/wallet`, `/alexa`,
+    `/skycap` from the new `surfaces` router:
+    - **D1 Sovereign Ledger** — live block counter, +1 SZN/600s reward
+      ticker, MM:SS countdown to next ping, confirmed SZNX from the
+      real `sznx_ledger` collection.
+    - **Sovereign Wallet** — BTCC + Rainbow + SZN Token rails ribbon
+      with pair-in-mobile status, 21M hard cap, dual-chain display.
+    - **ALEXA OS Relay** — fully interactive smart-home toggle grid
+      (Living/Bedroom/Kitchen/Office/Thermostat/Front Door) with room
+      filter tabs; CEREBRO relay indicator.
+    - **SKYCAP Spatial Web** — Canvas-based animated yield galaxy with
+      orbital paths and 8 nodes (SZN core, SZNX yellow jacket, USDC,
+      ETH, 3 RWA baskets, CeFi black hole). 5-stat severity ribbon
+      (HIGH/MED/LOW/VFY/CLR).
     Headline "Multi-Platinum. Muted. Restored." with 4 stat cards
     (50K+ silenced ministry · Millions of views · Multi-Platinum
     plaques · Frequency 2674 restored) and a 4-tile grid showcasing
