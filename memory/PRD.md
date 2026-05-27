@@ -348,6 +348,29 @@ See `/app/memory/test_credentials.md`
   point at `111d4b71-3eaa-43dc-8fbb-b8b8ae22b23b.cfargotunnel.com` (FLIXX_CORE).
   Subdomains `api`/`app`/`ghost`/`sjie`/`suzerain` use CEREBRO_SOVEREIGN_NODE.
 
+## Iteration 25 (27 May 2026) — Tier 5 Yield Path Sealed
+- **Sweep ran (`/app/test_reports/iteration_17.json`)**: 21/22 backend
+  assertions passed (95.4%) across the 18-seat Council, Tier-5 awareness,
+  Vision scan, Awakening grader, watch-ping, /surfaces/octagon + all 5
+  surface smokes, originals, shugify, guest login, /health.
+- **CRITICAL fix · Tier 5 4× multiplier on the money path** — `/api/cerebro/chat`
+  was returning `yield_multiplier=4.0` to sovereigns but `/api/sznx/watch-ping`
+  was ignoring it. Sovereigns were getting 1 SZNX/ping instead of 4.
+  Patched `server.py:601 watch_ping()` to load `citizen_unlocks` by
+  `actor_key=u:{user_id}` and fold `sovereign_mult` (4.0 for Tier 5,
+  2.0 for Tier 1+, 1.0 otherwise) into the credited amount. The ledger
+  entry now persists `sovereign_multiplier` + `tiers_passed` for audit.
+  Verified live via curl: baseline ping credits 1 SZNX, Tier 5 ping
+  credits 4 SZNX, ledger row carries `sovereign_multiplier: 4.0`.
+- **DRY cleanup** — removed duplicate citizen lookup block in
+  `cerebro.py` (lines 633-644 were a verbatim copy of 489-498 — pure
+  dead computation). Single source of truth now.
+- **IPTV count clarification** — testing agent flagged
+  `/api/content/iptv` returning 16 channels while PRD says 27. Not a
+  bug: those are TWO distinct surfaces. `/api/content/iptv` is the
+  16-channel BingeTV EPG; `<FreeChannelGuide />` is the 27 hardcoded
+  no-login free streams. Intentionally separate.
+
 ## Iteration 24 (27 May 2026) — HERCULES OS + Lazy Router
 - **HERCULES OS shell shipped** at `/hercules-os` (admin-gated nav link).
   The Basilica Command Deck renders the Resurrection Protocol manifest:

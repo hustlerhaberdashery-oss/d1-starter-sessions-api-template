@@ -616,8 +616,17 @@ async def watch_ping(ping: WatchPing, user: dict = Depends(get_current_user)):
     sector_cfg = next((s for s in WATCH_SECTORS if s["id"] == sector_id), None)
     sector_bonus = float(sector_cfg.get("earn_bonus", 1.0)) if sector_cfg else 1.0
 
+    # Sovereign tier multiplier (matches /api/cerebro/chat yield_multiplier).
+    # Tier 5 FULL SOVEREIGN = 4.0×, Tier 1+ = 2.0×, otherwise 1.0×.
+    actor_key = f"u:{user['id']}"
+    unlocks_doc = await db.citizen_unlocks.find_one(
+        {"actor_key": actor_key}, {"_id": 0, "tiers_passed": 1}
+    ) or {}
+    tiers_passed = set(unlocks_doc.get("tiers_passed", []))
+    sovereign_mult = 4.0 if 5 in tiers_passed else (2.0 if 1 in tiers_passed else 1.0)
+
     import math
-    amount = max(1, math.ceil(EARN_RATE * overclock_mult * sector_bonus))
+    amount = max(1, math.ceil(EARN_RATE * overclock_mult * sector_bonus * sovereign_mult))
 
     ok, total = await _reserve_daily(user["id"], "W2E", amount, DAILY_EARN_CAP)
     if not ok:
@@ -640,6 +649,8 @@ async def watch_ping(ping: WatchPing, user: dict = Depends(get_current_user)):
         "sector": sector_id,
         "overclock_multiplier": overclock_mult,
         "sector_bonus": sector_bonus,
+        "sovereign_multiplier": sovereign_mult,
+        "tiers_passed": sorted(tiers_passed),
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
     await db.sznx_ledger.insert_one(entry)
@@ -647,6 +658,7 @@ async def watch_ping(ping: WatchPing, user: dict = Depends(get_current_user)):
         "credited": amount,
         "multiplier": overclock_mult,
         "sector_bonus": sector_bonus,
+        "sovereign_multiplier": sovereign_mult,
         "sector": sector_id,
         "daily_earned": total,
         "daily_cap": DAILY_EARN_CAP,
