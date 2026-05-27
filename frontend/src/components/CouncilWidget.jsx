@@ -3,6 +3,7 @@ import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Crown, Zap, Send, X, Copy, Check } from "lucide-react";
 import { toast } from "sonner";
+import { useNavigate } from "react-router-dom";
 
 const ICONS = { Crown, Zap, Send };
 
@@ -13,6 +14,8 @@ export default function CouncilWidget() {
   const [overclock, setOverclock] = useState({ active: false, remaining_sec: 0, cooldown_remaining_sec: 0 });
   const [referral, setReferral] = useState(null);
   const [copied, setCopied] = useState(false);
+  const [sectors, setSectors] = useState([]);
+  const nav = useNavigate();
 
   useEffect(() => {
     api.get("/council").then(r => { setCouncil(r.data.council); setBond(r.data.bond); }).catch(()=>{});
@@ -30,6 +33,9 @@ export default function CouncilWidget() {
     if (entity.id === "MERCURY") {
       try { const { data } = await api.get("/referral"); setReferral(data); } catch {}
     }
+    if (entity.id === "SOLOMON") {
+      try { const { data } = await api.get("/content/sectors"); setSectors(data.sectors || []); } catch {}
+    }
   };
 
   const fireZeus = async () => {
@@ -45,9 +51,10 @@ export default function CouncilWidget() {
     } catch { toast.error("Overclock unavailable"); }
   };
 
-  const fireSolomon = () => {
-    toast.success("Architect mode — drag-reorder enabled (preview)");
-    window.dispatchEvent(new Event("council:reorder"));
+  const enterSector = (sector) => {
+    setOpen(null);
+    toast.success(`▸ Entering ${sector.name} · ${sector.earn_bonus}× yield`);
+    if (sector.route) nav(sector.route);
   };
 
   const copyCode = () => {
@@ -156,14 +163,54 @@ export default function CouncilWidget() {
             )}
 
             {open.id === "SOLOMON" && (
-              <div className="mt-6 space-y-4">
+              <div className="mt-6 space-y-3" data-testid="solomon-ziggurat">
                 <div className="rounded-lg border border-[#F5C518]/30 bg-[#F5C518]/5 p-4 text-xs">
-                  <div className="font-semibold text-[#F5C518]">Architect · Custom Ziggurat</div>
-                  <div className="mt-1 text-[#B3B3B3]">Reorder the 8 sector grid into your preferred earning hierarchy. Saves to your profile.</div>
+                  <div className="font-semibold text-[#F5C518]">The Ziggurat · 8 Sectors of the Empire</div>
+                  <div className="mt-1 text-[#B3B3B3]">Stacked by yield multiplier. Tap any tier to enter that surface — your next watch-ping is credited there.</div>
                 </div>
-                <Button onClick={fireSolomon} className="w-full bg-[#F5C518] hover:bg-[#E0AF00] text-black rounded-md h-11 font-bold" data-testid="solomon-reorder-btn">
-                  <Crown size={16} className="mr-2"/> Enable Architect Mode
-                </Button>
+                {sectors.length === 0 ? (
+                  <div className="rounded-md border border-white/10 bg-black/40 p-4 text-xs text-[#B3B3B3]">Loading the geometric framework…</div>
+                ) : (
+                  <div className="space-y-1.5">
+                    {[...sectors].sort((a, b) => (b.earn_bonus || 1) - (a.earn_bonus || 1)).map((s, i) => {
+                      const bonus = Number(s.earn_bonus || 1);
+                      // Ziggurat: top tiers are widest. Highest bonus = widest band.
+                      const width = `${Math.min(100, 60 + (sectors.length - i) * 5)}%`;
+                      return (
+                        <button
+                          key={s.id}
+                          onClick={() => enterSector(s)}
+                          className="block group transition-all hover:translate-x-1 mx-auto"
+                          style={{ width }}
+                          data-testid={`solomon-sector-${s.id.toLowerCase()}`}
+                        >
+                          <div
+                            className="flex items-center justify-between gap-3 px-4 py-3 rounded-md border bg-gradient-to-r from-black to-zinc-950 group-hover:border-white/40 transition-colors"
+                            style={{ borderColor: `${s.color}55` }}
+                          >
+                            <div className="flex items-center gap-3 min-w-0">
+                              <div
+                                className="w-2.5 h-2.5 rounded-full shrink-0"
+                                style={{ background: s.color, boxShadow: `0 0 12px ${s.color}` }}
+                              />
+                              <div className="text-left min-w-0">
+                                <div className="font-display font-bold text-sm truncate" style={{ color: s.color }}>{s.name}</div>
+                                <div className="text-[10px] text-[#B3B3B3] truncate">{s.description}</div>
+                              </div>
+                            </div>
+                            <div className="shrink-0 text-right">
+                              <div className="text-[9px] uppercase tracking-[0.2em] text-[#B3B3B3]">yield</div>
+                              <div className="font-display font-black text-base" style={{ color: s.color }}>{bonus.toFixed(1)}×</div>
+                            </div>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+                <div className="pt-2 text-[10px] font-mono uppercase tracking-[0.25em] text-[#B3B3B3]/60 text-center">
+                  Architect · Suzerain · {sectors.length} sectors live
+                </div>
               </div>
             )}
           </div>

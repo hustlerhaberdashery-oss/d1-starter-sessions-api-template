@@ -138,12 +138,19 @@ SOVEREIGN_SEAL = {
     }
 }
 
-# Watch-to-Earn sectors
+# Watch-to-Earn sectors — the 8-sector "Geometric Framework" King Solomon
+# governs in the Council. Each carries an `earn_bonus` multiplier baked into
+# the `/api/sznx/watch-ping` ledger math, plus a thematic `route` so the
+# Architect Ziggurat in CouncilWidget can deep-link to each surface.
 WATCH_SECTORS = [
-    {"id": "BINGE_AWARDS", "name": "Binge TV Awards", "description": "The First Annual Binge TV Awards · 4K Sovereign Programming", "earn_bonus": 1.0, "color": "#F5C518", "poster": "https://images.unsplash.com/photo-1598899134739-24c46f58b8c0?w=1920&q=80"},
-    {"id": "STAR_WARS", "name": "Star Wars Canon", "description": "Full saga · rebellion edits", "earn_bonus": 1.0, "color": "#00F0FF", "poster": "https://images.unsplash.com/photo-1641650265007-b2db704cd9f3"},
-    {"id": "TREK", "name": "Trek Federation", "description": "Federation logs · TNG to Picard", "earn_bonus": 1.2, "color": "#F5C518", "poster": "https://images.pexels.com/photos/7513460/pexels-photo-7513460.jpeg"},
-    {"id": "SZNX_PROMO_CRYPTO_V1", "name": "SZN Promo", "description": "Watch-to-Earn onboarding", "earn_bonus": 1.0, "color": "#FF2A2A", "poster": "https://images.pexels.com/photos/5869890/pexels-photo-5869890.jpeg"},
+    {"id": "BINGE_AWARDS", "name": "Binge TV Awards", "description": "First Annual Binge TV Awards · 4K Sovereign Programming", "earn_bonus": 1.0, "color": "#F5C518", "route": "/tv-guide", "poster": "https://images.unsplash.com/photo-1598899134739-24c46f58b8c0?w=1920&q=80"},
+    {"id": "STAR_WARS", "name": "Star Wars Canon", "description": "Full saga · rebellion edits", "earn_bonus": 1.0, "color": "#00F0FF", "route": "/cinema", "poster": "https://images.unsplash.com/photo-1641650265007-b2db704cd9f3"},
+    {"id": "TREK", "name": "Trek Federation", "description": "Federation logs · TNG to Picard", "earn_bonus": 1.2, "color": "#F5C518", "route": "/cinema", "poster": "https://images.pexels.com/photos/7513460/pexels-photo-7513460.jpeg"},
+    {"id": "SZNX_PROMO_CRYPTO_V1", "name": "SZN Promo", "description": "Watch-to-Earn onboarding", "earn_bonus": 1.0, "color": "#FF2A2A", "route": "/earn-engine", "poster": "https://images.pexels.com/photos/5869890/pexels-photo-5869890.jpeg"},
+    {"id": "BANNED_BOOKS", "name": "Banned Book Protocol", "description": "Yamasee War · suppressed texts · 2× yield", "earn_bonus": 2.0, "color": "#D4A24C", "route": "/sovereign-kindle", "poster": "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/c77aw5nw_1715%20.jpeg"},
+    {"id": "GENESIS_GNOSIS", "name": "Genesis Gnosis", "description": "Passages · Poet Saav · Foet Saav video chapters", "earn_bonus": 1.3, "color": "#A855F7", "route": "/passages", "poster": "https://images.unsplash.com/photo-1532012197267-da84d127e765?w=1920&q=80"},
+    {"id": "COUNCIL_VOICES", "name": "Council Voices", "description": "18 Cerebro entities · ElevenLabs masters", "earn_bonus": 1.5, "color": "#29ABE2", "route": "/cerebro", "poster": "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=1920&q=80"},
+    {"id": "AWAKENING_PROTOCOL", "name": "Awakening Protocol", "description": "Tier 5 path · 4× yield unlock", "earn_bonus": 1.7, "color": "#22C55E", "route": "/awakening-protocol", "poster": "https://images.unsplash.com/photo-1517411032315-54ef2cb783bb?w=1920&q=80"},
 ]
 
 MEMBERSHIP_TIERS = {
