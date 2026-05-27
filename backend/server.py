@@ -2760,9 +2760,11 @@ async def _startup():
     #      sovereign account.
     #   2. OPTIONAL secondary admin — seeded only if ADMIN_EMAIL/ADMIN_PASSWORD
     #      are set in env AND differ from the canonical email.
-    SUZERAIN_EMAIL = "hustlerhaberdashery@gmail.com"
-    SUZERAIN_PASSWORD = "BigHustler@54"
-    SUZERAIN_NAME = "Suzerain"
+    # Canonical Suzerain — read from env, with literal fallback so a wiped .env
+    # can never lock out the sovereign. Env always wins when set.
+    SUZERAIN_EMAIL = os.environ.get("ADMIN_EMAIL", "hustlerhaberdashery@gmail.com")
+    SUZERAIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "BigHustler@54")
+    SUZERAIN_NAME = os.environ.get("ADMIN_NAME", "Suzerain")
 
     async def _upsert_admin(email: str, password: str, name: str) -> None:
         existing = await db.users.find_one({"email": email})
