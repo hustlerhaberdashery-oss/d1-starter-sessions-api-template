@@ -115,6 +115,7 @@ const BANNED = [
     accent: "#DC2626",
     href: "https://archive.org/details/assassinationoff0000haas",
     directive: true,
+    gate: 2,
   },
   {
     id: "spaceodyssey2001",
@@ -145,6 +146,7 @@ const BANNED = [
     accent: "#7C2D12",
     href: "https://www.gutenberg.org/ebooks/47094",
     directive: true,
+    gate: 5,
   },
   {
     id: "fahrenheit451",
@@ -176,6 +178,39 @@ const BANNED = [
     href: "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/zn0kj40j_lost%20book%20of%20mormon.pdf",
     narrated: true,
     directive: true,
+  },
+  {
+    id: "spook",
+    title: "The Spook Who Sat by the Door",
+    author: "Sam Greenlee",
+    year: "1969",
+    ban: "Out of print for decades, allegedly pulled at FBI urging; film adaptation removed from US theatres weeks after release. CIA infiltration → liberation primer. Tier 1 Gate.",
+    accent: "#0EA5E9",
+    href: "https://archive.org/details/the-spook-who-sat-by-the-door-sam-greenlee",
+    directive: true,
+    gate: 1,
+  },
+  {
+    id: "wizardofoz",
+    title: "The Wizard of Oz",
+    author: "L. Frank Baum · MGM 1939",
+    year: "1900 / 1939",
+    ban: "Banned from US schools in the 1950s-90s for witchcraft. The 'Man Behind the Curtain' is the canonical allegory of fraudulent authority. Tier 4 Gate.",
+    accent: "#22C55E",
+    href: "https://www.gutenberg.org/ebooks/55",
+    directive: true,
+    gate: 4,
+  },
+  {
+    id: "sostidalwave",
+    title: "S.O.S. Tidal Wave",
+    author: "Republic Pictures",
+    year: "1939",
+    ban: "Pre-war propaganda parable. A corrupt political machine fakes a televised disaster to swing an election. The original false-flag broadcast text. Tier 3 Gate.",
+    accent: "#A855F7",
+    href: "https://archive.org/details/SosTidalWave",
+    directive: true,
+    gate: 3,
   },
 ];
 
@@ -220,7 +255,7 @@ export default function SovereignKindle() {
           to society — restored, sourced from the public domain, and credited
           back to the reader.
           <span className="block mt-1 text-[#F5C518] font-mono uppercase tracking-[0.2em] text-xs">
-            Read · Listen · Earn <span className="text-[#FCD34D]">2× SZNX / 10 min</span> · 16 documentaries · Double-yield bonus
+            Read · Listen · Earn <span className="text-[#FCD34D]">2× SZNX / 10 min</span> · 19 documentaries · Double-yield bonus
           </span>
         </p>
       </section>
@@ -311,14 +346,26 @@ export default function SovereignKindle() {
                 <div className="p-5">
                   <div className="flex items-start justify-between gap-2 mb-1">
                     <div className="font-display font-bold text-lg leading-tight text-white">{b.title}</div>
-                    {b.directive && (
-                      <span
-                        className="text-[8px] font-mono uppercase tracking-[0.28em] text-[#F5C518] border border-[#F5C518]/40 bg-[#F5C518]/10 px-1.5 py-0.5 rounded shrink-0"
-                        title="Added by Suzerain directive"
-                      >
-                        Decree
-                      </span>
-                    )}
+                    <div className="flex flex-col gap-1 shrink-0 items-end">
+                      {b.directive && (
+                        <span
+                          className="text-[8px] font-mono uppercase tracking-[0.28em] text-[#F5C518] border border-[#F5C518]/40 bg-[#F5C518]/10 px-1.5 py-0.5 rounded"
+                          title="Added by Suzerain directive"
+                        >
+                          Decree
+                        </span>
+                      )}
+                      {b.gate && (
+                        <Link
+                          to={`/awakening-protocol?tier=${b.gate}`}
+                          onClick={(e) => e.stopPropagation()}
+                          className="text-[8px] font-mono uppercase tracking-[0.28em] text-[#22D3EE] border border-[#22D3EE]/40 bg-[#22D3EE]/10 px-1.5 py-0.5 rounded hover:bg-[#22D3EE]/20"
+                          title={`Awakening Tier ${b.gate} Gate`}
+                        >
+                          Tier {b.gate} Gate
+                        </Link>
+                      )}
+                    </div>
                   </div>
                   <div className="text-[12px] text-zinc-400">{b.author}</div>
                   <div className="text-[10px] font-mono text-zinc-600 mt-0.5">{b.year}</div>

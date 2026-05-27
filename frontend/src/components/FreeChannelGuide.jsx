@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Play, Square, Search, Zap, Tv2, ExternalLink } from "lucide-react";
+import { api } from "@/lib/api";
 
 /**
  * <FreeChannelGuide /> — ROKU-launch hero.
@@ -103,6 +104,13 @@ export default function FreeChannelGuide() {
     if (!active) return;
     setElapsed(0);
     setSessionSznx(0);
+    let xpAccum = 0;
+    const lastEntity = (() => {
+      try {
+        return window.localStorage.getItem("cerebro_last_entity") || "CEREBRO";
+      } catch { return "CEREBRO"; }
+    })();
+    const tid = window.localStorage.getItem("cerebro_thread_id");
     timerRef.current = setInterval(() => {
       setElapsed((e) => {
         const next = e + 1;
@@ -113,6 +121,17 @@ export default function FreeChannelGuide() {
           try { window.localStorage.setItem(STORAGE_KEY, String(updated)); } catch { /* noop */ }
           return updated;
         });
+        // Heartbeat XP every 60 ticks (1 minute) to the last summoned entity
+        xpAccum += 1;
+        if (xpAccum >= 60) {
+          xpAccum = 0;
+          api.post("/awakening/xp/accrue", {
+            entity: lastEntity,
+            minutes: 1.0,
+            thread_id: tid,
+            source: "free-channel-guide",
+          }).catch(() => {});
+        }
         return next;
       });
     }, 1000);

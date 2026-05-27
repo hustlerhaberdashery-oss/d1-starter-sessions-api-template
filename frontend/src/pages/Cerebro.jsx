@@ -47,9 +47,10 @@ export default function Cerebro() {
   const recogRef = useRef(null);
   const scrollRef = useRef(null);
 
-  // Hydrate prior thread when entity changes
+  // Hydrate prior thread when entity changes + persist last-summoned entity
   useEffect(() => {
     if (!threadId) return;
+    try { window.localStorage.setItem("cerebro_last_entity", entity); } catch { /* noop */ }
     api
       .get(`/cerebro/thread?entity=${entity}&thread_id=${threadId}`)
       .then((r) => {

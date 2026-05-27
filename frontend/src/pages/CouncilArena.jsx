@@ -73,25 +73,38 @@ function xpFor(id) {
 
 export default function CouncilArena() {
   const [entities, setEntities] = useState([]);
+  const [liveXp, setLiveXp] = useState({});
   const [selected, setSelected] = useState(null);
 
   useEffect(() => {
     api.get("/cerebro/council").then((r) => setEntities(r.data.entities || [])).catch(() => {});
+    const tid = (typeof window !== "undefined") ? window.localStorage.getItem("cerebro_thread_id") : null;
+    const q = tid ? `?thread_id=${tid}` : "";
+    api.get(`/awakening/xp/roster${q}`).then((r) => {
+      const m = {};
+      (r.data.entities || []).forEach((e) => { m[e.entity] = e.xp || 0; });
+      setLiveXp(m);
+    }).catch(() => {});
   }, []);
 
   const enriched = useMemo(() => {
     return entities.map((e) => {
       const m = META[e.id] || { class: "Citizen", weapon: "Sigil", ability: "Signal", faction: "COMPANION", series: e.id };
       const f = FACTIONS[m.faction] || FACTIONS.COMPANION;
+      const baseXp = xpFor(e.id);
+      const liveAmount = Math.round(liveXp[e.id] || 0);
+      const totalXp = (baseXp + liveAmount) % 100;
+      const levelBoost = Math.floor((baseXp + liveAmount) / 100);
       return {
         ...e,
         ...m,
         factionInfo: f,
-        level: levelFor(e.id),
-        xp: xpFor(e.id),
+        level: levelFor(e.id) + levelBoost,
+        xp: totalXp,
+        liveXp: liveAmount,
       };
     });
-  }, [entities]);
+  }, [entities, liveXp]);
 
   const factionRoster = useMemo(() => {
     const acc = {};
@@ -202,7 +215,7 @@ function ArenaCard({ hero, onPick }) {
       {/* XP bar */}
       <div className="mt-3">
         <div className="text-[8px] font-mono uppercase tracking-[0.3em] text-zinc-500 mb-1 flex justify-between">
-          <span>XP</span>
+          <span>XP{hero.liveXp > 0 ? ` · +${hero.liveXp} live` : ""}</span>
           <span style={{ color: f.color }}>{hero.xp}%</span>
         </div>
         <div className="h-1.5 rounded-full bg-zinc-900 overflow-hidden">
