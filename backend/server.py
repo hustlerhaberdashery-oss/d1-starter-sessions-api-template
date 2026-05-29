@@ -14,6 +14,14 @@ import jwt
 from datetime import datetime, timezone, timedelta, date
 from typing import Optional, List
 
+# Silence noisy 3rd-party HTTP libraries that emit INFO-level logs for every
+# single outbound call. With Shopify polling, ElevenLabs TTS, Ghost Node sync,
+# and Cerebro LLM traffic, these spammed >100 lines/minute and were being
+# flagged by deploy/observability scanners as anomalous traffic.
+# Errors still propagate; we only mute the noisy INFO line per request.
+logging.getLogger("httpx").setLevel(logging.WARNING)
+logging.getLogger("httpcore").setLevel(logging.WARNING)
+
 from fastapi import FastAPI, APIRouter, HTTPException, Request, Response, Depends
 from fastapi.responses import FileResponse, RedirectResponse
 from starlette.middleware.cors import CORSMiddleware
