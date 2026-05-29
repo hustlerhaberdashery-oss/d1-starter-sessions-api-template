@@ -27,29 +27,26 @@ export default function Navbar() {
           </div>
         </Link>
 
-        <nav className="hidden md:flex items-center gap-7 text-sm">
+        <nav className="hidden md:flex items-center gap-5 lg:gap-6 text-sm whitespace-nowrap">
           <NavLink to="/" end className={({isActive}) => `hover:text-white transition-colors ${isActive ? "text-white" : "text-[#B3B3B3]"}`} data-testid="nav-home">Home</NavLink>
           {authed && (
             <NavLink to="/dashboard" className={({isActive}) => `hover:text-white transition-colors ${isActive ? "text-white" : "text-[#B3B3B3]"}`} data-testid="nav-dashboard">Browse</NavLink>
           )}
-          <a href="#iptv" className="text-[#B3B3B3] hover:text-white transition-colors" data-testid="nav-iptv">Live TV</a>
+          <NavLink to="/tv-guide" className={({isActive}) => `hover:text-white transition-colors ${isActive ? "text-white" : "text-[#B3B3B3]"}`} data-testid="nav-iptv">Live&nbsp;TV</NavLink>
           <NavLink to="/cinema" className={({isActive}) => `hover:text-white transition-colors ${isActive ? "text-white" : "text-[#B3B3B3]"}`} data-testid="nav-cinema">Cinema</NavLink>
           <NavLink to="/sovereign-kindle" className={({isActive}) => `hover:text-white transition-colors ${isActive ? "text-[#F5C518]" : "text-[#B3B3B3]"}`} data-testid="nav-kindle">Kindle</NavLink>
-          <NavLink to="/muur-university" className={({isActive}) => `hover:text-white transition-colors ${isActive ? "text-[#F5C518]" : "text-[#B3B3B3]"}`} data-testid="nav-muur">Muur U</NavLink>
+          <NavLink to="/muur-university" className={({isActive}) => `hover:text-white transition-colors ${isActive ? "text-[#F5C518]" : "text-[#B3B3B3]"}`} data-testid="nav-muur">Muur&nbsp;U</NavLink>
           <NavLink to="/earn-engine" className={({isActive}) => `hover:text-white transition-colors ${isActive ? "text-emerald-400" : "text-emerald-500/80"}`} data-testid="nav-earn">Earn</NavLink>
-          <NavLink to="/assets" className={({isActive}) => `hover:text-white transition-colors ${isActive ? "text-[#F5C518]" : "text-[#B3B3B3]"}`} data-testid="nav-assets">Assets</NavLink>
-          <NavLink to="/manifesto" className={({isActive}) => `hover:text-white transition-colors ${isActive ? "text-[#F5C518]" : "text-[#B3B3B3]"}`} data-testid="nav-manifesto">Manifesto</NavLink>
+          <NavLink to="/awakening-protocol" className={({isActive}) => `hover:text-white transition-colors ${isActive ? "text-[#F5C518]" : "text-[#B3B3B3]"}`} data-testid="nav-awakening">Awakening</NavLink>
           <NavLink to="/cerebro" className={({isActive}) => `hover:text-white transition-colors ${isActive ? "text-[#F5C518]" : "text-[#B3B3B3]"}`} data-testid="nav-cerebro">Council</NavLink>
           <NavLink to="/passages" className={({isActive}) => `hover:text-white transition-colors ${isActive ? "text-[#F5C518]" : "text-[#B3B3B3]"}`} data-testid="nav-passages">Gnosis</NavLink>
+          <NavLink to="/manifesto" className={({isActive}) => `hover:text-white transition-colors ${isActive ? "text-[#F5C518]" : "text-[#B3B3B3]"}`} data-testid="nav-manifesto">Manifesto</NavLink>
           {isAdmin && (
             <NavLink to="/hercules-os" className={({isActive}) => `hover:text-white transition-colors ${isActive ? "text-[#F5C518]" : "text-[#F5C518]/80"}`} data-testid="nav-hercules">HERCULES</NavLink>
           )}
           {isAdmin && (
             <NavLink to="/admin/treasury" className={({isActive}) => `hover:text-white transition-colors ${isActive ? "text-emerald-400" : "text-emerald-500/80"}`} data-testid="nav-treasury">Treasury</NavLink>
           )}
-          <a href="/#shop" className="text-[#B3B3B3] hover:text-white transition-colors" data-testid="nav-shop">Shop</a>
-          <a href="/#shugify" className="text-[#B3B3B3] hover:text-white transition-colors" data-testid="nav-shugify">Shugify</a>
-          <a href="/#watu" className="text-[#B3B3B3] hover:text-white transition-colors" data-testid="nav-watu">Plans</a>
         </nav>
 
         <div className="flex items-center gap-3">
