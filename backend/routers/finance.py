@@ -53,10 +53,18 @@ def _get_treasury() -> str:
 
 
 async def _rpc_base(method: str, params: list):
-    """Single-call JSON-RPC to the Base Mainnet endpoint."""
+    """Single-call JSON-RPC to the Base Mainnet endpoint.
+
+    Gracefully no-ops with HTTP 503 if BASE_RPC_URL is not configured — keeps
+    the rest of the app deployable even when on-chain features are disabled
+    in a given environment. This is plain outbound HTTPS, not a chain library.
+    """
+    rpc_url = os.environ.get("BASE_RPC_URL") or BASE_RPC_URL
+    if not rpc_url:
+        raise HTTPException(503, "On-chain features disabled in this environment (no BASE_RPC_URL).")
     async with httpx.AsyncClient(timeout=15) as c:
         r = await c.post(
-            BASE_RPC_URL,
+            rpc_url,
             json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params},
         )
         r.raise_for_status()
