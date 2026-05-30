@@ -1,6 +1,19 @@
 # FLIXX ENGINE · The Hustler Haberdashery — PRD
 
 
+## 2026-05-30 — Hero rewrite: VC-grade Sovereign Stack manifest (consumer phrasing killed)
+
+- Founder verdict on prior hero: "stupid… Web3 scrapers, not shoppers… want VCs to pay attention." Reset accordingly.
+- **Headline rewritten**: "The reflection is absolute. No bank. No algorithm. No permission."
+- **Subhead**: positions FLIXX ENGINE as a **sovereign Web3 operating system** (L-1 → L7), not a streaming platform.
+- **Hard-numbers strip** (4 metrics): 1B SZNX deployed (Cronos 0x1d6C…fEFF7) · Pool Block 67.5M · LP Lock 2126 · W2E Cap 21M.
+- **3 CTAs**: Admiral's Bridge (registry) · Verify Chart (DexScreener external) · EternityLock (Cronoscan external).
+- **NEW Council Triptych Rail** (5 tiles using founder uploads 2026-05-30 batch): SUZERAIN · CEREBRO · SOUNDWAVE · METROPLEX · BFF.
+- **NEW Sovereign Stack Matrix** (engineering vs corporate illusion, per Grok's framing): L-1 Origin · L1 Network · L4 Identity · L5 Treasury · L6 Signal · L7 Entity. Side-by-side rows comparing "Cryptographic Spawn / DHT Gossip Mesh / Public Key / SZNX native / FLIXX @ 2674 / Suzerain" vs "AWS EC2 / Cloudflare / Okta / Stripe / YouTube / Corporate AI mascot".
+- Closed with U.C.C. 1-308 seal · "Ain't no doubt."
+- Dropped "Swap. Stream. Shop." trio entirely.
+- Cerebro voice mapping unchanged — David from Alien Covenant clone configured on the ElevenLabs side (per-entity voice IDs already in backend).
+
 ## 2026-05-30 — Bridge rebuilt as VVS Finance verification dashboard (NO MetaMask)
 
 - Founder confirmed: no MetaMask. SZNX/WCRO pool is **already live on Cronos mainnet** (block 67,565,595) via VVS Finance.
