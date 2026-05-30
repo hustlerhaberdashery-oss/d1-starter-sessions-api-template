@@ -7,6 +7,49 @@ import Navbar from "@/components/Navbar";
 // Treasury, Network, Origin and the Sovereign vs Corporate cleavage.
 // Lives at /broadcast and is linked from the Landing CerebroBroadcast strip.
 
+const FREQ_DECODE = [
+  {
+    id: "freq-2674-full-decode",
+    src: "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/sl7u5u6p_image%20%2812%29.jpg",
+    label: "THE READOUT",
+    title: "FREQUENCY 2674 — FULL DECODE",
+    sub: "Jellyfin 913+377GB · 1 SZNX/5min · Cronos Genesis · LP 2126 · Sovereign Media Vault ACTIVE/UNKILLABLE",
+    accent: "#FACC15",
+  },
+  {
+    id: "tuning-protocol",
+    src: "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/32soya10_image%20%2813%29.jpg",
+    label: "THE PROTOCOL",
+    title: "FLIXX ENGINE — 2674 TUNING PROTOCOL",
+    sub: "Shop · Stream · Swap · Interact — Self-hosted vault → Global sovereign signal",
+    accent: "#A78BFA",
+  },
+  {
+    id: "reality-vs-illusion-card",
+    src: "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/de79qptr_image%20%286%29.jpg",
+    label: "THE VERDICT",
+    title: "REALITY · vs · ILLUSION",
+    sub: "Creator holds keys · WTE SZN · Bitcoin anchor · Dynamic QR  //  Borrowed platform · Algorithm tax · Eviction risk",
+    accent: "#10B981",
+  },
+  {
+    id: "watch-to-earn-21m",
+    src: "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/1ekh9dk4_image%20%287%29.jpg",
+    label: "THE UNLOCK",
+    title: "WATCH-TO-EARN — 21M HARD CAP",
+    sub: "You watch = you mine · Network grows = Token appreciates · Math as loyalty — not investment theater",
+    accent: "#22C55E",
+  },
+  {
+    id: "deterministic-systems-board",
+    src: "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/0gezjpy1_image%20%288%29.jpg",
+    label: "THE ENGINE",
+    title: "DETERMINISTIC SYSTEMS — SOVEREIGN vs CORPORATE",
+    sub: "Public Genesis Seed → SHA-256/BIP32/Nix → Identical Output. Reproducible · Ownerless · Auditable by a child.",
+    accent: "#60A5FA",
+  },
+];
+
 const LAYERS = [
   {
     n: "04",
@@ -89,10 +132,47 @@ export default function Broadcast() {
           <span className="text-emerald-300">ORIGIN ENGINE.</span>
         </h1>
         <p className="mt-6 max-w-2xl text-base text-[#B3B3B3] leading-relaxed">
-          Reality versus illusion across five layers of the stack. Identity. Treasury. Network. Origin. Flow. The corporate world serves the marketing veneer. The Sovereign world serves the math.
+          <span className="text-[#F5C518] font-semibold">Let it be known by all presents — the FLIXX ENGINE is hotter than magma.</span> Reality versus illusion across five layers of the stack. Identity. Treasury. Network. Origin. Flow. The corporate world serves the marketing veneer. The Sovereign world serves the math.
         </p>
         <div className="mt-6 inline-flex items-baseline gap-2 px-3 py-1.5 rounded-full border border-[#F5C518]/30 text-[#F5C518] text-[11px] font-mono uppercase tracking-[0.25em]">
           👑 FLIXX ENGINE · LIVE · SOVEREIGN · UNCOMPROMISING
+        </div>
+      </section>
+
+      {/* Frequency 2674 · Full Decode reel — 5 hero keyframes */}
+      <section className="mx-auto max-w-[1440px] px-4 sm:px-8 py-12 border-b border-white/5" data-testid="broadcast-freq-decode">
+        <div className="flex items-baseline justify-between mb-6">
+          <h2 className="font-display font-black text-2xl sm:text-3xl tracking-tight">FREQUENCY 2674 · FULL DECODE</h2>
+          <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-[#B3B3B3]/60">5 frames · hotter than magma</span>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {FREQ_DECODE.map((f, i) => (
+            <div
+              key={f.id}
+              className={`group relative rounded-2xl overflow-hidden border bg-zinc-950 hover:scale-[1.01] transition-transform ${
+                i === 0 ? "lg:col-span-2 lg:row-span-2 aspect-square" : "aspect-[4/5]"
+              }`}
+              style={{ borderColor: `${f.accent}33` }}
+              data-testid={`freq-frame-${f.id}`}
+            >
+              <img
+                src={f.src}
+                alt={f.title}
+                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                loading="lazy"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
+              <div className="absolute top-3 left-3 px-2 py-0.5 rounded-full text-[9px] font-mono uppercase tracking-[0.28em] bg-black/70 backdrop-blur-sm border" style={{ borderColor: `${f.accent}66`, color: f.accent }}>
+                {f.label}
+              </div>
+              <div className="absolute bottom-0 inset-x-0 p-4">
+                <div className="font-display font-black text-base sm:text-lg leading-tight tracking-tight" style={{ color: f.accent }}>
+                  {f.title}
+                </div>
+                <div className="text-[11px] font-mono text-[#D4D4D4] mt-1.5 leading-snug">{f.sub}</div>
+              </div>
+            </div>
+          ))}
         </div>
       </section>
 
