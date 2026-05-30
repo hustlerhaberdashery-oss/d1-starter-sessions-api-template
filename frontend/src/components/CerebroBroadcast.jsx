@@ -150,8 +150,15 @@ export default function CerebroBroadcast() {
         </div>
         <div className="flex flex-wrap gap-2">
           <Link
-            to="/earn-engine"
+            to="/broadcast"
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-black font-semibold text-sm transition-colors"
+            data-testid="broadcast-cta-full"
+          >
+            ▸ Read the full broadcast
+          </Link>
+          <Link
+            to="/earn-engine"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-emerald-400/40 text-emerald-300 hover:bg-emerald-400/10 font-semibold text-sm transition-colors"
             data-testid="broadcast-cta-earn"
           >
             ▸ Start earning SZN

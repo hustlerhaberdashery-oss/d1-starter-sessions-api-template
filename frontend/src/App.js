@@ -44,6 +44,7 @@ const CouncilArena = lazy(() => import("@/pages/CouncilArena"));
 const AwakeningProtocol = lazy(() => import("@/pages/AwakeningProtocol"));
 const Passages = lazy(() => import("@/pages/Passages"));
 const HerculesOS = lazy(() => import("@/pages/HerculesOS"));
+const Broadcast = lazy(() => import("@/pages/Broadcast"));
 
 function RouteFallback() {
   return (
@@ -102,6 +103,7 @@ export default function App() {
               <Route path="/sovereign-kindle" element={<SovereignKindle />} />
               <Route path="/assets" element={<Assets />} />
               <Route path="/hercules-os" element={<HerculesOS />} />
+              <Route path="/broadcast" element={<Broadcast />} />
             </Routes>
           </Suspense>
           <SznxRadioPlayer />
