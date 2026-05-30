@@ -14,6 +14,7 @@ import FlixxCinemaStrip from "@/components/FlixxCinemaStrip";
 import BrongAhafoBlock from "@/components/BrongAhafoBlock";
 import WorldCupGlobalStrip from "@/components/WorldCupGlobalStrip";
 import CtvLaunchPitch from "@/components/CtvLaunchPitch";
+import CerebroBroadcast from "@/components/CerebroBroadcast";
 import UsdcBaseCheckoutModal from "@/components/UsdcBaseCheckoutModal";
 import { api } from "@/lib/api";
 import {
@@ -69,6 +70,9 @@ export default function Landing() {
 
       {/* ──────────────── CTV LAUNCH · 100M HOUSEHOLDS · ROKU ──────────────── */}
       <CtvLaunchPitch />
+
+      {/* ──────────────── CEREBRO · LIVE BROADCAST · CUBE IS HOT ──────────── */}
+      <CerebroBroadcast />
 
       {/* ──────────────── FREE CHANNEL GUIDE · ROKU LAUNCH ──────────────── */}
       <FreeChannelGuide />
