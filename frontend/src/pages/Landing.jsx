@@ -86,8 +86,8 @@ export default function Landing() {
       {/* ──────────────── WORLD CUP · GLOBAL BROADCAST ──────────────── */}
       <WorldCupGlobalStrip />
 
-      {/* ──────────────── HERO — FEATURED STREAM ──────────────── */}
-      <section id="featured" className="relative min-h-[85vh] flex items-end pb-20 overflow-hidden" data-testid="hero-featured">
+      {/* ──────────────── FEATURED STREAM · DEMOTED (Swap-first pivot) ──────────────── */}
+      <section id="featured" className="relative min-h-[55vh] flex items-end pb-12 overflow-hidden" data-testid="hero-featured">
         {featured && (
           <>
             {/* Live looping FAST backdrop · auto-plays muted, restarts on end. */}
@@ -103,7 +103,7 @@ export default function Landing() {
             </span>
             <span className="text-[11px] text-[#B3B3B3] uppercase tracking-[0.2em]">Featured · WATU Africa</span>
           </div>
-          <h1 className="font-display font-black text-5xl sm:text-7xl lg:text-[96px] leading-[0.92] tracking-tighter max-w-4xl" data-testid="hero-title">
+          <h1 className="font-display font-black text-3xl sm:text-5xl lg:text-6xl leading-[0.95] tracking-tight max-w-3xl" data-testid="hero-title">
             {featured?.title || "Brong Ahafo Badness"}
           </h1>
           <div className="mt-5 flex flex-wrap items-center gap-4 text-sm text-[#B3B3B3]">

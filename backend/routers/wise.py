@@ -150,17 +150,25 @@ async def wise_activities(
             data = await _wise_get(f"/v1/profiles/{pid}/activities", {"size": min(limit, 100)})
         except HTTPException:
             continue
+        def _txt(v):
+            # Wise sometimes returns plain strings, other times { text: "...", ... }
+            if isinstance(v, dict):
+                return v.get("text") or v.get("value") or None
+            return v
         for a in (data.get("activities") if isinstance(data, dict) else data) or []:
+            if not isinstance(a, dict):
+                continue
+            amt = a.get("primaryAmount") if isinstance(a.get("primaryAmount"), dict) else {}
             items.append({
                 "id": a.get("id"),
                 "profile_id": pid,
-                "title": (a.get("title") or {}).get("text") or a.get("title"),
-                "subtitle": (a.get("subtitle") or {}).get("text") or a.get("subtitle"),
+                "title": _txt(a.get("title")),
+                "subtitle": _txt(a.get("subtitle")),
                 "type": a.get("type"),
                 "status": a.get("status"),
                 "created_at": a.get("createdOn"),
-                "amount": a.get("primaryAmount", {}).get("value"),
-                "currency": a.get("primaryAmount", {}).get("currency"),
+                "amount": amt.get("value"),
+                "currency": amt.get("currency"),
             })
     items.sort(key=lambda x: x.get("created_at") or "", reverse=True)
     return {"activities": items[:limit], "count": len(items[:limit])}

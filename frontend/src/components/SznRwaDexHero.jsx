@@ -1,23 +1,24 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowDownUp, Zap, ExternalLink, Activity, Lock, ChevronDown } from "lucide-react";
+import {
+  ArrowDownUp, Zap, ExternalLink, Activity, Lock, ChevronDown,
+  Wallet, Music, X, Check
+} from "lucide-react";
 import { api } from "@/lib/api";
 
 /**
- * <SznRwaDexHero /> — Magnum Opus hero strip at the top of Landing.
+ * <SznRwaDexHero /> — "SWAP COINS FIRST" hero.
  *
- * Frames the SZN · RWA · DEX SWAP as the empire's #1 asset. Surfaces
- * a non-custodial swap card (SZN → RWA basket) plus a live pool ribbon
- * pulled from /api/effect/state. The actual execution rail lives in
- * the mobile pod / Effect Protocol Ghost Node — this hero is the
- * showcase + funnel into /effect-protocol.
+ * Strategic pivot (per founder): lead the empire with the swap, not music.
+ * Music is preserved as a secondary tile (Shugify). Three artifact slots
+ * (POSSIBLE / IMPOSSIBLE · HUSTLER LOGO · BRIDGE) sit above the swap card —
+ * placeholders use existing public covers until the founder uploads the
+ * production artwork.
  *
- * RWA basket includes tokenised receipts on:
- *  - Master Music Catalog (Shugify masters + royalties)
- *  - Sovereign Cinema IP (71 titles + Genesis Block originals)
- *  - Watch-to-Earn Yield (SZNX W2E pool)
- *  - Glass House Real Estate (Base L2 fractional)
- *  - Binge TV Awards Streams (live ad revenue share)
+ * Wallet connect is intentionally a visual preview here (Rainbow /
+ * WalletConnect v2 live in the mobile pod / Effect Protocol console).
+ * Clicking "Connect Wallet" opens an inline picker that funnels users to
+ * /effect-protocol for the real rail. Wire-up later, per founder direction.
  */
 
 const RWA_ASSETS = [
@@ -26,6 +27,42 @@ const RWA_ASSETS = [
   { id: "w2e_yield",       label: "W2E Yield (SZNX)", sub: "Watch-to-Earn pool position", chain: "Cronos", color: "#22C55E" },
   { id: "glass_house",     label: "Glass House Real Estate", sub: "Fractional · Base L2", chain: "Base L2", color: "#F59E0B" },
   { id: "btv_awards",      label: "Binge TV Awards Stream", sub: "Live ad-revenue share", chain: "Internal", color: "#EF4444" },
+];
+
+// TODO(founder): swap these three placeholders with the uploaded artifacts
+//   1. POSSIBLE / IMPOSSIBLE keyframe
+//   2. Hustler Haberdashery logo
+//   3. Bridge HTML screenshot
+// Placeholders chosen from /public/assets covers already deployed.
+const HERO_ARTIFACTS = [
+  {
+    id: "possible_impossible",
+    title: "POSSIBLE / IMPOSSIBLE",
+    sub: "Sovereign keyframe · Genesis Block",
+    img: "/assets/survive-the-summer-cover.jpg",
+    accent: "#F5C518",
+  },
+  {
+    id: "hustler_logo",
+    title: "HUSTLER HABERDASHERY",
+    sub: "Mark of the empire · est. 2674",
+    img: "/assets/brong-ahafo-badness-cover.jpg",
+    accent: "#22C55E",
+  },
+  {
+    id: "bridge",
+    title: "THE BRIDGE",
+    sub: "Web Pod ↔ Mobile Pod · live route",
+    img: "/assets/survive-the-summer-cover.jpg",
+    accent: "#29ABE2",
+  },
+];
+
+const WALLET_OPTIONS = [
+  { id: "rainbow",       label: "Rainbow",         note: "WalletConnect v2 · mobile",  color: "#FF4F77" },
+  { id: "walletconnect", label: "WalletConnect",   note: "QR · any mobile wallet",     color: "#3B99FC" },
+  { id: "coinbase",      label: "Coinbase Wallet", note: "Base L2 native",             color: "#0052FF" },
+  { id: "metamask",      label: "MetaMask",        note: "EVM · browser extension",    color: "#F6851B" },
 ];
 
 function formatTvl(n) {
@@ -41,6 +78,9 @@ export default function SznRwaDexHero() {
   const [payAmount, setPayAmount] = useState("1000");
   const [asset, setAsset] = useState(RWA_ASSETS[0]);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [walletOpen, setWalletOpen] = useState(false);
+  const [connecting, setConnecting] = useState(null); // wallet id mid-spinner
+  const [connected, setConnected] = useState(null);    // wallet id post-confirm (cosmetic)
 
   useEffect(() => {
     let alive = true;
@@ -63,13 +103,18 @@ export default function SznRwaDexHero() {
   }, [state]);
 
   const live = state?.source === "live";
-  const indicatorClass = live
-    ? "bg-[#22C55E]"
-    : "bg-[#F5C518] animate-pulse";
+  const indicatorClass = live ? "bg-[#22C55E]" : "bg-[#F5C518] animate-pulse";
 
-  // Soft synthetic quote: 1 SZN ≈ 0.85 RWA-unit (the real quote arrives from Ghost Node)
   const numericPay = Number(payAmount.replace(/[^0-9.]/g, "")) || 0;
   const quote = numericPay * 0.85;
+
+  function fakeConnect(wid) {
+    setConnecting(wid);
+    setTimeout(() => {
+      setConnecting(null);
+      setConnected(wid);
+    }, 1100);
+  }
 
   return (
     <section
@@ -82,7 +127,7 @@ export default function SznRwaDexHero() {
         <div className="inline-flex items-center gap-2 rounded-full border border-[#F5C518]/40 bg-[#F5C518]/10 px-3 py-1.5">
           <Zap size={12} className="text-[#F5C518]" />
           <span className="text-[10px] font-mono uppercase tracking-[0.32em] text-[#F5C518] font-bold">
-            Magnum Opus · Frequency 2674
+            Swap Coins First · Magnum Opus · Frequency 2674
           </span>
         </div>
         <div className="inline-flex items-center gap-4 text-[10px] font-mono uppercase tracking-widest text-zinc-500">
@@ -102,9 +147,8 @@ export default function SznRwaDexHero() {
       </div>
 
       <div className="grid lg:grid-cols-[1.2fr_1fr] gap-6 items-stretch">
-        {/* LEFT — Headline + manifesto */}
+        {/* LEFT — Headline + manifesto + 3 artifact tiles */}
         <div className="relative overflow-hidden rounded-2xl border border-[#F5C518]/25 bg-gradient-to-br from-[#1A1410] via-black to-[#0A0A0A] p-6 sm:p-10">
-          {/* Texture accent */}
           <div
             className="absolute inset-0 opacity-[0.06] pointer-events-none"
             style={{
@@ -116,10 +160,16 @@ export default function SznRwaDexHero() {
             <div className="text-[10px] font-mono uppercase tracking-[0.35em] text-[#F5C518] mb-3">
               SZN · RWA · DEX · SWAP
             </div>
-            <h1 className="font-display font-black text-5xl sm:text-6xl lg:text-7xl tracking-tighter leading-[0.92] text-white">
-              SZN RWA{" "}
-              <span className="text-[#F5C518]">DEX</span>{" "}
-              SWAP
+            <h1
+              className="font-display font-black text-5xl sm:text-6xl lg:text-7xl tracking-tighter leading-[0.92] text-white"
+              data-testid="swap-first-headline"
+            >
+              SWAP COINS{" "}
+              <span className="text-[#F5C518]">FIRST.</span>
+              <br />
+              <span className="text-zinc-400 text-3xl sm:text-4xl lg:text-5xl">
+                Then stream. Then shop.
+              </span>
             </h1>
             <p className="mt-5 font-display font-black text-xl sm:text-2xl text-zinc-200 leading-tight tracking-tight">
               One nation. One ledger.{" "}
@@ -141,8 +191,45 @@ export default function SznRwaDexHero() {
               <span className="block mt-1 text-[#F5C518]/80">— CEREBRO / FLIXX ENGINE</span>
             </div>
 
+            {/* 3 Artifact tiles (POSSIBLE/IMPOSSIBLE · HUSTLER LOGO · BRIDGE) */}
+            <div
+              className="mt-7 grid grid-cols-3 gap-3"
+              data-testid="hero-artifact-strip"
+            >
+              {HERO_ARTIFACTS.map((a) => (
+                <div
+                  key={a.id}
+                  className="group relative overflow-hidden rounded-lg border border-zinc-800 bg-black/60 aspect-[4/5]"
+                  data-testid={`hero-artifact-${a.id}`}
+                  style={{ borderColor: `${a.accent}30` }}
+                >
+                  <img
+                    src={a.img}
+                    alt={a.title}
+                    className="absolute inset-0 w-full h-full object-cover opacity-70 group-hover:opacity-90 transition-opacity"
+                    loading="lazy"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-transparent" />
+                  <div className="absolute inset-x-0 bottom-0 p-3">
+                    <div
+                      className="text-[9px] font-mono uppercase tracking-[0.28em] font-bold"
+                      style={{ color: a.accent }}
+                    >
+                      {a.title}
+                    </div>
+                    <div className="text-[10px] text-zinc-400 mt-0.5 leading-tight">
+                      {a.sub}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
             {/* Pool ribbon */}
-            <div className="mt-7 grid grid-cols-3 gap-3" data-testid="dex-pool-ribbon">
+            <div
+              className="mt-5 grid grid-cols-3 gap-3"
+              data-testid="dex-pool-ribbon"
+            >
               {(state?.pools || []).slice(0, 3).map((p) => (
                 <div
                   key={p.pair}
@@ -162,162 +249,281 @@ export default function SznRwaDexHero() {
             </div>
 
             <div className="mt-7 flex flex-wrap gap-3">
+              <button
+                onClick={() => setWalletOpen(true)}
+                className="inline-flex items-center gap-2 h-12 px-6 rounded-full bg-[#F5C518] text-black text-sm font-mono uppercase tracking-widest font-black hover:bg-[#FFD83D] transition-colors"
+                data-testid="connect-wallet-cta"
+              >
+                <Wallet size={14} />
+                {connected ? `Connected · ${connected}` : "Connect Wallet"}
+              </button>
               <Link
                 to="/effect-protocol"
-                className="inline-flex items-center gap-2 h-12 px-6 rounded-full bg-[#F5C518] text-black text-sm font-mono uppercase tracking-widest font-black hover:bg-[#FFD83D] transition-colors"
+                className="inline-flex items-center gap-2 h-12 px-6 rounded-full border border-[#F5C518]/60 text-[#F5C518] text-sm font-mono uppercase tracking-widest hover:bg-[#F5C518]/10 transition-colors"
                 data-testid="dex-launch-cta"
               >
                 <Activity size={14} />
                 Launch DEX Console
               </Link>
               <a
-                href="#earn"
-                className="inline-flex items-center gap-2 h-12 px-6 rounded-full border border-zinc-700 text-zinc-200 text-sm font-mono uppercase tracking-widest hover:border-[#F5C518] hover:text-[#F5C518] transition-colors"
-                data-testid="dex-learn-earn"
+                href="#shugify-secondary"
+                className="inline-flex items-center gap-2 h-12 px-6 rounded-full border border-zinc-700 text-zinc-200 text-sm font-mono uppercase tracking-widest hover:border-[#22D3EE] hover:text-[#22D3EE] transition-colors"
+                data-testid="dex-music-tile-link"
               >
-                Earn First
+                <Music size={14} />
+                Music
                 <ExternalLink size={12} />
               </a>
             </div>
 
             <div className="mt-5 inline-flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-zinc-600">
               <Lock size={10} />
-              Non-custodial · Wallets connect via Rainbow / WalletConnect v2 in the mobile pod
+              Non-custodial · Wallets via Rainbow / WalletConnect v2 · settlement in DEX console
             </div>
           </div>
         </div>
 
-        {/* RIGHT — Swap card */}
-        <div
-          className="relative rounded-2xl border border-zinc-800 bg-zinc-950/80 backdrop-blur p-6 sm:p-7 flex flex-col"
-          data-testid="dex-swap-card"
-        >
-          <div className="flex items-center justify-between mb-5">
-            <div className="text-[10px] font-mono uppercase tracking-[0.3em] text-zinc-400">
-              Sovereign Swap
-            </div>
-            <div className="text-[9px] font-mono uppercase tracking-widest text-zinc-600">
-              Preview · executes in DEX console
-            </div>
-          </div>
-
-          {/* You Pay */}
-          <div className="rounded-xl border border-zinc-800 bg-black/70 p-4 mb-2">
-            <div className="text-[10px] font-mono uppercase tracking-widest text-zinc-500 mb-2">
-              You Pay
-            </div>
-            <div className="flex items-center gap-3">
-              <input
-                type="text"
-                value={payAmount}
-                onChange={(e) => setPayAmount(e.target.value)}
-                className="flex-1 bg-transparent outline-none text-3xl font-display font-black text-white tracking-tight placeholder-zinc-600"
-                placeholder="0.0"
-                inputMode="decimal"
-                data-testid="dex-pay-input"
-              />
-              <div className="inline-flex items-center gap-2 px-3 h-10 rounded-full bg-[#F5C518] text-black text-xs font-mono uppercase tracking-widest font-black">
-                SZN
+        {/* RIGHT — Swap card + secondary Shugify music tile */}
+        <div className="flex flex-col gap-4">
+          <div
+            className="relative rounded-2xl border border-zinc-800 bg-zinc-950/80 backdrop-blur p-6 sm:p-7 flex flex-col flex-1"
+            data-testid="dex-swap-card"
+          >
+            <div className="flex items-center justify-between mb-5">
+              <div className="text-[10px] font-mono uppercase tracking-[0.3em] text-zinc-400">
+                Sovereign Swap
+              </div>
+              <div className="text-[9px] font-mono uppercase tracking-widest text-zinc-600">
+                Preview · executes in DEX console
               </div>
             </div>
-          </div>
 
-          {/* Swap arrow */}
-          <div className="flex justify-center -my-2 relative z-10">
-            <button
-              onClick={() => setPickerOpen((o) => !o)}
-              className="w-9 h-9 rounded-full bg-zinc-900 border border-zinc-700 flex items-center justify-center text-zinc-300 hover:text-[#F5C518] hover:border-[#F5C518] transition-colors"
-              title="Swap direction"
-              data-testid="dex-swap-direction"
-            >
-              <ArrowDownUp size={14} />
-            </button>
-          </div>
-
-          {/* You Receive */}
-          <div className="rounded-xl border border-zinc-800 bg-black/70 p-4 mb-4">
-            <div className="text-[10px] font-mono uppercase tracking-widest text-zinc-500 mb-2">
-              You Receive · {asset.label}
-            </div>
-            <div className="flex items-center gap-3">
-              <div
-                className="flex-1 text-3xl font-display font-black tracking-tight"
-                style={{ color: asset.color }}
-                data-testid="dex-receive-amount"
-              >
-                {quote ? quote.toFixed(2) : "0.00"}
+            {/* You Pay */}
+            <div className="rounded-xl border border-zinc-800 bg-black/70 p-4 mb-2">
+              <div className="text-[10px] font-mono uppercase tracking-widest text-zinc-500 mb-2">
+                You Pay
               </div>
+              <div className="flex items-center gap-3">
+                <input
+                  type="text"
+                  value={payAmount}
+                  onChange={(e) => setPayAmount(e.target.value)}
+                  className="flex-1 bg-transparent outline-none text-3xl font-display font-black text-white tracking-tight placeholder-zinc-600"
+                  placeholder="0.0"
+                  inputMode="decimal"
+                  data-testid="dex-pay-input"
+                />
+                <div className="inline-flex items-center gap-2 px-3 h-10 rounded-full bg-[#F5C518] text-black text-xs font-mono uppercase tracking-widest font-black">
+                  SZN
+                </div>
+              </div>
+            </div>
+
+            {/* Swap arrow */}
+            <div className="flex justify-center -my-2 relative z-10">
               <button
                 onClick={() => setPickerOpen((o) => !o)}
-                className="inline-flex items-center gap-2 px-3 h-10 rounded-full border text-xs font-mono uppercase tracking-widest font-bold"
-                style={{
-                  borderColor: `${asset.color}66`,
-                  backgroundColor: `${asset.color}15`,
-                  color: asset.color,
-                }}
-                data-testid="dex-asset-picker-toggle"
+                className="w-9 h-9 rounded-full bg-zinc-900 border border-zinc-700 flex items-center justify-center text-zinc-300 hover:text-[#F5C518] hover:border-[#F5C518] transition-colors"
+                title="Swap direction"
+                data-testid="dex-swap-direction"
               >
-                RWA <ChevronDown size={12} />
+                <ArrowDownUp size={14} />
               </button>
             </div>
-            {pickerOpen && (
-              <div
-                className="mt-3 rounded-lg border border-zinc-800 bg-black overflow-hidden"
-                data-testid="dex-asset-picker"
-              >
-                {RWA_ASSETS.map((a) => (
-                  <button
-                    key={a.id}
-                    onClick={() => {
-                      setAsset(a);
-                      setPickerOpen(false);
-                    }}
-                    className={`w-full text-left px-3 py-2.5 hover:bg-zinc-900/60 flex items-center gap-3 ${
-                      asset.id === a.id ? "bg-zinc-900/40" : ""
-                    }`}
-                    data-testid={`dex-asset-${a.id}`}
-                  >
-                    <span
-                      className="inline-block w-2 h-2 rounded-full flex-shrink-0"
-                      style={{ backgroundColor: a.color }}
-                    />
-                    <div className="flex-1 min-w-0">
-                      <div className="text-sm font-bold text-white truncate">{a.label}</div>
-                      <div className="text-[10px] font-mono uppercase tracking-widest text-zinc-500 truncate">
-                        {a.sub}
-                      </div>
-                    </div>
-                    <span className="text-[9px] font-mono uppercase tracking-widest text-zinc-600">
-                      {a.chain}
-                    </span>
-                  </button>
-                ))}
+
+            {/* You Receive */}
+            <div className="rounded-xl border border-zinc-800 bg-black/70 p-4 mb-4">
+              <div className="text-[10px] font-mono uppercase tracking-widest text-zinc-500 mb-2">
+                You Receive · {asset.label}
               </div>
-            )}
+              <div className="flex items-center gap-3">
+                <div
+                  className="flex-1 text-3xl font-display font-black tracking-tight"
+                  style={{ color: asset.color }}
+                  data-testid="dex-receive-amount"
+                >
+                  {quote ? quote.toFixed(2) : "0.00"}
+                </div>
+                <button
+                  onClick={() => setPickerOpen((o) => !o)}
+                  className="inline-flex items-center gap-2 px-3 h-10 rounded-full border text-xs font-mono uppercase tracking-widest font-bold"
+                  style={{
+                    borderColor: `${asset.color}66`,
+                    backgroundColor: `${asset.color}15`,
+                    color: asset.color,
+                  }}
+                  data-testid="dex-asset-picker-toggle"
+                >
+                  RWA <ChevronDown size={12} />
+                </button>
+              </div>
+              {pickerOpen && (
+                <div
+                  className="mt-3 rounded-lg border border-zinc-800 bg-black overflow-hidden"
+                  data-testid="dex-asset-picker"
+                >
+                  {RWA_ASSETS.map((a) => (
+                    <button
+                      key={a.id}
+                      onClick={() => {
+                        setAsset(a);
+                        setPickerOpen(false);
+                      }}
+                      className={`w-full text-left px-3 py-2.5 hover:bg-zinc-900/60 flex items-center gap-3 ${
+                        asset.id === a.id ? "bg-zinc-900/40" : ""
+                      }`}
+                      data-testid={`dex-asset-${a.id}`}
+                    >
+                      <span
+                        className="inline-block w-2 h-2 rounded-full flex-shrink-0"
+                        style={{ backgroundColor: a.color }}
+                      />
+                      <div className="flex-1 min-w-0">
+                        <div className="text-sm font-bold text-white truncate">{a.label}</div>
+                        <div className="text-[10px] font-mono uppercase tracking-widest text-zinc-500 truncate">
+                          {a.sub}
+                        </div>
+                      </div>
+                      <span className="text-[9px] font-mono uppercase tracking-widest text-zinc-600">
+                        {a.chain}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Quote line + CTA */}
+            <div className="mt-auto">
+              <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-widest text-zinc-500 mb-3">
+                <span>Indicative rate</span>
+                <span className="text-zinc-300">
+                  1 SZN ≈ 0.85 {asset.label.split(" ")[0]}
+                </span>
+              </div>
+              <Link
+                to="/effect-protocol"
+                className="block w-full h-12 rounded-full bg-[#F5C518] text-black text-sm font-mono uppercase tracking-widest font-black inline-flex items-center justify-center gap-2 hover:bg-[#FFD83D] transition-colors"
+                data-testid="dex-execute-cta"
+              >
+                <Zap size={14} />
+                Execute in DEX Console
+              </Link>
+              <div className="mt-2 text-[9px] font-mono uppercase tracking-widest text-zinc-600 text-center">
+                Settlement rail lives in Effect Protocol · Ghost Node mirrors here
+              </div>
+            </div>
           </div>
 
-          {/* Quote line + CTA */}
-          <div className="mt-auto">
-            <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-widest text-zinc-500 mb-3">
-              <span>Indicative rate</span>
-              <span className="text-zinc-300">
-                1 SZN ≈ 0.85 {asset.label.split(" ")[0]}
-              </span>
+          {/* Secondary — Shugify music tile (demoted from primary hero) */}
+          <Link
+            to="/music"
+            id="shugify-secondary"
+            className="group relative overflow-hidden rounded-2xl border border-[#22D3EE]/25 bg-gradient-to-br from-[#0A1820] via-black to-[#0A0A0A] p-5 hover:border-[#22D3EE]/60 transition-colors"
+            data-testid="shugify-secondary-tile"
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-[#22D3EE]/15 border border-[#22D3EE]/40 grid place-items-center text-[#22D3EE]">
+                  <Music size={16} />
+                </div>
+                <div>
+                  <div className="text-[9px] font-mono uppercase tracking-[0.3em] text-[#22D3EE] font-bold">
+                    Secondary · Shugify
+                  </div>
+                  <div className="font-display font-black text-lg text-white tracking-tight">
+                    The Music is still in the basket.
+                  </div>
+                </div>
+              </div>
+              <ExternalLink size={16} className="text-zinc-500 group-hover:text-[#22D3EE] transition-colors" />
             </div>
-            <Link
-              to="/effect-protocol"
-              className="block w-full h-12 rounded-full bg-[#F5C518] text-black text-sm font-mono uppercase tracking-widest font-black inline-flex items-center justify-center gap-2 hover:bg-[#FFD83D] transition-colors"
-              data-testid="dex-execute-cta"
+            <div className="mt-3 text-[11px] text-zinc-400 leading-snug">
+              36 masters · royalties tokenised as <span className="text-[#22D3EE]">Shugify Masters</span> in the RWA basket above.
+              Swap into it. Stream it. Earn on it.
+            </div>
+          </Link>
+        </div>
+      </div>
+
+      {/* WALLET PICKER MODAL */}
+      {walletOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm grid place-items-center px-4"
+          onClick={() => setWalletOpen(false)}
+          data-testid="wallet-picker-modal"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-md rounded-2xl border border-[#F5C518]/30 bg-zinc-950 p-6 sm:p-7"
+          >
+            <button
+              onClick={() => setWalletOpen(false)}
+              className="absolute top-4 right-4 w-8 h-8 rounded-full bg-zinc-900 border border-zinc-800 grid place-items-center text-zinc-400 hover:text-white"
+              data-testid="wallet-picker-close"
+              aria-label="Close"
             >
-              <Zap size={14} />
-              Execute in DEX Console
-            </Link>
-            <div className="mt-2 text-[9px] font-mono uppercase tracking-widest text-zinc-600 text-center">
-              Settlement rail lives in Effect Protocol · Ghost Node mirrors here
+              <X size={14} />
+            </button>
+            <div className="text-[10px] font-mono uppercase tracking-[0.3em] text-[#F5C518] font-bold mb-1">
+              Connect Wallet · Preview
+            </div>
+            <div className="font-display font-black text-2xl text-white tracking-tight">
+              Swap Coins First.
+            </div>
+            <p className="mt-2 text-[12px] text-zinc-400 leading-relaxed">
+              Pick a wallet to preview the rail. Full custody connect lives in
+              the Effect Protocol DEX Console — this is a soft handshake.
+            </p>
+
+            <div className="mt-5 space-y-2">
+              {WALLET_OPTIONS.map((w) => {
+                const isConnecting = connecting === w.id;
+                const isConnected  = connected === w.id;
+                return (
+                  <button
+                    key={w.id}
+                    onClick={() => fakeConnect(w.id)}
+                    disabled={!!connecting}
+                    className="w-full text-left px-4 py-3 rounded-xl border border-zinc-800 bg-black hover:border-[#F5C518]/50 transition-colors flex items-center gap-3 disabled:opacity-60"
+                    data-testid={`wallet-option-${w.id}`}
+                    style={isConnected ? { borderColor: `${w.color}80`, backgroundColor: `${w.color}10` } : {}}
+                  >
+                    <span
+                      className="inline-block w-3 h-3 rounded-full flex-shrink-0"
+                      style={{ backgroundColor: w.color }}
+                    />
+                    <div className="flex-1 min-w-0">
+                      <div className="text-sm font-bold text-white">{w.label}</div>
+                      <div className="text-[10px] font-mono uppercase tracking-widest text-zinc-500">
+                        {w.note}
+                      </div>
+                    </div>
+                    {isConnecting && (
+                      <span className="text-[10px] font-mono uppercase tracking-widest text-[#F5C518] animate-pulse">
+                        Handshake…
+                      </span>
+                    )}
+                    {isConnected && (
+                      <span className="inline-flex items-center gap-1 text-[10px] font-mono uppercase tracking-widest" style={{ color: w.color }}>
+                        <Check size={12} /> Connected
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="mt-5 text-[10px] font-mono uppercase tracking-widest text-zinc-600 leading-relaxed border-t border-zinc-900 pt-4">
+              <Lock size={10} className="inline mr-1" />
+              Non-custodial · Keys never leave your device · Real settlement at{" "}
+              <Link to="/effect-protocol" className="text-[#F5C518] hover:underline" data-testid="wallet-modal-effect-link">
+                /effect-protocol
+              </Link>
             </div>
           </div>
         </div>
-      </div>
+      )}
     </section>
   );
 }

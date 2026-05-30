@@ -1,5 +1,16 @@
 # FLIXX ENGINE · The Hustler Haberdashery — PRD
 
+
+## 2026-05-30 — Hero pivot: "Swap Coins First"
+- Rewrote `SznRwaDexHero.jsx`:
+  - Headline: "SWAP COINS FIRST. Then stream. Then shop."
+  - Added 3 artifact tiles (POSSIBLE/IMPOSSIBLE · HUSTLER HABERDASHERY · THE BRIDGE) using existing covers as placeholders (TODO comment for founder to swap in real artwork).
+  - Added **Connect Wallet** primary CTA → opens `wallet-picker-modal` (Rainbow/WalletConnect/Coinbase/MetaMask preview). Soft handshake only; real rail funnels to `/effect-protocol`.
+  - Added secondary **Shugify music tile** (`shugify-secondary-tile`) — music demoted from #1 to companion slot.
+- Demoted `hero-featured` block on Landing: H1 96px → 60px, min-height 85vh → 55vh.
+- Fixed `routers/wise.py` `wise_activities` crash (str vs dict on `title`/`subtitle`).
+- Verified `EMERGENT_LLM_KEY` round-trip (Claude `PONG` test).
+
 ## Original Problem Statement
 Build a private sovereign media empire platform featuring a Netflix-style
 dashboard, Watch-to-Earn (W2E) SZNX tokenomics, Shopify e-commerce integration,
