@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowDownUp, Zap, ExternalLink, Activity, Lock, ChevronDown,
-  Wallet, Music, X, Check
+  Anchor, Music
 } from "lucide-react";
 import { api } from "@/lib/api";
 
@@ -10,15 +10,14 @@ import { api } from "@/lib/api";
  * <SznRwaDexHero /> — "SWAP COINS FIRST" hero.
  *
  * Strategic pivot (per founder): lead the empire with the swap, not music.
- * Music is preserved as a secondary tile (Shugify). Three artifact slots
- * (POSSIBLE / IMPOSSIBLE · HUSTLER LOGO · BRIDGE) sit above the swap card —
- * placeholders use existing public covers until the founder uploads the
- * production artwork.
+ * The pool is LIVE on VVS Finance (Cronos mainnet, SZNX/WCRO, block
+ * 67,565,595). All CTAs funnel users to /admirals-bridge — the dashboard
+ * that surfaces the full sovereign registry + the VVS buy deep-link.
+ * No MetaMask, no in-page wallet picker — the founder's rail is VVS.
  *
- * Wallet connect is intentionally a visual preview here (Rainbow /
- * WalletConnect v2 live in the mobile pod / Effect Protocol console).
- * Clicking "Connect Wallet" opens an inline picker that funnels users to
- * /effect-protocol for the real rail. Wire-up later, per founder direction.
+ * Three artifact tiles (POSSIBLE / IMPOSSIBLE · HUSTLER · BRIDGE) show
+ * the founder-uploaded keyframes. Shugify is preserved as a secondary
+ * tile (latest album drops).
  */
 
 const RWA_ASSETS = [
@@ -68,13 +67,6 @@ const SHUG_DROPS = [
   },
 ];
 
-const WALLET_OPTIONS = [
-  { id: "rainbow",       label: "Rainbow",         note: "WalletConnect v2 · mobile",  color: "#FF4F77" },
-  { id: "walletconnect", label: "WalletConnect",   note: "QR · any mobile wallet",     color: "#3B99FC" },
-  { id: "coinbase",      label: "Coinbase Wallet", note: "Base L2 native",             color: "#0052FF" },
-  { id: "metamask",      label: "MetaMask",        note: "EVM · browser extension",    color: "#F6851B" },
-];
-
 function formatTvl(n) {
   if (!n || n <= 0) return "—";
   if (n >= 1e9) return `$${(n / 1e9).toFixed(2)}B`;
@@ -88,9 +80,6 @@ export default function SznRwaDexHero() {
   const [payAmount, setPayAmount] = useState("1000");
   const [asset, setAsset] = useState(RWA_ASSETS[0]);
   const [pickerOpen, setPickerOpen] = useState(false);
-  const [walletOpen, setWalletOpen] = useState(false);
-  const [connecting, setConnecting] = useState(null); // wallet id mid-spinner
-  const [connected, setConnected] = useState(null);    // wallet id post-confirm (cosmetic)
 
   useEffect(() => {
     let alive = true;
@@ -117,14 +106,6 @@ export default function SznRwaDexHero() {
 
   const numericPay = Number(payAmount.replace(/[^0-9.]/g, "")) || 0;
   const quote = numericPay * 0.85;
-
-  function fakeConnect(wid) {
-    setConnecting(wid);
-    setTimeout(() => {
-      setConnecting(null);
-      setConnected(wid);
-    }, 1100);
-  }
 
   return (
     <section
@@ -264,25 +245,20 @@ export default function SznRwaDexHero() {
                 className="inline-flex items-center gap-2 h-12 px-6 rounded-full bg-[#F5C518] text-black text-sm font-mono uppercase tracking-widest font-black hover:bg-[#FFD83D] transition-colors shadow-[0_0_40px_-8px_rgba(245,197,24,0.8)]"
                 data-testid="admirals-bridge-cta"
               >
-                <Wallet size={14} />
-                ⚓ Admiral's Bridge · Swap CRO → SZN
+                <Anchor size={14} />
+                ⚓ Admiral's Bridge · Buy SZNX
               </Link>
-              <button
-                onClick={() => setWalletOpen(true)}
+              <a
+                href="https://dexscreener.com/cronos/0xe2461b2Fd7a97c3947FE395Ebf2483Cf8B0027AF"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 h-12 px-6 rounded-full border border-[#F5C518]/60 text-[#F5C518] text-sm font-mono uppercase tracking-widest hover:bg-[#F5C518]/10 transition-colors"
-                data-testid="connect-wallet-cta"
-              >
-                <Wallet size={14} />
-                {connected ? `Wallet · ${connected}` : "Wallet Picker"}
-              </button>
-              <Link
-                to="/effect-protocol"
-                className="inline-flex items-center gap-2 h-12 px-6 rounded-full border border-zinc-700 text-zinc-200 text-sm font-mono uppercase tracking-widest hover:border-[#F5C518] hover:text-[#F5C518] transition-colors"
-                data-testid="dex-launch-cta"
+                data-testid="dex-chart-cta"
               >
                 <Activity size={14} />
-                DEX Console
-              </Link>
+                View Live Chart
+                <ExternalLink size={12} />
+              </a>
               <a
                 href="#shugify-secondary"
                 className="inline-flex items-center gap-2 h-12 px-6 rounded-full border border-zinc-700 text-zinc-200 text-sm font-mono uppercase tracking-widest hover:border-[#22D3EE] hover:text-[#22D3EE] transition-colors"
@@ -296,7 +272,7 @@ export default function SznRwaDexHero() {
 
             <div className="mt-5 inline-flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-zinc-600">
               <Lock size={10} />
-              Non-custodial · Wallets via Rainbow / WalletConnect v2 · settlement in DEX console
+              Pool LIVE on Cronos · block 67,565,595 · pair SZNX/WCRO · censorship-resistant
             </div>
           </div>
         </div>
@@ -485,85 +461,6 @@ export default function SznRwaDexHero() {
           </Link>
         </div>
       </div>
-
-      {/* WALLET PICKER MODAL */}
-      {walletOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm grid place-items-center px-4"
-          onClick={() => setWalletOpen(false)}
-          data-testid="wallet-picker-modal"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-md rounded-2xl border border-[#F5C518]/30 bg-zinc-950 p-6 sm:p-7"
-          >
-            <button
-              onClick={() => setWalletOpen(false)}
-              className="absolute top-4 right-4 w-8 h-8 rounded-full bg-zinc-900 border border-zinc-800 grid place-items-center text-zinc-400 hover:text-white"
-              data-testid="wallet-picker-close"
-              aria-label="Close"
-            >
-              <X size={14} />
-            </button>
-            <div className="text-[10px] font-mono uppercase tracking-[0.3em] text-[#F5C518] font-bold mb-1">
-              Connect Wallet · Preview
-            </div>
-            <div className="font-display font-black text-2xl text-white tracking-tight">
-              Swap Coins First.
-            </div>
-            <p className="mt-2 text-[12px] text-zinc-400 leading-relaxed">
-              Pick a wallet to preview the rail. Full custody connect lives in
-              the Effect Protocol DEX Console — this is a soft handshake.
-            </p>
-
-            <div className="mt-5 space-y-2">
-              {WALLET_OPTIONS.map((w) => {
-                const isConnecting = connecting === w.id;
-                const isConnected  = connected === w.id;
-                return (
-                  <button
-                    key={w.id}
-                    onClick={() => fakeConnect(w.id)}
-                    disabled={!!connecting}
-                    className="w-full text-left px-4 py-3 rounded-xl border border-zinc-800 bg-black hover:border-[#F5C518]/50 transition-colors flex items-center gap-3 disabled:opacity-60"
-                    data-testid={`wallet-option-${w.id}`}
-                    style={isConnected ? { borderColor: `${w.color}80`, backgroundColor: `${w.color}10` } : {}}
-                  >
-                    <span
-                      className="inline-block w-3 h-3 rounded-full flex-shrink-0"
-                      style={{ backgroundColor: w.color }}
-                    />
-                    <div className="flex-1 min-w-0">
-                      <div className="text-sm font-bold text-white">{w.label}</div>
-                      <div className="text-[10px] font-mono uppercase tracking-widest text-zinc-500">
-                        {w.note}
-                      </div>
-                    </div>
-                    {isConnecting && (
-                      <span className="text-[10px] font-mono uppercase tracking-widest text-[#F5C518] animate-pulse">
-                        Handshake…
-                      </span>
-                    )}
-                    {isConnected && (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-mono uppercase tracking-widest" style={{ color: w.color }}>
-                        <Check size={12} /> Connected
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="mt-5 text-[10px] font-mono uppercase tracking-widest text-zinc-600 leading-relaxed border-t border-zinc-900 pt-4">
-              <Lock size={10} className="inline mr-1" />
-              Non-custodial · Keys never leave your device · Real settlement at{" "}
-              <Link to="/admirals-bridge" className="text-[#F5C518] hover:underline" data-testid="wallet-modal-effect-link">
-                /admirals-bridge
-              </Link>
-            </div>
-          </div>
-        </div>
-      )}
     </section>
   );
 }

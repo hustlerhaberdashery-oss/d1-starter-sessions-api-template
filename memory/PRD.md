@@ -1,6 +1,31 @@
 # FLIXX ENGINE · The Hustler Haberdashery — PRD
 
 
+## 2026-05-30 — Bridge rebuilt as VVS Finance verification dashboard (NO MetaMask)
+
+- Founder confirmed: no MetaMask. SZNX/WCRO pool is **already live on Cronos mainnet** (block 67,565,595) via VVS Finance.
+- Rewrote `/admirals-bridge`:
+  - Removed all `window.ethereum` / `eth_sendTransaction` code.
+  - New REAL contract registry (Cronos mainnet):
+    - SZNX Token: `0x1d6C0448F3d9fE9B070eE9bfF3Ee0eebbfADEFF7`
+    - SZNRegistry: `0x794835e7ae213dfE0Dd538F052a6920ab1Ecafa5`
+    - SZNPool (SZNX/WCRO): `0xe2461b2Fd7a97c3947FE395Ebf2483Cf8B0027AF`
+    - SZNRouter: `0x16c6727775f759020106d361aFa26691b607b452`
+    - SZNEternityLock (until 2126): `0xc780ad42D79561291Df0010217c1c3D5713a957B`
+    - Treasury Mainnet: `0xA8eE7348E0A3067f0959845EC52486641477f26d`
+    - Treasury zkEVM: `0x572C4D4297Ba92Ec511123a635A7E720957c5DD8`
+  - Genesis TX: `0x8b3db708…6a5f7` · Genesis block 67,565,595
+  - Primary CTA → **VVS Finance swap deep-link** with `exactAmount` populated by tier selection (5/10/15 WCRO).
+  - Live pool stats poll DexScreener API every 45s (price USD/WCRO, liquidity, 24h vol, 24h Δ).
+  - Three verification CTAs: Cronoscan, DexScreener, GeckoTerminal.
+  - EternityLock seal card with Cronoscan verification link.
+  - Copy-to-clipboard on every address.
+  - U.C.C. 1-308 + ASCAP (W:840182557 / P:610266095) + WISE 4885 surfaced as anchors.
+- Updated `SznRwaDexHero.jsx`:
+  - Ripped out wallet-picker modal and "Connect Wallet" button (MetaMask was the rail; we don't use MetaMask).
+  - Hero CTAs now: "⚓ Admiral's Bridge · Buy SZNX" (primary) + "View Live Chart" (external DexScreener) + "Music" (anchor).
+  - Subtext: "Pool LIVE on Cronos · block 67,565,595 · pair SZNX/WCRO · censorship-resistant".
+
 ## 2026-05-30 — Real Cronos config + real founder artifacts wired
 
 - **AdmiralsBridge.jsx** — drill-mode banner now clears. Live addresses:
