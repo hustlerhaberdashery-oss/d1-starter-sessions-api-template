@@ -46,6 +46,7 @@ const Passages = lazy(() => import("@/pages/Passages"));
 const HerculesOS = lazy(() => import("@/pages/HerculesOS"));
 const Broadcast = lazy(() => import("@/pages/Broadcast"));
 const AdmiralsBridge = lazy(() => import("@/pages/AdmiralsBridge"));
+const Web6 = lazy(() => import("@/pages/Web6"));
 
 function RouteFallback() {
   return (
@@ -107,6 +108,8 @@ export default function App() {
               <Route path="/broadcast" element={<Broadcast />} />
               <Route path="/admirals-bridge" element={<AdmiralsBridge />} />
               <Route path="/bridge" element={<AdmiralsBridge />} />
+              <Route path="/web6" element={<Web6 />} />
+              <Route path="/investors" element={<Web6 />} />
             </Routes>
           </Suspense>
           <SznxRadioPlayer />

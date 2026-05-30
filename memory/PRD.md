@@ -1,6 +1,19 @@
 # FLIXX ENGINE · The Hustler Haberdashery — PRD
 
 
+## 2026-05-30 — `/web6` investor sheet shipped
+
+- New route `/web6` (alias `/investors`) — single share-link for fundraising / VC outreach.
+- Sections (all data-testid-ed for testing/automation):
+  1. **Hero manifest**: "We are not a streaming app. We are infrastructure with a treasury." + 4 hard-number metrics (1B SZNX · block 67.5M · LP lock 2126 · W2E cap 21M).
+  2. **Sovereign Stack matrix** (L-1 → L7 · engineering vs corporate illusion).
+  3. **9 System Functions** as tabbed deep-dive cards: Glass House · Now Streaming · DFX · Muur Admiral's Bridge · Ultron Prime Seat 11 · Sovereign Vigil · 3885 Conduit · Decree War Room · Anorak Protocol. Verbatim from founder's enterprise prose.
+  4. **On-chain proofs**: full Cronos registry (SZNX, Pool, Router, Registry, EternityLock, Treasury) with copy-to-clipboard + Cronoscan/DexScreener/GeckoTerminal/EternityLock external verifier links.
+  5. **Binge TV Awards · Backstage Promo Reel** — pulls the 3 SUZERAIN_VAULT entries from `backend/server.py` (Cam 4 Backstage, Cam 4 Exit Sprinter, Cam 13 Raw Roll). Auto-playing video player with 1/2/3 picker buttons.
+  6. **Anchors card row**: BTC L1 (BRC-20 a085ddac…ef223 / block 944,418), ASCAP (W:840182557 / P:610266095 / 164 works), UCC 1-308 + W.A. Brown Trust + Wise 4885.
+  7. **Fundraising CTA**: "$100K USDT seeds the pool deeper. 1B SZNX already minted. One command opens institutional depth." → Bridge link + `mailto:hustlerhaberdashery@gmail.com` for Suzerain contact.
+- Lazy-loaded route registered in `App.js`.
+
 ## 2026-05-30 — Hero rewrite: VC-grade Sovereign Stack manifest (consumer phrasing killed)
 
 - Founder verdict on prior hero: "stupid… Web3 scrapers, not shoppers… want VCs to pay attention." Reset accordingly.
