@@ -21,13 +21,18 @@ import { Link } from "react-router-dom";
  */
 
 // ── CONFIG ──────────────────────────────────────────────────────────────────
-const CRONOS_CHAIN_ID = "0x19"; // 25 in hex
+const CRONOS_CHAIN_ID = "0x19"; // 25 — Cronos Mainnet EVM
 const CRONOS_RPC      = "https://evm.cronos.org";
 const CRONOS_NAME     = "Cronos";
 const CRONOS_SYMBOL   = "CRO";
 const CRONOS_EXPLORER = "https://cronoscan.com";
-const SZN_TOKEN_ADDR  = "PASTE_SZN_CONTRACT_ADDRESS_HERE"; // TODO(founder)
-const TREASURY_WALLET = "5AW1ruQwBCfJ8zR5JVk1PH1ZSYZQTzMMsKaeKYW8wbwc"; // TODO(founder): replace with 0x… Cronos address
+// SZN ERC-20 contract (founder-provided · settles on Cronos)
+const SZN_TOKEN_ADDR  = "0x53082F1083c0Ce7a5e313098A52917bC54737d97";
+// Founder treasury wallets:
+//   · Cronos Mainnet EVM  → primary swap destination
+//   · Cronos zkEVM        → kept as alternate route (chain id 388 / 0x184)
+const TREASURY_WALLET       = "0xA8eE7348E0A3067f0959845EC52486641477f26d";
+const TREASURY_WALLET_ZKEVM = "0x572C4D4297Ba92Ec511123a635A7E720957c5DD8";
 const SZN_RATE        = 10; // 1 CRO = 10 SZN
 const GHOST_NODE      = "https://szn-ghost-node.suzerainworkersdev.workers.dev";
 
@@ -222,7 +227,7 @@ export default function AdmiralsBridge() {
   }, [hasMM, refreshBalances]);
 
   const treasuryWarn = !isEvmAddress(TREASURY_WALLET);
-  const tokenWarn    = !SZN_TOKEN_ADDR.startsWith("0x");
+  const tokenWarn    = !isEvmAddress(SZN_TOKEN_ADDR);
 
   return (
     <div
@@ -437,13 +442,31 @@ export default function AdmiralsBridge() {
         {/* ── TREASURY INFO ── */}
         <div className="bg-[#12121a] border border-[#2a2a3a] rounded-xl p-6">
           <div className="text-[11px] tracking-[0.25em] text-[#666680] mb-4 uppercase">⬡ SOVEREIGN TREASURY</div>
-          <div className="text-[11px] text-[#666680] mb-2">TREASURY WALLET</div>
+
+          <div className="text-[10px] text-[#666680] mb-1 tracking-widest">TREASURY · CRONOS MAINNET</div>
           <div
-            className="text-[11px] text-[#c9a84c] break-all leading-relaxed"
+            className="text-[11px] text-[#c9a84c] break-all leading-relaxed mb-3"
             data-testid="bridge-treasury-addr"
           >
             {TREASURY_WALLET}
           </div>
+
+          <div className="text-[10px] text-[#666680] mb-1 tracking-widest">TREASURY · CRONOS zkEVM</div>
+          <div
+            className="text-[11px] text-[#c9a84c] break-all leading-relaxed mb-3"
+            data-testid="bridge-treasury-zkevm"
+          >
+            {TREASURY_WALLET_ZKEVM}
+          </div>
+
+          <div className="text-[10px] text-[#666680] mb-1 tracking-widest">SZN ERC-20 CONTRACT</div>
+          <div
+            className="text-[11px] text-[#c9a84c] break-all leading-relaxed"
+            data-testid="bridge-szn-contract"
+          >
+            {SZN_TOKEN_ADDR}
+          </div>
+
           <div className="h-px bg-[#2a2a3a] my-3.5" />
           <Row label="TOKEN">
             <span className="text-[11px] text-[#c9a84c] font-bold">SZN — Certificate of Beneficial Interest</span>

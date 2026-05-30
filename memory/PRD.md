@@ -1,6 +1,19 @@
 # FLIXX ENGINE · The Hustler Haberdashery — PRD
 
 
+## 2026-05-30 — Real Cronos config + real founder artifacts wired
+
+- **AdmiralsBridge.jsx** — drill-mode banner now clears. Live addresses:
+  - `TREASURY_WALLET` (Cronos Mainnet): `0xA8eE7348E0A3067f0959845EC52486641477f26d`
+  - `TREASURY_WALLET_ZKEVM` (Cronos zkEVM): `0x572C4D4297Ba92Ec511123a635A7E720957c5DD8`
+  - `SZN_TOKEN_ADDR`: `0x53082F1083c0Ce7a5e313098A52917bC54737d97`
+  - Treasury panel now exposes all three with dedicated testids (`bridge-treasury-addr`, `bridge-treasury-zkevm`, `bridge-szn-contract`).
+- **SznRwaDexHero.jsx** — placeholder artifacts swapped for real uploads:
+  - POSSIBLE / IMPOSSIBLE → Cerebro + The 18 (gold polyhedra cluster, "18 voices, one signal")
+  - HUSTLER HABERDASHERY → FLIXX 2674 Inner/Outer Ring map
+  - THE BRIDGE → Soundwave · The Broadcaster (Frequency 2674 cassette)
+- **Shugify secondary tile** — now displays SZN 106 Digital Bailiwick + SZN 105 War Chest album covers with `shug-drop-*` testids.
+
 ## 2026-05-30 — Admiral's Bridge ported as real swap route
 
 - New route `/admirals-bridge` (alias `/bridge`) — faithful React port of the founder's HTML/JS spec:

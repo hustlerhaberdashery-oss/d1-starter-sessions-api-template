@@ -29,32 +29,42 @@ const RWA_ASSETS = [
   { id: "btv_awards",      label: "Binge TV Awards Stream", sub: "Live ad-revenue share", chain: "Internal", color: "#EF4444" },
 ];
 
-// TODO(founder): swap these three placeholders with the uploaded artifacts
-//   1. POSSIBLE / IMPOSSIBLE keyframe
-//   2. Hustler Haberdashery logo
-//   3. Bridge HTML screenshot
-// Placeholders chosen from /public/assets covers already deployed.
+// Hero artifact tiles — real uploads from founder (2026-05-30).
 const HERO_ARTIFACTS = [
   {
     id: "possible_impossible",
     title: "POSSIBLE / IMPOSSIBLE",
-    sub: "Sovereign keyframe · Genesis Block",
-    img: "/assets/survive-the-summer-cover.jpg",
+    sub: "CEREBRO + THE 18 · 18 voices, one signal",
+    img: "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/v0wdrvaw_image%20%2816%29.jpg",
     accent: "#F5C518",
   },
   {
     id: "hustler_logo",
     title: "HUSTLER HABERDASHERY",
-    sub: "Mark of the empire · est. 2674",
-    img: "/assets/brong-ahafo-badness-cover.jpg",
+    sub: "FLIXX 2674 · Inner Ring × Outer Ring map",
+    img: "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/ttsf08vs_image%20%2814%29.jpg",
     accent: "#22C55E",
   },
   {
     id: "bridge",
     title: "THE BRIDGE",
-    sub: "Web Pod ↔ Mobile Pod · live route",
-    img: "/assets/survive-the-summer-cover.jpg",
-    accent: "#29ABE2",
+    sub: "SOUNDWAVE · Broadcaster @ Frequency 2674",
+    img: "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/j3vftls3_image%20%2815%29.jpg",
+    accent: "#A855F7",
+  },
+];
+
+// Latest Shug album drops — surfaced in the secondary music tile.
+const SHUG_DROPS = [
+  {
+    id: "szn_106_digital_bailiwick",
+    title: "SZN 106 · Digital Bailiwick",
+    img: "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/r33za48w_SHUG%20SZN%20106%20DIGITALBAILLICA.jpeg",
+  },
+  {
+    id: "szn_105_war_chest",
+    title: "SZN 105 · War Chest",
+    img: "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/td7wc9a9_SHUG%20SZN%20105%20WAR%20CHEST.jpeg",
   },
 ];
 
@@ -423,31 +433,53 @@ export default function SznRwaDexHero() {
             </div>
           </div>
 
-          {/* Secondary — Shugify music tile (demoted from primary hero) */}
+          {/* Secondary — Shugify music tile w/ latest drops (demoted from primary hero) */}
           <Link
             to="/music"
             id="shugify-secondary"
             className="group relative overflow-hidden rounded-2xl border border-[#22D3EE]/25 bg-gradient-to-br from-[#0A1820] via-black to-[#0A0A0A] p-5 hover:border-[#22D3EE]/60 transition-colors"
             data-testid="shugify-secondary-tile"
           >
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full bg-[#22D3EE]/15 border border-[#22D3EE]/40 grid place-items-center text-[#22D3EE]">
                   <Music size={16} />
                 </div>
                 <div>
                   <div className="text-[9px] font-mono uppercase tracking-[0.3em] text-[#22D3EE] font-bold">
-                    Secondary · Shugify
+                    Secondary · Shugify · Latest Drops
                   </div>
                   <div className="font-display font-black text-lg text-white tracking-tight">
-                    The Music is still in the basket.
+                    The music is still in the basket.
                   </div>
                 </div>
               </div>
               <ExternalLink size={16} className="text-zinc-500 group-hover:text-[#22D3EE] transition-colors" />
             </div>
-            <div className="mt-3 text-[11px] text-zinc-400 leading-snug">
-              36 masters · royalties tokenised as <span className="text-[#22D3EE]">Shugify Masters</span> in the RWA basket above.
+
+            <div className="grid grid-cols-2 gap-2 mt-1">
+              {SHUG_DROPS.map((s) => (
+                <div
+                  key={s.id}
+                  className="relative aspect-square rounded-lg overflow-hidden border border-zinc-800"
+                  data-testid={`shug-drop-${s.id}`}
+                >
+                  <img
+                    src={s.img}
+                    alt={s.title}
+                    className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    loading="lazy"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-transparent" />
+                  <div className="absolute inset-x-0 bottom-0 p-2 text-[9px] font-mono uppercase tracking-widest text-[#22D3EE] font-bold leading-tight">
+                    {s.title}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-3 text-[10px] text-zinc-400 leading-snug">
+              Royalties tokenised as <span className="text-[#22D3EE]">Shugify Masters</span> in the RWA basket above.
               Swap into it. Stream it. Earn on it.
             </div>
           </Link>
