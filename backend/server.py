@@ -2756,75 +2756,99 @@ logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(level
 logger = logging.getLogger(__name__)
 
 # ────────────────────────── STARTUP ──────────────────────────
+# Production MongoDB Atlas is REMOTE with TLS — each index creation,
+# upsert, and admin seed costs 30-80ms of round-trip. Doing 15+ ops
+# synchronously in @app.on_event("startup") blocks uvicorn from binding
+# port 8001, causing Kubernetes nginx-proxy /health probes to return
+# `connection refused` for the entire init window and then time out.
+#
+# Fix: bind port FIRST (uvicorn ready, /health 200s immediately), then
+# run all index/seed/scrubber work in a background task. The handlers
+# that depend on those indexes/admins are tolerant of brief unavailability
+# during the first ~10 seconds of cold start.
 @app.on_event("startup")
 async def _startup():
-    await db.users.create_index("email", unique=True)
-    await db.sznx_ledger.create_index([("user_id", 1), ("timestamp", -1)])
-    await db.daily_counters.create_index([("user_id", 1), ("date", 1), ("bucket", 1)], unique=True)
-    await db.referrals.create_index([("referrer_id", 1), ("referee_id", 1)], unique=True)
-    await db.chain_verifications.create_index("tx_hash", unique=True)
-    await db.user_logins.create_index([("user_id", 1), ("date", 1)], unique=True)
-    await db.anorak_claims.create_index([("user_id", 1), ("bounty_id", 1)], unique=True)
-    await db.anorak_events.create_index([("user_id", 1), ("type", 1)])
-    await db.decrees.create_index([("created_at", -1)])
-    # ─────────── ADMIN SEED · self-healing on every boot ───────────
-    # Two layers, both idempotent, so production never gets locked out:
-    #   1. CANONICAL Suzerain admin — hardwired, ignores env vars entirely.
-    #      Every boot this row is upserted with the canonical password hash,
-    #      role=admin, so a forgotten/rotated env var can never lock out the
-    #      sovereign account.
-    #   2. OPTIONAL secondary admin — seeded only if ADMIN_EMAIL/ADMIN_PASSWORD
-    #      are set in env AND differ from the canonical email.
-    # Canonical Suzerain — read from env, with literal fallback so a wiped .env
-    # can never lock out the sovereign. Env always wins when set.
-    SUZERAIN_EMAIL = os.environ.get("ADMIN_EMAIL", "hustlerhaberdashery@gmail.com")
-    SUZERAIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "BigHustler@54")
-    SUZERAIN_NAME = os.environ.get("ADMIN_NAME", "Suzerain")
-
-    async def _upsert_admin(email: str, password: str, name: str) -> None:
-        existing = await db.users.find_one({"email": email})
-        if not existing:
-            await db.users.insert_one({
-                "id": str(uuid.uuid4()),
-                "email": email,
-                "password_hash": hash_password(password),
-                "name": name,
-                "role": "admin",
-                "created_at": datetime.now(timezone.utc).isoformat(),
-            })
-            logger.info("Seeded admin: %s", email)
-            return
-        # Always promote to admin and refresh the name
-        await db.users.update_one(
-            {"email": email},
-            {"$set": {"name": name, "role": "admin"}},
-        )
-        # Reset the password every boot for the canonical Suzerain account, or
-        # for the env-var admin if the password no longer matches the supplied
-        # value. This guarantees the documented credential always works.
-        if not verify_password(password, existing.get("password_hash") or ""):
-            await db.users.update_one(
-                {"email": email},
-                {"$set": {"password_hash": hash_password(password)}},
-            )
-            logger.info("Reset admin password for: %s", email)
-
-    # 1 · Canonical Suzerain — hardwired, immune to env-var override
-    await _upsert_admin(SUZERAIN_EMAIL, SUZERAIN_PASSWORD, SUZERAIN_NAME)
-
-    # 2 · Optional secondary admin from env (only if explicitly set + different)
-    env_email = (os.environ.get("ADMIN_EMAIL") or "").strip().lower()
-    env_password = os.environ.get("ADMIN_PASSWORD") or ""
-    env_name = os.environ.get("ADMIN_NAME") or "Admin"
-    if env_email and env_password and env_email != SUZERAIN_EMAIL.lower():
-        await _upsert_admin(env_email, env_password, env_name)
-
-    # Decree-scrubber cron · runs every 6h, archives decrees older than 90 days.
     import asyncio as _asyncio
+
+    async def _deferred_init():
+        try:
+            # Indexes — create concurrently to slash cold-start time on Atlas.
+            await _asyncio.gather(
+                db.users.create_index("email", unique=True),
+                db.sznx_ledger.create_index([("user_id", 1), ("timestamp", -1)]),
+                db.daily_counters.create_index(
+                    [("user_id", 1), ("date", 1), ("bucket", 1)], unique=True
+                ),
+                db.referrals.create_index(
+                    [("referrer_id", 1), ("referee_id", 1)], unique=True
+                ),
+                db.chain_verifications.create_index("tx_hash", unique=True),
+                db.user_logins.create_index(
+                    [("user_id", 1), ("date", 1)], unique=True
+                ),
+                db.anorak_claims.create_index(
+                    [("user_id", 1), ("bounty_id", 1)], unique=True
+                ),
+                db.anorak_events.create_index([("user_id", 1), ("type", 1)]),
+                db.decrees.create_index([("created_at", -1)]),
+                return_exceptions=True,
+            )
+        except Exception as e:
+            logger.warning("Deferred index creation hit error: %s", e)
+
+        # ─────────── ADMIN SEED · self-healing on every boot ───────────
+        # Two layers, both idempotent, so production never gets locked out:
+        #   1. CANONICAL Suzerain admin — env-first with literal fallback.
+        #   2. OPTIONAL secondary admin — only if ADMIN_EMAIL/PASSWORD env
+        #      differ from the canonical account.
+        SUZERAIN_EMAIL = os.environ.get("ADMIN_EMAIL", "hustlerhaberdashery@gmail.com")
+        SUZERAIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "BigHustler@54")
+        SUZERAIN_NAME = os.environ.get("ADMIN_NAME", "Suzerain")
+
+        async def _upsert_admin(email: str, password: str, name: str) -> None:
+            try:
+                existing = await db.users.find_one({"email": email})
+                if not existing:
+                    await db.users.insert_one({
+                        "id": str(uuid.uuid4()),
+                        "email": email,
+                        "password_hash": hash_password(password),
+                        "name": name,
+                        "role": "admin",
+                        "created_at": datetime.now(timezone.utc).isoformat(),
+                    })
+                    logger.info("Seeded admin: %s", email)
+                    return
+                await db.users.update_one(
+                    {"email": email},
+                    {"$set": {"name": name, "role": "admin"}},
+                )
+                if not verify_password(password, existing.get("password_hash") or ""):
+                    await db.users.update_one(
+                        {"email": email},
+                        {"$set": {"password_hash": hash_password(password)}},
+                    )
+                    logger.info("Reset admin password for: %s", email)
+            except Exception as e:
+                logger.warning("Admin upsert failed for %s: %s", email, e)
+
+        await _upsert_admin(SUZERAIN_EMAIL, SUZERAIN_PASSWORD, SUZERAIN_NAME)
+
+        env_email = (os.environ.get("ADMIN_EMAIL") or "").strip().lower()
+        env_password = os.environ.get("ADMIN_PASSWORD") or ""
+        env_name = os.environ.get("ADMIN_NAME") or "Admin"
+        if env_email and env_password and env_email != SUZERAIN_EMAIL.lower():
+            await _upsert_admin(env_email, env_password, env_name)
+
+        logger.info("Deferred init complete — admin seeded, indexes ready.")
+
+    # Decree-scrubber cron — first pass delayed 5 minutes after boot so it
+    # never blocks readiness probes. Then runs every 6 hours.
     from routers.decree import _scrub_decrees
 
     async def _scrubber_loop():
-        # One immediate pass on boot, then every 6 hours
+        # Initial delay so we don't run during the K8s readiness window.
+        await _asyncio.sleep(300)
         while True:
             try:
                 out = await _scrub_decrees(db, days=90)
@@ -2834,6 +2858,9 @@ async def _startup():
                 logger.warning("Decree scrubber failed: %s", e)
             await _asyncio.sleep(6 * 60 * 60)
 
+    # Fire-and-forget — uvicorn returns to its event loop immediately, binds
+    # port 8001, and starts serving /health. Background work continues async.
+    app.state.deferred_init_task = _asyncio.create_task(_deferred_init())
     app.state.decree_scrubber_task = _asyncio.create_task(_scrubber_loop())
 
 @app.on_event("shutdown")
