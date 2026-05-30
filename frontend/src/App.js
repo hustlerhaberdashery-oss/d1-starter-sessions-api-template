@@ -45,6 +45,7 @@ const AwakeningProtocol = lazy(() => import("@/pages/AwakeningProtocol"));
 const Passages = lazy(() => import("@/pages/Passages"));
 const HerculesOS = lazy(() => import("@/pages/HerculesOS"));
 const Broadcast = lazy(() => import("@/pages/Broadcast"));
+const AdmiralsBridge = lazy(() => import("@/pages/AdmiralsBridge"));
 
 function RouteFallback() {
   return (
@@ -104,6 +105,8 @@ export default function App() {
               <Route path="/assets" element={<Assets />} />
               <Route path="/hercules-os" element={<HerculesOS />} />
               <Route path="/broadcast" element={<Broadcast />} />
+              <Route path="/admirals-bridge" element={<AdmiralsBridge />} />
+              <Route path="/bridge" element={<AdmiralsBridge />} />
             </Routes>
           </Suspense>
           <SznxRadioPlayer />

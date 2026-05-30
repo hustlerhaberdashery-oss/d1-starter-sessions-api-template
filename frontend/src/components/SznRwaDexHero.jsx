@@ -249,21 +249,29 @@ export default function SznRwaDexHero() {
             </div>
 
             <div className="mt-7 flex flex-wrap gap-3">
+              <Link
+                to="/admirals-bridge"
+                className="inline-flex items-center gap-2 h-12 px-6 rounded-full bg-[#F5C518] text-black text-sm font-mono uppercase tracking-widest font-black hover:bg-[#FFD83D] transition-colors shadow-[0_0_40px_-8px_rgba(245,197,24,0.8)]"
+                data-testid="admirals-bridge-cta"
+              >
+                <Wallet size={14} />
+                ⚓ Admiral's Bridge · Swap CRO → SZN
+              </Link>
               <button
                 onClick={() => setWalletOpen(true)}
-                className="inline-flex items-center gap-2 h-12 px-6 rounded-full bg-[#F5C518] text-black text-sm font-mono uppercase tracking-widest font-black hover:bg-[#FFD83D] transition-colors"
+                className="inline-flex items-center gap-2 h-12 px-6 rounded-full border border-[#F5C518]/60 text-[#F5C518] text-sm font-mono uppercase tracking-widest hover:bg-[#F5C518]/10 transition-colors"
                 data-testid="connect-wallet-cta"
               >
                 <Wallet size={14} />
-                {connected ? `Connected · ${connected}` : "Connect Wallet"}
+                {connected ? `Wallet · ${connected}` : "Wallet Picker"}
               </button>
               <Link
                 to="/effect-protocol"
-                className="inline-flex items-center gap-2 h-12 px-6 rounded-full border border-[#F5C518]/60 text-[#F5C518] text-sm font-mono uppercase tracking-widest hover:bg-[#F5C518]/10 transition-colors"
+                className="inline-flex items-center gap-2 h-12 px-6 rounded-full border border-zinc-700 text-zinc-200 text-sm font-mono uppercase tracking-widest hover:border-[#F5C518] hover:text-[#F5C518] transition-colors"
                 data-testid="dex-launch-cta"
               >
                 <Activity size={14} />
-                Launch DEX Console
+                DEX Console
               </Link>
               <a
                 href="#shugify-secondary"
@@ -402,15 +410,15 @@ export default function SznRwaDexHero() {
                 </span>
               </div>
               <Link
-                to="/effect-protocol"
+                to="/admirals-bridge"
                 className="block w-full h-12 rounded-full bg-[#F5C518] text-black text-sm font-mono uppercase tracking-widest font-black inline-flex items-center justify-center gap-2 hover:bg-[#FFD83D] transition-colors"
                 data-testid="dex-execute-cta"
               >
                 <Zap size={14} />
-                Execute in DEX Console
+                Open Admiral's Bridge
               </Link>
               <div className="mt-2 text-[9px] font-mono uppercase tracking-widest text-zinc-600 text-center">
-                Settlement rail lives in Effect Protocol · Ghost Node mirrors here
+                Real swap rail · MetaMask + Cronos · CRO → SZN
               </div>
             </div>
           </div>
@@ -517,8 +525,8 @@ export default function SznRwaDexHero() {
             <div className="mt-5 text-[10px] font-mono uppercase tracking-widest text-zinc-600 leading-relaxed border-t border-zinc-900 pt-4">
               <Lock size={10} className="inline mr-1" />
               Non-custodial · Keys never leave your device · Real settlement at{" "}
-              <Link to="/effect-protocol" className="text-[#F5C518] hover:underline" data-testid="wallet-modal-effect-link">
-                /effect-protocol
+              <Link to="/admirals-bridge" className="text-[#F5C518] hover:underline" data-testid="wallet-modal-effect-link">
+                /admirals-bridge
               </Link>
             </div>
           </div>

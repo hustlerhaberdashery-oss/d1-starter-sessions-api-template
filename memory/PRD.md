@@ -1,6 +1,20 @@
 # FLIXX ENGINE · The Hustler Haberdashery — PRD
 
 
+## 2026-05-30 — Admiral's Bridge ported as real swap route
+
+- New route `/admirals-bridge` (alias `/bridge`) — faithful React port of the founder's HTML/JS spec:
+  - MetaMask direct integration (no WalletConnect lib)
+  - Cronos Chain (id 25 / 0x19) add + auto-switch on connect
+  - Direct treasury transfer via `eth_sendTransaction`
+  - Ghost Node verification at `/verify-payment`
+  - Tier auto-fill (Citizen 5 CRO / Sovereign 10 / Elite 15 @ 1:10 SZN)
+  - `accountsChanged` listener for clean disconnect UX
+- Drill-mode banner flags two config gaps **before** any swap can execute:
+  - `TREASURY_WALLET` is a Solana base58 (44 chars), not EVM — `eth_sendTransaction` will reject. Pre-flight guard `isEvmAddress()` aborts swap with an explicit log line until fixed.
+  - `SZN_TOKEN_ADDR` still placeholder — banner flags it.
+- Hero CTAs now route to `/admirals-bridge` (primary), wallet-picker modal (secondary), DEX Console (tertiary). Swap card's "Execute" CTA also points at the bridge.
+
 ## 2026-05-30 — Hero pivot: "Swap Coins First"
 - Rewrote `SznRwaDexHero.jsx`:
   - Headline: "SWAP COINS FIRST. Then stream. Then shop."
