@@ -6,7 +6,7 @@ import SovereignSeal from "@/components/SovereignSeal";
 import LandingT1000Ribbon from "@/components/LandingT1000Ribbon";
 import SimulcastRibbon from "@/components/SimulcastRibbon";
 import HeroLiveBackdrop from "@/components/HeroLiveBackdrop";
-import ShugifyGrid from "@/components/ShugifyGrid";
+import BackstageReel from "@/components/BackstageReel";
 import CreatorManifest from "@/components/CreatorManifest";
 import SznRwaDexHero from "@/components/SznRwaDexHero";
 import FreeChannelGuide from "@/components/FreeChannelGuide";
@@ -166,6 +166,9 @@ export default function Landing() {
               )}
             </div>
           )}
+
+          {/* ── BACKSTAGE REEL · Binge TV Awards · sovereign masters direct ── */}
+          <BackstageReel />
 
           {/* SZNX tagline · Swap · Stream · Shop — one token, three verbs */}
           <div className="mt-7 inline-flex items-center gap-3 rounded-full border border-[#F5C518]/30 bg-black/40 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.3em]" data-testid="hero-sznx-tagline">
@@ -437,8 +440,7 @@ export default function Landing() {
         )}
       </Section>
 
-      {/* ──────────────── SHUGIFY · CATALOG GRID (replaces legacy Cast section) ──────────────── */}
-      <ShugifyGrid />
+      {/* (Shugify catalog block removed — redundant with Music section / Catalog row) */}
 
       {/* ──────────────── WATU PAY RAILS ──────────────── */}
       {tiers && (

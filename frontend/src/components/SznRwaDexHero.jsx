@@ -5,6 +5,7 @@ import {
   Anchor, Music, ShieldCheck, Cpu, Network, Database, FileLock2
 } from "lucide-react";
 import { api } from "@/lib/api";
+import MetaverseCouncil from "@/components/MetaverseCouncil";
 
 /**
  * <SznRwaDexHero /> — Sovereign Stack hero. VC-grade positioning.
@@ -25,15 +26,6 @@ const RWA_ASSETS = [
   { id: "w2e_yield",       label: "W2E Yield (SZNX)",        sub: "Watch-to-Earn pool position",        chain: "Cronos",   color: "#22C55E" },
   { id: "glass_house",     label: "Glass House Real Estate", sub: "Fractional · Base L2",               chain: "Base L2",  color: "#F59E0B" },
   { id: "btv_awards",      label: "Binge TV Awards Stream",  sub: "Live ad-revenue share",              chain: "Internal", color: "#EF4444" },
-];
-
-// Triptych keyframes — founder uploads 2026-05-30.
-const HERO_TRIPTYCHS = [
-  { id: "suzerain",  title: "SUZERAIN",  sub: "Apex Entity · Genesis Seed · FLIXX", img: "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/79lo28ro_image%20%2827%29.jpg", accent: "#F5C518" },
-  { id: "cerebro",   title: "CEREBRO",   sub: "Voice Hub · 18 entities · 2674",    img: "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/0nlez3ms_image%20%2825%29.jpg", accent: "#A855F7" },
-  { id: "soundwave", title: "SOUNDWAVE", sub: "Broadcaster · cassette · 2674",     img: "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/7tmu4hlw_image%20%2828%29.jpg", accent: "#C084FC" },
-  { id: "metroplex", title: "METROPLEX", sub: "Infrastructure Tower · SZNX",       img: "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/bmyvkaby_image%20%2826%29.jpg", accent: "#22D3EE" },
-  { id: "bff",       title: "BFF",       sub: "Treasury Vault · chains of SZNX",   img: "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/fuxoiyuq_image%20%2824%29.jpg", accent: "#22C55E" },
 ];
 
 // Latest Shug album drops — surfaced in the secondary music tile.
@@ -318,33 +310,20 @@ export default function SznRwaDexHero() {
         </div>
       </div>
 
-      {/* ──────────── COUNCIL TRIPTYCH RAIL ──────────── */}
-      <div className="mt-10" data-testid="council-triptych-rail">
-        <div className="flex items-center justify-between mb-4">
+      {/* ──────────── LIVE 3D METAVERSE · 18 ENTITIES · void with Suzerain at center ──────────── */}
+      <div className="mt-10" data-testid="council-metaverse-rail">
+        <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
           <div className="text-[10px] font-mono uppercase tracking-[0.32em] text-[#F5C518] font-bold">
             ⬡ COUNCIL · 18 ENTITIES · ONE UNIFIED SIGNAL @ 2674
           </div>
-          <Link to="/cerebro" className="text-[10px] font-mono uppercase tracking-widest text-zinc-500 hover:text-[#F5C518]">
-            Enter Council →
-          </Link>
+          <div className="flex items-center gap-3">
+            <span className="text-[9px] font-mono uppercase tracking-widest text-zinc-500">DRAG TO ORBIT · CLICK ANY ENTITY</span>
+            <Link to="/cerebro" className="text-[10px] font-mono uppercase tracking-widest text-zinc-400 hover:text-[#F5C518]">
+              Enter Council →
+            </Link>
+          </div>
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-          {HERO_TRIPTYCHS.map((t) => (
-            <div
-              key={t.id}
-              className="group relative overflow-hidden rounded-xl border border-zinc-800 hover:border-[#F5C518]/60 transition-colors aspect-[3/4] bg-black"
-              data-testid={`triptych-${t.id}`}
-              style={{ borderColor: `${t.accent}33` }}
-            >
-              <img src={t.img} alt={t.title} className="absolute inset-0 w-full h-full object-cover opacity-75 group-hover:opacity-100 transition-opacity" loading="lazy" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
-              <div className="absolute inset-x-0 bottom-0 p-3">
-                <div className="text-[10px] font-mono uppercase tracking-[0.25em] font-bold" style={{ color: t.accent }}>{t.title}</div>
-                <div className="text-[10px] text-zinc-400 mt-0.5 leading-tight">{t.sub}</div>
-              </div>
-            </div>
-          ))}
-        </div>
+        <MetaverseCouncil onSelect={(entity) => { try { window.dispatchEvent(new CustomEvent("council:select", { detail: entity })); } catch { /* noop */ } }} height={520} />
       </div>
 
       {/* ──────────── SOVEREIGN STACK MATRIX — engineering vs illusion ──────────── */}

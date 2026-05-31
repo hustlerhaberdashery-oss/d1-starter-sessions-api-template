@@ -1,7 +1,22 @@
 # FLIXX ENGINE · The Hustler Haberdashery — PRD
 
 
-## 2026-05-30 — `/web6` investor sheet shipped
+## 2026-05-31 — Metaverse restored · Backstage on Featured · Channels stay in-app · Shugify catalog deduped
+
+(content above)
+
+## 2026-05-30 — `/web6` investor sheet shipped (preserved)
+
+- **MetaverseCouncil.jsx (NEW)** — vanilla Three.js (no R3F) 3D scene rendering all 18 council entities with the exact geometries from the founder's METAVERSE.HTML spec:
+  - Inner ring (operators): ULTRON/icosahedron, T-1000/sphere-mercury, SKYCAP/torus, METROPLEX/box-tower, SOUNDWAVE/cassette + 4 pulsing speaker rings, YELLOW JACKET/hex-cone
+  - Outer ring (wisdom): CEREBRO, ORACLE/tetra, HERCULES/cylinder, MONTAGUE/slab, REVEREND/octa, MUUR/dodeca, SCEPTER/thin-rod, BFF/cube, ROD SERLING/TV, OGRE/rough-dodeca, KINDLE/book
+  - SUZERAIN at center: golden crown torus + glowing emissive core sphere
+  - Drag-to-orbit, click-to-select with raycaster (fires `council:select` CustomEvent), live hover label, SZNX dust particles
+- **SznRwaDexHero.jsx** — replaced static `council-triptych-rail` (5 static images) with live `<MetaverseCouncil />` 3D canvas. Killed `HERO_TRIPTYCHS` array.
+- **BackstageReel.jsx (NEW)** — auto-playing video player with 3 Backstage masters (Cam 4 Backstage, Cam 4 Exit Sprinter, Cam 13 Raw Roll), 01/02/03 picker, "View in investor deck" link. Mounted in the Landing Featured Stream block right after `Verified Soundtrack`.
+- **Landing.jsx** — removed `<ShugifyGrid />` (redundant 24-track catalog block). Removed import.
+- **FreeChannelGuide.jsx** — killed `window.open(ch.url, "_blank")` (was redirecting users out of the app). Channels now render in an **inline iframe player** with a friendly overlay explaining the X-Frame block + a Pop-out fallback link. SZNX accrual ticker runs regardless. **No more redirects off-app.**
+- Installed `three@0.184.0`.
 
 - New route `/web6` (alias `/investors`) — single share-link for fundraising / VC outreach.
 - Sections (all data-testid-ed for testing/automation):

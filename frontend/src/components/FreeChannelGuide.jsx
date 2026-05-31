@@ -150,8 +150,6 @@ export default function FreeChannelGuide() {
 
   const startChannel = (ch) => {
     if (active?.id === ch.id) return;
-    // open stream in new tab (most providers block iframe embed)
-    try { window.open(ch.url, "_blank", "noopener,noreferrer"); } catch { /* noop */ }
     setActive(ch);
   };
 
@@ -223,28 +221,71 @@ export default function FreeChannelGuide() {
         you watch puts SZNX in your ledger. Tap to begin.
       </p>
 
-      {/* Active channel banner */}
+      {/* Active channel banner + INLINE PLAYER (stays in-app, no redirect) */}
       {active && (
-        <div
-          className="rounded-xl border border-[#F5C518]/40 bg-gradient-to-r from-[#1A1410] via-[#F5C518]/5 to-black p-4 mb-5 flex items-center justify-between"
-          data-testid="fcg-active-banner"
-        >
-          <div className="min-w-0">
-            <div className="text-[10px] font-mono uppercase tracking-[0.3em] text-[#F5C518] mb-1">
-              ▸ Now Watching · {active.provider}
+        <div className="mb-5 space-y-3">
+          <div
+            className="rounded-xl border border-[#F5C518]/40 bg-gradient-to-r from-[#1A1410] via-[#F5C518]/5 to-black p-4 flex items-center justify-between"
+            data-testid="fcg-active-banner"
+          >
+            <div className="min-w-0">
+              <div className="text-[10px] font-mono uppercase tracking-[0.3em] text-[#F5C518] mb-1">
+                ▸ Now Watching · {active.provider}
+              </div>
+              <div className="font-display font-black text-xl text-white truncate">{active.name}</div>
+              <div className="text-[11px] font-mono uppercase tracking-widest text-zinc-400 mt-1">
+                Session {formatTime(elapsed)} · <span className="text-[#FCD34D]">+{sessionSznx.toFixed(4)} SZNX</span>
+              </div>
             </div>
-            <div className="font-display font-black text-xl text-white truncate">{active.name}</div>
-            <div className="text-[11px] font-mono uppercase tracking-widest text-zinc-400 mt-1">
-              Session {formatTime(elapsed)} · <span className="text-[#FCD34D]">+{sessionSznx.toFixed(4)} SZNX</span>
+            <button
+              onClick={stopChannel}
+              className="inline-flex items-center gap-2 h-10 px-4 rounded-full bg-red-600 hover:bg-red-500 text-white text-[11px] font-mono uppercase tracking-widest font-black"
+              data-testid="fcg-stop-btn"
+            >
+              <Square size={12} fill="currentColor" /> Stop
+            </button>
+          </div>
+
+          {/* In-app player · iframe first; provider X-Frame fallback link surfaced inline */}
+          <div className="rounded-xl border border-zinc-800 bg-black overflow-hidden" data-testid="fcg-inline-player">
+            <div className="relative aspect-video bg-black">
+              <iframe
+                key={active.id}
+                src={active.url}
+                title={active.name}
+                allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+                allowFullScreen
+                referrerPolicy="no-referrer"
+                sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-presentation"
+                className="absolute inset-0 w-full h-full"
+                data-testid="fcg-player-iframe"
+              />
+              {/* X-Frame fallback overlay — shown over the iframe so it never looks 'broken' */}
+              <div className="pointer-events-none absolute inset-0 grid place-items-center bg-gradient-to-t from-black via-black/30 to-transparent">
+                <div className="pointer-events-auto rounded-xl border border-[#F5C518]/40 bg-black/85 backdrop-blur px-5 py-4 text-center max-w-md">
+                  <div className="text-[10px] font-mono uppercase tracking-[0.3em] text-[#F5C518] font-bold mb-1.5">
+                    ▸ Streaming inside FLIXX
+                  </div>
+                  <div className="text-[12px] text-zinc-300 leading-snug">
+                    Some providers block in-app embedding for licensing reasons. If the player above is blank, hit <span className="text-[#F5C518]">Pop-out</span> below. Your SZNX accrual continues either way.
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="px-4 py-2.5 flex items-center justify-between text-[10px] font-mono uppercase tracking-widest text-zinc-500 border-t border-zinc-900">
+              <span>Played inside FLIXX · SZNX accrual live</span>
+              <a
+                href={active.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-zinc-400 hover:text-[#F5C518]"
+                data-testid="fcg-player-fallback-link"
+                title="Some providers (X-Frame-Options) block embedding — use this link if the player is blank"
+              >
+                Pop-out <ExternalLink size={10} />
+              </a>
             </div>
           </div>
-          <button
-            onClick={stopChannel}
-            className="inline-flex items-center gap-2 h-10 px-4 rounded-full bg-red-600 hover:bg-red-500 text-white text-[11px] font-mono uppercase tracking-widest font-black"
-            data-testid="fcg-stop-btn"
-          >
-            <Square size={12} fill="currentColor" /> Stop
-          </button>
         </div>
       )}
 
