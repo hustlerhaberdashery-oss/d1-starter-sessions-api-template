@@ -1,0 +1,152 @@
+import React from "react";
+import { Link } from "react-router-dom";
+import { ExternalLink, Film, BookOpen, GraduationCap, ShoppingBag, Sparkles } from "lucide-react";
+
+/**
+ * <SovereignStorefronts /> — public-facing index of every Hustler
+ * Haberdashery commercial property. Anchored on the Landing page so
+ * inbound traffic can hit any storefront in one tap.
+ *
+ * Sources (all owner-operated):
+ *   · thehustlerhaberdashery.vhx.tv  — flagship VHX OTT
+ *   · lexloci.vhx.tv                 — Lex Loci · Sovereign Law catalog
+ *   · godzgunpublishing.vhx.tv       — Godz Gun Publishing
+ *   · nfttv.vhx.tv                   — NFT.TV
+ *   · /sovereign-kindle              — Banned Book Protocol (Oracle Jellyfin)
+ *   · /admirals-bridge               — Trading Masterclass (Suzerain Flixx)
+ */
+
+const STOREFRONTS = [
+  {
+    id: "haberdashery",
+    name: "Hustler Haberdashery",
+    href: "https://thehustlerhaberdashery.vhx.tv/browse",
+    sub: "Flagship OTT · Sovereign Series",
+    icon: Film,
+    accent: "#F5C518",
+    note: "Exodus, Documentaries, Sovereign Cinema",
+  },
+  {
+    id: "lexloci",
+    name: "Lex Loci",
+    href: "https://lexloci.vhx.tv/browse",
+    sub: "Sovereign Law Library",
+    icon: BookOpen,
+    accent: "#22D3EE",
+    note: "Featuring · Exodus 2024",
+    featured_href: "https://lexloci.vhx.tv/products/exodus-2024",
+    featured_label: "Watch Exodus 2024",
+  },
+  {
+    id: "godzgun",
+    name: "Godz Gun Publishing",
+    href: "https://godzgunpublishing.vhx.tv/products",
+    sub: "Sovereign Press · Hardcopy & Digital",
+    icon: ShoppingBag,
+    accent: "#E50914",
+    note: "Doctrine. Theology. Tactical literature.",
+  },
+  {
+    id: "nfttv",
+    name: "NFT.TV",
+    href: "https://nfttv.vhx.tv/browse",
+    sub: "On-Chain Broadcast Channel",
+    icon: Sparkles,
+    accent: "#A855F7",
+    note: "Mint-gated programming · token-licensed series",
+  },
+  {
+    id: "kindle",
+    name: "Sovereign Kindle",
+    to: "/sovereign-kindle",
+    sub: "Banned Book Protocol · Oracle Jellyfin",
+    icon: BookOpen,
+    accent: "#FCD34D",
+    note: "Magazines, lost books & banned literature — streamed from the vault",
+  },
+  {
+    id: "masterclass",
+    name: "Trading Masterclass",
+    to: "/admirals-bridge",
+    sub: "Suzerain Flixx · DEX Live Trading",
+    icon: GraduationCap,
+    accent: "#22C55E",
+    note: "Cronos mainnet · ethers.js · SZNRouter execution",
+  },
+];
+
+export default function SovereignStorefronts() {
+  return (
+    <section
+      className="relative mx-auto max-w-[1440px] px-4 sm:px-10 py-12"
+      data-testid="sovereign-storefronts"
+    >
+      <div className="flex items-baseline justify-between mb-6 border-b border-zinc-800 pb-3">
+        <div>
+          <div className="text-[10px] font-mono uppercase tracking-[0.32em] text-[#F5C518] font-bold mb-1">
+            ⛨ Sovereign Storefronts · Owner-Operated Catalog
+          </div>
+          <h2 className="font-display font-black text-2xl sm:text-3xl tracking-tighter text-white">
+            Every channel. Every product. One sovereign roof.
+          </h2>
+        </div>
+        <span className="text-[10px] font-mono uppercase tracking-widest text-zinc-500 hidden sm:inline">
+          {STOREFRONTS.length} properties
+        </span>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {STOREFRONTS.map((s) => {
+          const Icon = s.icon;
+          const Wrapper = s.to ? Link : "a";
+          const wrapperProps = s.to
+            ? { to: s.to }
+            : { href: s.href, target: "_blank", rel: "noopener noreferrer" };
+          return (
+            <Wrapper
+              key={s.id}
+              {...wrapperProps}
+              className="group rounded-xl border border-zinc-800 bg-gradient-to-br from-zinc-950 to-black p-5 hover:border-[var(--accent)] transition-colors block"
+              style={{ "--accent": s.accent }}
+              data-testid={`storefront-${s.id}`}
+            >
+              <div className="flex items-start justify-between mb-3">
+                <div
+                  className="w-10 h-10 rounded-lg flex items-center justify-center"
+                  style={{ background: `${s.accent}1A`, color: s.accent }}
+                >
+                  <Icon size={18} />
+                </div>
+                <ExternalLink size={12} className="text-zinc-600 group-hover:text-zinc-300 transition" />
+              </div>
+              <div className="font-display font-bold text-lg text-white leading-tight">
+                {s.name}
+              </div>
+              <div className="text-[10px] font-mono uppercase tracking-widest mt-1" style={{ color: s.accent }}>
+                {s.sub}
+              </div>
+              <p className="mt-3 text-[12px] text-zinc-400 leading-relaxed">{s.note}</p>
+              {s.featured_href && (
+                <a
+                  href={s.featured_href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  className="mt-4 inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-widest text-black bg-[var(--accent)] hover:brightness-110 px-3 h-7 rounded-full font-bold"
+                  style={{ "--accent": s.accent }}
+                  data-testid={`storefront-${s.id}-featured`}
+                >
+                  ▶ {s.featured_label}
+                </a>
+              )}
+            </Wrapper>
+          );
+        })}
+      </div>
+
+      <div className="mt-6 text-[10px] font-mono uppercase tracking-[0.3em] text-zinc-600 text-center">
+        ⛨ All catalogs · owner-operated · no third-party marketplace gates
+      </div>
+    </section>
+  );
+}

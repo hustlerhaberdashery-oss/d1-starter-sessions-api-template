@@ -7,6 +7,8 @@ import LandingT1000Ribbon from "@/components/LandingT1000Ribbon";
 import SimulcastRibbon from "@/components/SimulcastRibbon";
 import BackstageBackdrop from "@/components/BackstageBackdrop";
 import LandingSwapPreview from "@/components/LandingSwapPreview";
+import CryptoComReferral from "@/components/CryptoComReferral";
+import SovereignStorefronts from "@/components/SovereignStorefronts";
 import CreatorManifest from "@/components/CreatorManifest";
 import SznRwaDexHero from "@/components/SznRwaDexHero";
 import FreeChannelGuide from "@/components/FreeChannelGuide";
@@ -158,8 +160,14 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* ──────────────── PANCAKE-STYLE TRADE DECK · LIVE SZNX RAIL ──────────────── */}
+      {/* ──────────────── CRYPTO.COM REFERRAL · $25 ONBOARDING BONUS ──────────────── */}
+      <CryptoComReferral />
+
+      {/* ──────────────── SOVEREIGN DEX · LIVE SZNX RAIL ──────────────── */}
       <LandingSwapPreview />
+
+      {/* ──────────────── SOVEREIGN STOREFRONTS · VHX + JELLYFIN + FLIXX ──────────────── */}
+      <SovereignStorefronts />
 
       {/* ──────────────── MAGNUM OPUS · SZN · RWA · DEX · METAVERSE ──────────────── */}
       <SznRwaDexHero />

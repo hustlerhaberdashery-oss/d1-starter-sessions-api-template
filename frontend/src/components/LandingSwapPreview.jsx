@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowDownUp, Settings, Zap, Activity, Lock, ChevronRight } from "lucide-react";
 
 /**
- * <LandingSwapPreview /> — PancakeSwap-style trade deck embedded on the
+ * <LandingSwapPreview /> — Sovereign DEX trade deck embedded on the
  * Landing page. Cosmetic-only quote (no wallet connect here); the
  * "TRADE NOW" CTA funnels into /admirals-bridge for the real live
  * ethers.js + SZNRouter execution.
@@ -34,16 +34,16 @@ export default function LandingSwapPreview() {
         {/* Copy */}
         <div>
           <div className="text-[10px] font-mono uppercase tracking-[0.32em] text-[#F5C518] font-bold mb-3">
-            ⇄ SOVEREIGN DEX · PANCAKE-STYLE · LIVE ON CRONOS
+            ⇄ SOVEREIGN DEX · CRONOS MAINNET · LIVE
           </div>
           <h2 className="font-display font-black text-3xl sm:text-4xl lg:text-5xl tracking-tighter leading-[0.95] text-white">
             Trade SZNX. <span className="text-[#F5C518]">Active.</span><br />
-            <span className="text-zinc-400 text-2xl sm:text-3xl lg:text-4xl">SushiSwap mechanics. Sovereign treasury.</span>
+            <span className="text-zinc-400 text-2xl sm:text-3xl lg:text-4xl">AMM-grade mechanics. Sovereign treasury.</span>
           </h2>
           <p className="mt-4 max-w-xl text-zinc-300 text-[15px] leading-relaxed">
             Real swap routing through <span className="text-white font-semibold">SZNRouter</span> on Cronos mainnet.
             Multi-wallet connect (Crypto.com DeFi, MetaMask, Coinbase, Trust, Rabby) auto-detect.
-            Slippage tolerance, min-received, LP fee, price impact — every PancakeSwap discipline,
+            Slippage tolerance, min-received, LP fee, price impact — every AMM discipline,
             executing against your own censorship-resistant pool.
           </p>
           <div className="mt-5 flex flex-wrap items-center gap-3 text-[10px] font-mono uppercase tracking-widest text-zinc-500">
@@ -73,7 +73,7 @@ export default function LandingSwapPreview() {
           </div>
         </div>
 
-        {/* PancakeSwap-style swap card */}
+        {/* Sovereign DEX swap card */}
         <div className="rounded-2xl border border-zinc-800 bg-zinc-950 shadow-[0_0_60px_-20px_rgba(245,197,24,0.45)]" data-testid="landing-swap-card">
           <div className="flex items-center justify-between px-5 pt-4 pb-2">
             <div className="text-sm font-bold tracking-widest text-zinc-200">SWAP</div>

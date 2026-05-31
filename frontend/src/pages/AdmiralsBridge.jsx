@@ -7,7 +7,7 @@ import {
 import { BrowserProvider, Contract, parseUnits, formatUnits, MaxUint256 } from "ethers";
 
 /**
- * /admirals-bridge — REAL DEX dApp (PancakeSwap/SushiSwap style).
+ * /admirals-bridge — REAL DEX dApp · Sovereign AMM execution.
  *
  * - Multi-wallet connect (any injected provider: Crypto.com DeFi Wallet,
  *   MetaMask, Coinbase Wallet, Trust, Rabby, etc.)
@@ -15,7 +15,7 @@ import { BrowserProvider, Contract, parseUnits, formatUnits, MaxUint256 } from "
  * - Token pair selector. Default CRO → SZNX.
  * - Live price quote via SZNRouter.getAmountsOut.
  * - Slippage tolerance (0.5% / 1% / custom).
- * - Min received + price impact + LP fee surfaced PancakeSwap-style.
+ * - Min received + price impact + LP fee surfaced inline.
  * - Token approval for ERC-20 → ERC-20 paths.
  * - Real swap execution via SZNRouter.swapExact*ForTokens.
  * - Live pool stats overlay (DexScreener public API).
@@ -668,7 +668,7 @@ export default function AdmiralsBridge() {
             max="50"
           />
           <div className="text-[10px] text-zinc-600 mt-2 leading-relaxed">
-            Higher slippage tolerance reduces failure risk but can lead to worse fills. PancakeSwap default is 0.5%.
+            Higher slippage tolerance reduces failure risk but can lead to worse fills. AMM default is 0.5%.
           </div>
         </Modal>
       )}
