@@ -26,6 +26,8 @@ import BrongAhafoBlock from "@/components/BrongAhafoBlock"; // eslint-disable-li
 import WorldCupGlobalStrip from "@/components/WorldCupGlobalStrip";
 import CtvLaunchPitch from "@/components/CtvLaunchPitch";
 import CerebroBroadcast from "@/components/CerebroBroadcast";
+import ShugWhiteshowM3U from "@/components/ShugWhiteshowM3U";
+import TikTokSignal from "@/components/TikTokSignal";
 import UsdcBaseCheckoutModal from "@/components/UsdcBaseCheckoutModal";
 import { api } from "@/lib/api";
 import {
@@ -177,6 +179,12 @@ export default function Landing() {
 
       {/* ──────────────── SUZERAIN SYNTHESIS 3.0 · CONFIRMATION ──────────────── */}
       <Synthesis3Banner />
+
+      {/* ──────────────── SHUG WHITESHOW · M3U SOVEREIGN VAULT PLAYLIST ──────────────── */}
+      <ShugWhiteshowM3U />
+
+      {/* ──────────────── TIKTOK SIGNAL · ZAPIER AUTO-FEED ──────────────── */}
+      <TikTokSignal />
 
       {/* ──────────────── BANNED FILMS · ANCHOR CATALOG ──────────────── */}
       <BannedFilmsShelf />

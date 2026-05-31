@@ -2,19 +2,24 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Play, X, Film, Clapperboard, ArrowLeft } from "lucide-react";
 import { api } from "@/lib/api";
+import CommercialBreak from "@/components/CommercialBreak";
 
 /**
  * Sovereign Cinema · public-domain VOD library
  *
  * Pulls /api/content/cinema (parsed from sovereign_cinema.m3u8) and surfaces
- * the catalog as genre-tabbed tiles. Click a tile → inline <video> player
- * streams the master directly from archive.org. No transcoding, no DRM, no
- * ads — just the sovereign cut.
+ * the catalog as genre-tabbed tiles. Click a tile → 3 sovereign commercials
+ * play as a pre-roll (with rotating QR scan targets) → then the master
+ * streams inline from archive.org. No transcoding, no DRM, just the
+ * sovereign cut.
  */
 export default function Cinema() {
   const [data, setData] = useState({ groups: [], total: 0, fetched_at: null });
   const [active, setActive] = useState("NOIR");
-  const [now, setNow] = useState(null); // currently-playing item
+  const [pending, setPending] = useState(null); // item the user just clicked
+  const [now, setNow] = useState(null);         // currently-playing item
+  const [adBreakOn, setAdBreakOn] = useState(false);
+  const [adSeed, setAdSeed] = useState(0);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -100,7 +105,11 @@ export default function Cinema() {
         {current && (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
             {current.items.map((it) => (
-              <CinemaTile key={it.id} item={it} onPlay={() => setNow(it)} />
+              <CinemaTile key={it.id} item={it} onPlay={() => {
+                setPending(it);
+                setAdSeed((s) => (s + 1) % 100);
+                setAdBreakOn(true);
+              }} />
             ))}
           </div>
         )}
@@ -108,6 +117,18 @@ export default function Cinema() {
 
       {/* ─────────── inline player overlay ─────────── */}
       {now && <CinemaPlayer item={now} onClose={() => setNow(null)} />}
+      <CommercialBreak
+        open={adBreakOn}
+        count={3}
+        seed={adSeed}
+        onComplete={() => {
+          setAdBreakOn(false);
+          if (pending) {
+            setNow(pending);
+            setPending(null);
+          }
+        }}
+      />
     </div>
   );
 }

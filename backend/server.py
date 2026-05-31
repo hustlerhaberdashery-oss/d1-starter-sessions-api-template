@@ -2708,6 +2708,10 @@ from routers.pricing import pricing_bureau            # noqa: E402
 from routers.sovereign_ip import sovereign_ip_bureau  # noqa: E402
 from routers.stripe_webhook import stripe_bureau      # noqa: E402
 from routers.news import news_bureau                  # noqa: E402
+from routers.shug_whiteshow import shug_whiteshow_bureau  # noqa: E402
+from routers.tiktok_feed import tiktok_bureau           # noqa: E402
+from routers.cerebro_news import cerebro_news_bureau, start_cerebro_news_scheduler  # noqa: E402
+from routers.commercials import commercials_bureau     # noqa: E402
 api.include_router(vigil_bureau)
 api.include_router(finance_bureau)
 api.include_router(social_bureau)
@@ -2730,6 +2734,10 @@ api.include_router(pricing_bureau)
 api.include_router(sovereign_ip_bureau)
 api.include_router(stripe_bureau)
 api.include_router(news_bureau)
+api.include_router(shug_whiteshow_bureau)
+api.include_router(tiktok_bureau)
+api.include_router(cerebro_news_bureau)
+api.include_router(commercials_bureau)
 
 # ────────────────────────── MOUNT + CORS ──────────────────────────
 app.include_router(api)
@@ -2825,6 +2833,15 @@ async def _startup():
             )
         except Exception as e:
             logger.warning("Deferred index creation hit error: %s", e)
+
+        # ─────────── CEREBRO News scheduler · auto-drafts every N hrs ───────
+        try:
+            async def _get_db():
+                return db
+            start_cerebro_news_scheduler(_get_db)
+            logger.info("CEREBRO news scheduler armed.")
+        except Exception as e:
+            logger.warning("CEREBRO scheduler failed to start: %s", e)
 
         # ─────────── ADMIN SEED · self-healing on every boot ───────────
         # Two layers, both idempotent, so production never gets locked out:

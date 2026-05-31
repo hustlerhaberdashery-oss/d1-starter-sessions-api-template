@@ -1,9 +1,15 @@
 import React, { useEffect, useState } from "react";
-import { Newspaper, ExternalLink, Loader2, Globe, AlertTriangle } from "lucide-react";
+import { Newspaper, ExternalLink, Loader2, Globe, AlertTriangle, Sparkles } from "lucide-react";
 
 /**
  * <NewsReports /> — Sovereign WordPress feed + Meta Business Suite anchor.
  * Reads /api/news every page load; the backend caches for 10 min.
+ *
+ * Also surfaces the auto-drafted CEREBRO Global News Reports
+ * (`/api/news/cerebro`) — the daemon writes a fresh sovereign briefing
+ * every NEWS_DRAFT_INTERVAL_HOURS in the Suzerain's voice and stores
+ * the draft in MongoDB (plus pushes to WordPress as a draft when
+ * WORDPRESS_APP_PASSWORD is configured).
  */
 const BACKEND_URL =
   process.env.REACT_APP_BACKEND_URL ||
@@ -24,15 +30,25 @@ function relative(iso) {
 
 export default function NewsReports() {
   const [items, setItems] = useState([]);
+  const [cerebroDrafts, setCerebroDrafts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState("");
 
   useEffect(() => {
-    fetch(`${BACKEND_URL}/api/news?limit=12`)
-      .then(async (r) => {
+    Promise.all([
+      fetch(`${BACKEND_URL}/api/news?limit=9`).then(async (r) => {
         const j = await r.json();
         if (!r.ok) throw new Error(j.detail || `HTTP ${r.status}`);
-        setItems(j.items || []);
+        return j.items || [];
+      }),
+      fetch(`${BACKEND_URL}/api/news/cerebro?limit=6`)
+        .then((r) => (r.ok ? r.json() : { items: [] }))
+        .then((j) => j.items || [])
+        .catch(() => []),
+    ])
+      .then(([wp, drafts]) => {
+        setItems(wp);
+        setCerebroDrafts(drafts);
       })
       .catch((e) => setErr(e.message || "News feed unreachable"))
       .finally(() => setLoading(false));
@@ -117,6 +133,57 @@ export default function NewsReports() {
           </a>
         ))}
       </div>
+
+      {/* ─── CEREBRO auto-drafted Global News Reports ─── */}
+      {cerebroDrafts.length > 0 && (
+        <div className="mt-10" data-testid="cerebro-news-section">
+          <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.3em] text-[#22D3EE] mb-3">
+            <Sparkles size={11} />
+            <span>CEREBRO · Global News Reports · auto-drafted</span>
+          </div>
+          <div className="grid sm:grid-cols-2 gap-4">
+            {cerebroDrafts.map((d, idx) => (
+              <article
+                key={d.id || idx}
+                className="rounded-xl border border-[#22D3EE]/30 bg-gradient-to-br from-[#001a1a] via-zinc-950 to-black p-5"
+                data-testid={`cerebro-draft-${idx}`}
+              >
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <div className="text-[9px] font-mono uppercase tracking-widest text-[#22D3EE]">
+                    {d.beat || "Sovereign Briefing"}
+                  </div>
+                  <div className="text-[9px] font-mono uppercase tracking-widest text-zinc-600">
+                    {relative(d.created_at)}
+                  </div>
+                </div>
+                <h3 className="font-display font-bold text-base text-white leading-tight mb-2">
+                  {d.title}
+                </h3>
+                <div
+                  className="text-[12px] text-zinc-300 leading-relaxed prose-invert max-h-44 overflow-hidden relative"
+                  dangerouslySetInnerHTML={{ __html: d.body }}
+                />
+                <div className="mt-3 flex flex-wrap items-center gap-2 text-[9px] font-mono uppercase tracking-widest">
+                  {d.wp_pushed ? (
+                    <a
+                      href={d.wp_link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[#F5C518] hover:underline inline-flex items-center gap-1"
+                    >
+                      View on WordPress <ExternalLink size={9} />
+                    </a>
+                  ) : (
+                    <span className="text-zinc-600">
+                      Local draft · WP push pending creds
+                    </span>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      )}
     </section>
   );
 }
