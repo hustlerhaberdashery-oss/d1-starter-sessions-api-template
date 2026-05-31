@@ -33,7 +33,7 @@ const STOREFRONTS = [
     sub: "Sovereign Law Library",
     icon: BookOpen,
     accent: "#22D3EE",
-    note: "Featuring · Exodus 2024",
+    note: "Featuring · Exodus 2024 + Emerald Tablets bestseller by Willie Brown",
     featured_href: "https://lexloci.vhx.tv/products/exodus-2024",
     featured_label: "Watch Exodus 2024",
   },
@@ -92,6 +92,15 @@ const STOREFRONTS = [
     icon: Award,
     accent: "#F5C518",
     note: "Full 4K mastercut of the First Annual Binge Stream TV Awards. Music · Power · Sovereignty.",
+  },
+  {
+    id: "emeraldtablets",
+    name: "Emerald Tablets · Willie Brown",
+    href: "https://lexloci.vhx.tv/browse",
+    sub: "Lex Loci · Bestseller",
+    icon: BookOpen,
+    accent: "#10B981",
+    note: "Freeing Yourself From Debt · Sovereign law primer · #1 bestseller on Lex Loci.",
   },
 ];
 

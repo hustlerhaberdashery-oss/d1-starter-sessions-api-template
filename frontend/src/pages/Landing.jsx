@@ -7,7 +7,9 @@ import LandingT1000Ribbon from "@/components/LandingT1000Ribbon";
 import SimulcastRibbon from "@/components/SimulcastRibbon";
 import BackstageBackdrop from "@/components/BackstageBackdrop";
 import LandingSwapPreview from "@/components/LandingSwapPreview";
-import CryptoComReferral from "@/components/CryptoComReferral";
+import AffiliateHub from "@/components/AffiliateHub";
+import FounderProfile from "@/components/FounderProfile";
+import VaultLive from "@/components/VaultLive";
 import SovereignStorefronts from "@/components/SovereignStorefronts";
 import CreatorManifest from "@/components/CreatorManifest";
 import SznRwaDexHero from "@/components/SznRwaDexHero";
@@ -160,11 +162,21 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* ──────────────── CRYPTO.COM REFERRAL · $25 ONBOARDING BONUS ──────────────── */}
-      <CryptoComReferral />
+      {/* ──────────────── FOUNDER · SHUG WHITE · SOVEREIGN AFFILIATE ──────────────── */}
+      <FounderProfile />
+
+      {/* ──────────────── AFFILIATE HUB · TANGLED · CDC · BTC WALLET ──────────────── */}
+      <AffiliateHub />
 
       {/* ──────────────── SOVEREIGN DEX · LIVE SZNX RAIL ──────────────── */}
       <LandingSwapPreview />
+
+      {/* ──────────────── LIVE VAULT · SUZERAIN FLIXX (Jellyfin) ──────────────── */}
+      <VaultLive
+        title="Live Vault · Stream from the Throne"
+        subtitle="Pulled in real-time from the founder's self-hosted Suzerain Flixx Jellyfin server · every title plays in-app."
+        testidPrefix="landing-vault"
+      />
 
       {/* ──────────────── SOVEREIGN STOREFRONTS · VHX + JELLYFIN + FLIXX ──────────────── */}
       <SovereignStorefronts />

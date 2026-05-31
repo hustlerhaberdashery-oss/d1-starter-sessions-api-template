@@ -140,6 +140,72 @@ async def jellyfin_banned_books(limit: int = Query(60, ge=1, le=200)):
     return {"items": items, "total": data.get("TotalRecordCount", len(items)), "library_id": lib_id}
 
 
+@jellyfin_bureau.get("/vault")
+async def jellyfin_vault(per_library: int = Query(12, ge=1, le=40)):
+    """Public · returns the founder's full library tree as a single payload.
+
+    For every top-level library the founder has created, we return its
+    metadata + a small sample of items (capped by `per_library`). Stream
+    + poster URLs are proxied through our domain.
+    """
+    url, key = _config()
+    out = {"server": None, "libraries": []}
+    async with httpx.AsyncClient(timeout=20.0) as client:
+        # Server name first
+        try:
+            ri = await client.get(f"{url}/System/Info/Public")
+            if ri.status_code == 200:
+                ji = ri.json()
+                out["server"] = {"name": ji.get("ServerName"), "version": ji.get("Version")}
+        except Exception:
+            pass
+
+        try:
+            r = await client.get(f"{url}/Library/MediaFolders", headers=_headers(key))
+            r.raise_for_status()
+            folders = (r.json() or {}).get("Items", [])
+        except Exception as exc:
+            raise HTTPException(502, f"Jellyfin libraries unreachable: {str(exc)[:200]}")
+
+        for folder in folders:
+            fid = folder.get("Id")
+            fname = folder.get("Name") or ""
+            ftype = folder.get("CollectionType") or folder.get("Type")
+            if not fid:
+                continue
+            params = {
+                "Recursive": "true",
+                "ParentId": fid,
+                "IncludeItemTypes": "Book,AudioBook,MusicAlbum,Movie,Episode,Video,MusicVideo,Audio,Photo,Series",
+                "Limit": str(per_library),
+                "Fields": "Overview,ProductionYear,RunTimeTicks",
+                "SortBy": "DateCreated,SortName",
+                "SortOrder": "Descending",
+            }
+            items = []
+            total = 0
+            try:
+                ri = await client.get(f"{url}/Items", params=params, headers=_headers(key), timeout=15.0)
+                ri.raise_for_status()
+                jd = ri.json()
+                items = [_normalize_item(url, it) for it in jd.get("Items", [])]
+                total = jd.get("TotalRecordCount", len(items))
+            except Exception:
+                # Skip silently — slower libraries don't block the rest of the vault
+                items = []
+                total = 0
+            out["libraries"].append({
+                "id": fid,
+                "name": fname,
+                "type": ftype,
+                "total": total,
+                "items": items,
+            })
+    out["library_count"] = len(out["libraries"])
+    out["total_items"] = sum(lib.get("total", 0) for lib in out["libraries"])
+    return out
+
+
 @jellyfin_bureau.get("/library/{name}/items")
 async def jellyfin_library_named(name: str, limit: int = Query(60, ge=1, le=200)):
     """Public · returns items in any library whose name contains `name`."""
