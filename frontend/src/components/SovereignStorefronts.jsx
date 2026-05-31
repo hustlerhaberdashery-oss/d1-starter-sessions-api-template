@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { ExternalLink, Film, BookOpen, GraduationCap, ShoppingBag, Sparkles, Ghost, Award, Shield } from "lucide-react";
+import { ExternalLink, Film, BookOpen, GraduationCap, ShoppingBag, Sparkles, Ghost, Award, Shield, Music, Mic2, Newspaper, Tv2, Instagram, Radio, MonitorPlay } from "lucide-react"; // eslint-disable-line no-unused-vars
 
 /**
  * <SovereignStorefronts /> — public-facing index of every Hustler
@@ -110,6 +110,69 @@ const STOREFRONTS = [
     icon: Shield,
     accent: "#F5C518",
     note: "ULTRON config · CEREBRO init · TELETRAN sky-spy · BRC-20 sentinel · TikTok data reclamation.",
+  },
+  {
+    id: "suzerain-feed",
+    name: "Suzerain Feed",
+    to: "/suzerain-feed",
+    sub: "Reclaimed cultural signal · 11 bangers",
+    icon: Instagram,
+    accent: "#FF2A5C",
+    note: "6 TikTok-banned doctrine drops + 5 Instagram cultural classics — canonical home.",
+  },
+  {
+    id: "godzgun-channel",
+    name: "GodzGun Media Channel",
+    href: "https://thehustlerhaberdashery.vhx.tv/godzgun-media-channel",
+    sub: "VHX · Long-form theology",
+    icon: Mic2,
+    accent: "#D4A24C",
+    note: "Sovereign press — doctrine, theology, tactical literature in long-form video.",
+  },
+  {
+    id: "brong-ahafo",
+    name: "Brong Ahafo Badness",
+    href: "https://open.spotify.com/album/67oad4NIEIIZ2WtsRxbRN4?si=DvaFH5IAT5aHuklcx_4KKw",
+    sub: "Spotify · Founder Album",
+    icon: Music,
+    accent: "#1DB954",
+    note: "Flagship Shugify album · streamed worldwide on Spotify.",
+  },
+  {
+    id: "we-bad-catom",
+    name: "WE BAD · Starboy Catom",
+    href: "https://social.tunecore.com/linkShare?linkid=B0OeBSCDDQoaGWCGTf8jrg",
+    sub: "TuneCore · Cross-DSP",
+    icon: Radio,
+    accent: "#F97316",
+    note: "Suzerain affiliate artist · single distributed across every major DSP via TuneCore.",
+  },
+  {
+    id: "twitch-live",
+    name: "Twitch · Hustler Haberdashery",
+    href: "https://www.twitch.tv/hustlerhaberdashery",
+    sub: "Live Broadcast · 24/7",
+    icon: Tv2,
+    accent: "#9146FF",
+    note: "Founder live streams, council voice broadcasts, sovereign discourse.",
+  },
+  {
+    id: "restream-guest",
+    name: "Guest Host · Restream Studio",
+    href: "https://studio.restream.io/wmm-vqcn-xua",
+    sub: "Multi-platform broadcast",
+    icon: MonitorPlay,
+    accent: "#22D3EE",
+    note: "Drop into the Suzerain's live show as guest host · Restream-powered green room.",
+  },
+  {
+    id: "wordpress-editorial",
+    name: "Sovereign Editorial · WordPress",
+    href: "https://thehustlershaberdashery.wordpress.com/strategic-jurisdictional-intelligencethe-unseen-framework-of-asset-protection-and-entity-structuring/",
+    sub: "Strategic Jurisdictional Intelligence",
+    icon: Newspaper,
+    accent: "#21759B",
+    note: "Long-form essays · Strategic Jurisdictional Intelligence: the unseen framework of asset protection and entity structuring.",
   },
 ];
 

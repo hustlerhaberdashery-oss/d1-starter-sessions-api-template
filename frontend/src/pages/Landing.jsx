@@ -9,6 +9,7 @@ import BackstageBackdrop from "@/components/BackstageBackdrop";
 import LandingSwapPreview from "@/components/LandingSwapPreview";
 import AffiliateHub from "@/components/AffiliateHub";
 import FounderProfile from "@/components/FounderProfile";
+import RespectTheHustlerTiers from "@/components/RespectTheHustlerTiers";
 import VaultLive from "@/components/VaultLive";
 import SovereignStorefronts from "@/components/SovereignStorefronts";
 import CreatorManifest from "@/components/CreatorManifest";
@@ -164,6 +165,9 @@ export default function Landing() {
 
       {/* ──────────────── FOUNDER · SHUG WHITE · SOVEREIGN AFFILIATE ──────────────── */}
       <FounderProfile />
+
+      {/* ──────────────── RESPECT THE HUSTLER · 2-TIER SUBSCRIPTIONS ──────────────── */}
+      <RespectTheHustlerTiers />
 
       {/* ──────────────── AFFILIATE HUB · TANGLED · CDC · BTC WALLET ──────────────── */}
       <AffiliateHub />
