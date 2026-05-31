@@ -5,6 +5,7 @@ import {
   Wallet, ChevronDown, Activity, Anchor, AlertTriangle,
 } from "lucide-react";
 import { BrowserProvider, Contract, parseUnits, formatUnits, MaxUint256 } from "ethers";
+import RecentTrades from "@/components/RecentTrades";
 
 /**
  * /admirals-bridge — REAL DEX dApp · Sovereign AMM execution.
@@ -561,6 +562,11 @@ export default function AdmiralsBridge() {
           <div className="mt-3 text-center text-[10px] tracking-widest text-zinc-600">
             Settles directly on Cronos via SZNRouter <a href={`https://cronoscan.com/address/${SZN_ROUTER}`} target="_blank" rel="noopener noreferrer" className="text-zinc-400 hover:text-[#F5C518]">{short(SZN_ROUTER)}</a>
           </div>
+        </section>
+
+        {/* ── RECENT TRADES TABLE ── */}
+        <section className="max-w-3xl mx-auto mt-8">
+          <RecentTrades />
         </section>
       </main>
 

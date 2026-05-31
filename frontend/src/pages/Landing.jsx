@@ -10,6 +10,7 @@ import LandingSwapPreview from "@/components/LandingSwapPreview";
 import AffiliateHub from "@/components/AffiliateHub";
 import FounderProfile from "@/components/FounderProfile";
 import RespectTheHustlerTiers from "@/components/RespectTheHustlerTiers";
+import SznxRadio from "@/components/SznxRadio";
 import VaultLive from "@/components/VaultLive";
 import SovereignStorefronts from "@/components/SovereignStorefronts";
 import CreatorManifest from "@/components/CreatorManifest";
@@ -510,6 +511,9 @@ export default function Landing() {
       </section>
 
       <SovereignSeal />
+
+      {/* ──────────────── SZNX RADIO · STICKY MUSIC PLAYER ──────────────── */}
+      <SznxRadio />
     </div>
   );
 }
