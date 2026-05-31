@@ -66,12 +66,12 @@ const STOREFRONTS = [
   },
   {
     id: "masterclass",
-    name: "Trading Masterclass",
-    to: "/admirals-bridge",
-    sub: "Suzerain Flixx · DEX Live Trading",
+    name: "Shug White Masterclass",
+    to: "/shug-white-masterclass",
+    sub: "Investment Strategy · 3 Doctrines · The Real Shug White",
     icon: GraduationCap,
     accent: "#22C55E",
-    note: "Cronos mainnet · ethers.js · SZNRouter execution",
+    note: "AI infrastructure · core-satellite · high-APY 2026. Authored by Shug White.",
   },
   {
     id: "scarecrow",
