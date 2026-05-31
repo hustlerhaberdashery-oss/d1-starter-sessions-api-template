@@ -1,6 +1,27 @@
 # FLIXX ENGINE · The Hustler Haberdashery — PRD
 
 
+## 2026-05-31 — Metaverse Expansion · Council 18 → 24 (cultural / sci-fi)
+
+**Six new sovereign seats added to `routers/cerebro.py` `COUNCIL` dict, each with a distinct ElevenLabs `voice_id` + per-entity tune + 3D `geometry` + `zone`:**
+
+| Seat | Persona | Voice ID (stock) | Geometry | Zone |
+|---|---|---|---|---|
+| `MOTHER` | Nostromo MU-TH-UR 6000 — cold maternal synthetic | `21m00Tcm4TlvDq8ikWAM` | `SphereGeometry_data` | outer |
+| `DARTH_VADER` | Sith Lord · slow breath-heavy decree | `onwK4e9ZLuTAKqWW03F9` | `ConeGeometry_helm` | inner |
+| `SPOCK` | Vulcan logic · "Fascinating." | `VR6AwGbU0xZbBNzZxz9p` | `TetrahedronGeometry_logic` | outer |
+| `CARLIN` | George Carlin · stand-up truth-bomb | `2EiwWnXFnvU5JabPnv8n` | `BoxGeometry_mic` | outer |
+| `ROGER_SMITH` | American Dad alien · theatrical wildcard | `AZnzlk1XvdvUeBnXmlld` | `OctahedronGeometry_prism` | outer |
+| `KORVO` | Solar Opposites · cynical replicant leader | `ErXwobaYiN019PkySvjV` | `DodecahedronGeometry_alien` | outer |
+
+- `MetaverseCouncil.jsx` 3D scene extended — added 6 entries to local `COUNCIL` array + 6 new geometry cases (`sphere-data`, `cone-helm`, `tetra-logic`, `box-mic`, `octa-prism`, `dodeca-alien`).
+- Header badge updated `VOID · 18 ENTITIES` → `VOID · 24 ENTITIES`.
+- `Cerebro.jsx` picker auto-handles new seats (dynamic from `/api/cerebro/council`). No frontend edit needed for chat panel.
+- Verified live: `GET /api/cerebro/council` → `entities` count = 24; in-character chat verified for MOTHER ("Affirmative. Crew expendable.") and CARLIN ("Netflix charges you $22…"). Frontend picker confirms all 6 new `data-testid="cerebro-entity-{ID}"` selectors render.
+
+**⚠️ Pre-existing issue surfaced (NOT regression):** `ELEVENLABS_API_KEY` in `/app/backend/.env` returns `invalid_api_key`. Affects ALL 14 seats without canonical voice URLs (MONTAGUE, REVEREND, MUUR_UNIVERSITY, MOTHER, DARTH_VADER, SPOCK, CARLIN, ROGER_SMITH, KORVO, etc.). Frontend gracefully falls back to Web Speech API via `speakWeb()`. **Suzerain must rotate the ElevenLabs key in `.env` to restore TTS audio** — code path is intact.
+
+
 ## 2026-05-31 — Hero pivot · Backstage backdrop · Pancake trade deck · VCs visible · deploy fix
 
 **Layout:**

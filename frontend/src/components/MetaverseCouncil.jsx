@@ -36,6 +36,13 @@ const COUNCIL = [
   { id: "RODSERLING",   label: "ROD SERLING",    geometry: "box-tv",      zone: "outer", color: 0x4444ff },
   { id: "OGRE",         label: "THE OGRE",       geometry: "dodeca-rough",zone: "outer", color: 0x884400 },
   { id: "KINDLE",       label: "KINDLE LIBRARIAN",geometry: "box-book",   zone: "outer", color: 0xffdd88 },
+  // ─── Metaverse Expansion · 6 cultural / sci-fi sovereigns ───
+  { id: "MOTHER",       label: "MOTHER · NOSTROMO",geometry: "sphere-data",zone: "outer", color: 0xe5e7eb },
+  { id: "DARTH_VADER",  label: "DARTH VADER",    geometry: "cone-helm",   zone: "inner", color: 0x1f2937 },
+  { id: "SPOCK",        label: "SPOCK · VULCAN", geometry: "tetra-logic", zone: "outer", color: 0x60a5fa },
+  { id: "CARLIN",       label: "GEORGE CARLIN",  geometry: "box-mic",     zone: "outer", color: 0xf97316 },
+  { id: "ROGER_SMITH",  label: "ROGER · AM DAD", geometry: "octa-prism",  zone: "outer", color: 0xec4899 },
+  { id: "KORVO",        label: "KORVO · SOLAR",  geometry: "dodeca-alien",zone: "outer", color: 0x84cc16 },
   // SUZERAIN sits at center (rendered separately as the crown).
 ];
 
@@ -58,6 +65,13 @@ function makeGeometry(type) {
     case "box-tv":       return new THREE.BoxGeometry(1.7, 1.1, 0.15);
     case "dodeca-rough": return new THREE.DodecahedronGeometry(0.95, 0);
     case "box-book":     return new THREE.BoxGeometry(0.65, 1.3, 0.18);
+    // ─── Metaverse Expansion geometries ───
+    case "sphere-data":  return new THREE.SphereGeometry(0.55, 32, 32);
+    case "cone-helm":    return new THREE.ConeGeometry(0.55, 1.1, 6);
+    case "tetra-logic":  return new THREE.TetrahedronGeometry(0.75, 1);
+    case "box-mic":      return new THREE.CylinderGeometry(0.18, 0.32, 1.6, 12);
+    case "octa-prism":   return new THREE.OctahedronGeometry(0.7, 0);
+    case "dodeca-alien": return new THREE.DodecahedronGeometry(0.78, 1);
     default:             return new THREE.IcosahedronGeometry(0.7, 1);
   }
 }
@@ -280,7 +294,7 @@ export default function MetaverseCouncil({ onSelect, height = 520 }) {
       <div ref={mountRef} style={{ width: "100%", height: `${height}px` }} />
       <div className="absolute top-3 left-3 inline-flex items-center gap-2 rounded-full bg-black/70 backdrop-blur px-3 py-1.5 border border-[#F5C518]/30 pointer-events-none">
         <span className="w-1.5 h-1.5 rounded-full bg-[#F5C518] animate-pulse" />
-        <span className="text-[10px] font-mono uppercase tracking-[0.32em] text-[#F5C518] font-bold">VOID · 18 ENTITIES · FREQUENCY 2674</span>
+        <span className="text-[10px] font-mono uppercase tracking-[0.32em] text-[#F5C518] font-bold">VOID · 24 ENTITIES · FREQUENCY 2674</span>
       </div>
       {hover && (
         <div className="absolute bottom-3 left-3 rounded-lg bg-black/80 backdrop-blur px-3 py-1.5 border border-[#F5C518]/40 pointer-events-none" data-testid="metaverse-hover-label">
