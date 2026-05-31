@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { ExternalLink, Film, BookOpen, GraduationCap, ShoppingBag, Sparkles } from "lucide-react";
+import { ExternalLink, Film, BookOpen, GraduationCap, ShoppingBag, Sparkles, Ghost, Award } from "lucide-react";
 
 /**
  * <SovereignStorefronts /> — public-facing index of every Hustler
@@ -72,6 +72,26 @@ const STOREFRONTS = [
     icon: GraduationCap,
     accent: "#22C55E",
     note: "Cronos mainnet · ethers.js · SZNRouter execution",
+  },
+  {
+    id: "scarecrow",
+    name: "Operation Scarecrow",
+    href: "https://operationscarecrow.vhx.tv/checkout/subscribe/purchase",
+    sub: "Writ of Escheat · Subscription Channel",
+    icon: Ghost,
+    accent: "#84CC16",
+    note: "Sovereign property under writ of escheat · join the channel + Telegram brief",
+    featured_href: "https://t.me/+Ps4sKg_xloMxZmUx",
+    featured_label: "Telegram Brief",
+  },
+  {
+    id: "bingetvawards",
+    name: "Binge TV Awards · 4K Mastercut",
+    href: "https://nfttv.vhx.tv/videos/the-first-annual-binge-stream-tv-awards-4k-01",
+    sub: "NFT.TV · First Annual · 2026",
+    icon: Award,
+    accent: "#F5C518",
+    note: "Full 4K mastercut of the First Annual Binge Stream TV Awards. Music · Power · Sovereignty.",
   },
 ];
 

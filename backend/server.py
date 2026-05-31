@@ -2687,6 +2687,7 @@ from routers.wise import wise_bureau                  # noqa: E402
 from routers.effect import effect_bureau              # noqa: E402
 from routers.surfaces import surfaces_bureau          # noqa: E402
 from routers.awakening import awakening_bureau        # noqa: E402
+from routers.kindle import kindle_bureau              # noqa: E402
 api.include_router(vigil_bureau)
 api.include_router(finance_bureau)
 api.include_router(social_bureau)
@@ -2704,6 +2705,7 @@ api.include_router(wise_bureau)
 api.include_router(effect_bureau)
 api.include_router(surfaces_bureau)
 api.include_router(awakening_bureau)
+api.include_router(kindle_bureau)
 
 # ────────────────────────── MOUNT + CORS ──────────────────────────
 app.include_router(api)
