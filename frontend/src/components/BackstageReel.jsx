@@ -9,9 +9,13 @@ import { Film, ExternalLink } from "lucide-react";
  * Cam 13 raw roll.
  */
 const REEL = [
-  { id: "sv-001", label: "Cam 4 · Shug + James · Backstage", url: "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/gxsnag4w_CAM%204%20SHUG%20AND%20JAMES%20BACKSTAGE.MOV" },
-  { id: "sv-002", label: "Cam 4 · Exit From Sprinter",       url: "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/9rhtpyk5_CAM%204%20exit%20from%20sprinter.MOV" },
-  { id: "sv-003", label: "Cam 13 · Raw Roll",                url: "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/kgybdv6t_C0013.MOV" },
+  { id: "sv-001", label: "Cam 4 · Shug + James · Backstage",        url: "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/gxsnag4w_CAM%204%20SHUG%20AND%20JAMES%20BACKSTAGE.MOV" },
+  { id: "sv-002", label: "Cam 4 · Exit From Sprinter",              url: "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/9rhtpyk5_CAM%204%20exit%20from%20sprinter.MOV" },
+  { id: "sv-003", label: "Cam 13 · Raw Roll",                       url: "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/kgybdv6t_C0013.MOV" },
+  { id: "sv-004", label: "Binge TV Awards · Opening Video",          url: "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/qvisk47e_The%20binge%20tv%20awards%20OPENING%20VIDEO.mp4" },
+  { id: "sv-005", label: "Chainflower · Live Performance",           url: "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/q1d613ya_CHAINFLOWER%20PERFORMANCE%20LIVE%20.MP4" },
+  { id: "sv-006", label: "Sovereign · 2021 Roll",                    url: "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/yerubtkv_20210730_145307.mov" },
+  { id: "sv-007", label: "Promo · Seventies Cut",                    url: "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/uipe7558_70s-seventies.mp4" },
 ];
 
 export default function BackstageReel() {

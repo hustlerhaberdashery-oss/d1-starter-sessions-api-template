@@ -47,6 +47,7 @@ export default function VaultLive({
   title = "Live Vault · Suzerain Flixx",
   subtitle = "Every title streams in-app · sovereign tunnel · no third-party players",
   testidPrefix = "vault",
+  maxItems = 0, // 0 = show all; positive = cap items rendered per section
 }) {
   const [vault, setVault] = useState(null);
   const [err, setErr] = useState("");
@@ -123,18 +124,22 @@ export default function VaultLive({
         </div>
       )}
 
-      {libs.map((lib) => (
+      {libs.map((lib) => {
+        const renderItems = maxItems > 0 ? (lib.items || []).slice(0, maxItems) : (lib.items || []);
+        return (
         <div key={lib.id} className="mb-10 last:mb-0">
           <div className="flex items-baseline justify-between mb-3">
             <h3 className="font-display font-bold text-lg sm:text-xl text-white tracking-tight">
               {lib.name}
             </h3>
             <span className="text-[10px] font-mono uppercase tracking-widest text-zinc-500">
-              {lib.total} title{lib.total === 1 ? "" : "s"} · {lib.type}
+              {maxItems > 0 && lib.total > maxItems
+                ? `${maxItems} of ${lib.total}`
+                : `${lib.total} title${lib.total === 1 ? "" : "s"}`} · {lib.type}
             </span>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3">
-            {(lib.items || []).map((it) => (
+            {renderItems.map((it) => (
               <button
                 key={it.id}
                 onClick={() => setActive(it)}
@@ -158,7 +163,8 @@ export default function VaultLive({
             ))}
           </div>
         </div>
-      ))}
+        );
+      })}
 
       {active && (
         <VaultPlayer

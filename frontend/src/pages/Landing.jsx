@@ -15,7 +15,7 @@ import CreatorManifest from "@/components/CreatorManifest";
 import SznRwaDexHero from "@/components/SznRwaDexHero";
 import FreeChannelGuide from "@/components/FreeChannelGuide";
 import FlixxCinemaStrip from "@/components/FlixxCinemaStrip";
-import BrongAhafoBlock from "@/components/BrongAhafoBlock";
+import BrongAhafoBlock from "@/components/BrongAhafoBlock"; // eslint-disable-line no-unused-vars -- preserved for ShugifyPlayer module
 import WorldCupGlobalStrip from "@/components/WorldCupGlobalStrip";
 import CtvLaunchPitch from "@/components/CtvLaunchPitch";
 import CerebroBroadcast from "@/components/CerebroBroadcast";
@@ -176,6 +176,7 @@ export default function Landing() {
         title="Masterclass Wing · Live from the Throne"
         subtitle="Trading. Bitcoin. Scalping. Crypto education — pulled directly from the founder's BFF Masterclass vault."
         filterNames={["bff", "master class", "masterclass", "training", "course", "class"]}
+        maxItems={8}
         testidPrefix="landing-vault"
       />
 
@@ -197,8 +198,8 @@ export default function Landing() {
       {/* ──────────────── FLIXX PUBLIC-DOMAIN CINEMA · 137 FILMS ──────────────── */}
       <FlixxCinemaStrip />
 
-      {/* ──────────────── BRONG AHAFO BADNESS · SPOTIFY EMBED ──────────────── */}
-      <BrongAhafoBlock />
+      {/* ──────────────── BRONG AHAFO BADNESS · moved to /module/ShugifyPlayer ──────────────── */}
+      {/* Suzerain directive: Shugify-aspect blocks live inside the Shugify module, not Landing. */}
 
       {/* ──────────────── WORLD CUP · GLOBAL BROADCAST ──────────────── */}
       <WorldCupGlobalStrip />
@@ -286,7 +287,7 @@ export default function Landing() {
       {/* ──────────────── TRENDING / ON DEMAND · LIVE FROM THE VAULT ──────────────── */}
       <VaultLive
         title="On Demand Library · Trending Now"
-        subtitle="Black History · Kung Fu · Cinema Noir · African Originals — streamed in-app from the Suzerain vault. Empty libraries are hidden automatically."
+        subtitle="Black History · Kung Fu · Cinema Noir · African Originals — streamed in-app from the Suzerain vault. Capped at 8 titles per category · full library inside the app."
         filterNames={[
           "black history", "history",
           "kung fu", "martial",
@@ -295,52 +296,12 @@ export default function Landing() {
           "flixx", "binge",
           "trending", "demand",
         ]}
+        maxItems={8}
         testidPrefix="trending-vault"
       />
 
-      {/* ──────────────── CATALOG BELL COW · Survive the Summer (Shugify) ──────────────── */}
-      <section id="bell-cow" className="relative mx-auto max-w-[1440px] px-4 sm:px-10 py-10" data-testid="landing-bellcow">
-        <div className="relative overflow-hidden rounded-xl border border-[#F5C518]/40 bg-gradient-to-br from-[#F5C518]/15 via-black to-black">
-          <div className="grid lg:grid-cols-[380px_1fr] gap-8 p-8 sm:p-12 items-center">
-            {/* Album artwork (served from local /assets — Shugify-owned) */}
-            <div className="relative aspect-square rounded-xl overflow-hidden border border-[#F5C518]/30 shadow-2xl shadow-[#F5C518]/10">
-              <img
-                src="/assets/survive-the-summer-cover.jpg"
-                alt="Survive the Summer album artwork"
-                className="w-full h-full object-cover"
-                data-testid="landing-bellcow-artwork"
-              />
-              <div className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded bg-[#F5C518] text-black px-2 py-0.5 font-mono text-[9px] font-black uppercase tracking-widest">★ Bell Cow</div>
-              <div className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded bg-black/75 backdrop-blur border border-[#22C55E]/40 text-[#22C55E] px-2 py-0.5 font-mono text-[9px] font-black uppercase tracking-widest">Shugify Native</div>
-            </div>
-            <div>
-              <div className="flex items-start gap-2 mb-4 flex-wrap">
-                <span className="inline-flex items-center gap-1.5 rounded bg-white/5 border border-white/10 text-white/70 px-2.5 py-1 font-mono text-[10px] uppercase tracking-widest">Suzerain Catalog · Sovereign Distribution</span>
-              </div>
-              <h2 className="font-display font-black text-4xl sm:text-6xl tracking-tighter">Survive the <span className="text-[#F5C518]">Summer</span></h2>
-              <p className="mt-5 text-[#B3B3B3] text-base max-w-lg leading-relaxed">
-                The catalog cornerstone. Streaming exclusively on Shugify — the Federation's own music bureau. No middlemen. No DSPs. No cuts. Just the Suzerain's signal, direct.
-              </p>
-              <div className="mt-6 flex flex-wrap gap-3">
-                <Link
-                  to="/module/ShugifyPlayer"
-                  className="inline-flex items-center gap-2 h-11 px-6 rounded-md bg-[#F5C518] hover:bg-[#E0AF00] text-black font-mono text-[12px] font-bold uppercase tracking-widest"
-                  data-testid="landing-bellcow-shugify"
-                >
-                  ▶ Play on Shugify
-                </Link>
-                <Link
-                  to="/module/ShugifyPlayer"
-                  className="inline-flex items-center gap-2 h-11 px-6 rounded-md border border-white/20 hover:bg-white/5 text-white font-mono text-[12px] font-bold uppercase tracking-widest"
-                  data-testid="landing-bellcow-browse"
-                >
-                  Browse Catalog
-                </Link>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* ──────────────── SURVIVE THE SUMMER · moved to /module/ShugifyPlayer ──────────────── */}
+      {/* Suzerain directive: Shugify-aspect catalog blocks live inside the Shugify module. */}
 
       {/* ──────────────── SOVEREIGN CREATOR MANIFEST ──────────────── */}
       <CreatorManifest />
