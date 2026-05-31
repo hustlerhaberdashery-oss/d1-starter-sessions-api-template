@@ -38,6 +38,8 @@ export default function Navbar() {
           <NavLink to="/muur-university" className={({isActive}) => `hover:text-white transition-colors ${isActive ? "text-[#F5C518]" : "text-[#B3B3B3]"}`} data-testid="nav-muur">Muur&nbsp;U</NavLink>
           <NavLink to="/earn-engine" className={({isActive}) => `hover:text-white transition-colors ${isActive ? "text-emerald-400" : "text-emerald-500/80"}`} data-testid="nav-earn">Earn</NavLink>
           <NavLink to="/awakening-protocol" className={({isActive}) => `hover:text-white transition-colors ${isActive ? "text-[#F5C518]" : "text-[#B3B3B3]"}`} data-testid="nav-awakening">Awakening</NavLink>
+          <NavLink to="/admirals-bridge" className={({isActive}) => `hover:text-white transition-colors font-bold ${isActive ? "text-[#F5C518]" : "text-[#F5C518]/90"}`} data-testid="nav-trade">Trade</NavLink>
+          <NavLink to="/web6" className={({isActive}) => `hover:text-white transition-colors ${isActive ? "text-[#F5C518]" : "text-[#B3B3B3]"}`} data-testid="nav-web6">VCs</NavLink>
           <NavLink to="/cerebro" className={({isActive}) => `hover:text-white transition-colors ${isActive ? "text-[#F5C518]" : "text-[#B3B3B3]"}`} data-testid="nav-cerebro">Council</NavLink>
           <NavLink to="/passages" className={({isActive}) => `hover:text-white transition-colors ${isActive ? "text-[#F5C518]" : "text-[#B3B3B3]"}`} data-testid="nav-passages">Gnosis</NavLink>
           <NavLink to="/manifesto" className={({isActive}) => `hover:text-white transition-colors ${isActive ? "text-[#F5C518]" : "text-[#B3B3B3]"}`} data-testid="nav-manifesto">Manifesto</NavLink>

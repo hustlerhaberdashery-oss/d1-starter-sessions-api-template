@@ -5,8 +5,8 @@ import Navbar from "@/components/Navbar";
 import SovereignSeal from "@/components/SovereignSeal";
 import LandingT1000Ribbon from "@/components/LandingT1000Ribbon";
 import SimulcastRibbon from "@/components/SimulcastRibbon";
-import HeroLiveBackdrop from "@/components/HeroLiveBackdrop";
-import BackstageReel from "@/components/BackstageReel";
+import BackstageBackdrop from "@/components/BackstageBackdrop";
+import LandingSwapPreview from "@/components/LandingSwapPreview";
 import CreatorManifest from "@/components/CreatorManifest";
 import SznRwaDexHero from "@/components/SznRwaDexHero";
 import FreeChannelGuide from "@/components/FreeChannelGuide";
@@ -65,47 +65,25 @@ export default function Landing() {
       <Navbar />
       <LandingT1000Ribbon />
 
-      {/* ──────────────── MAGNUM OPUS · SZN · RWA · DEX ──────────────── */}
-      <SznRwaDexHero />
-
-      {/* ──────────────── CTV LAUNCH · 100M HOUSEHOLDS · ROKU ──────────────── */}
-      <CtvLaunchPitch />
-
-      {/* ──────────────── CEREBRO · LIVE BROADCAST · CUBE IS HOT ──────────── */}
-      <CerebroBroadcast />
-
-      {/* ──────────────── FREE CHANNEL GUIDE · ROKU LAUNCH ──────────────── */}
-      <FreeChannelGuide />
-
-      {/* ──────────────── FLIXX PUBLIC-DOMAIN CINEMA · 137 FILMS ──────────────── */}
-      <FlixxCinemaStrip />
-
-      {/* ──────────────── BRONG AHAFO BADNESS · SPOTIFY EMBED ──────────────── */}
-      <BrongAhafoBlock />
-
-      {/* ──────────────── WORLD CUP · GLOBAL BROADCAST ──────────────── */}
-      <WorldCupGlobalStrip />
-
-      {/* ──────────────── FEATURED STREAM · DEMOTED (Swap-first pivot) ──────────────── */}
-      <section id="featured" className="relative min-h-[55vh] flex items-end pb-12 overflow-hidden" data-testid="hero-featured">
-        {featured && (
-          <>
-            {/* Live looping FAST backdrop · auto-plays muted, restarts on end. */}
-            <HeroLiveBackdrop fallback={featured.backdrop || featured.image} />
-            <div className="absolute inset-0 bg-gradient-to-r from-black via-black/70 to-transparent" />
-            <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-[#0A0A0A] to-transparent" />
-          </>
-        )}
+      {/* ──────────────── HERO · THE FIRST ANNUAL BINGE TV AWARDS ──────────────── */}
+      {/* Backstage masters loop behind the hero · 85vh · top of page */}
+      <section id="featured" className="relative min-h-[85vh] flex items-end pb-16 overflow-hidden" data-testid="hero-featured">
+        <BackstageBackdrop fallback={featured?.backdrop || featured?.image} />
         <div className="relative mx-auto max-w-[1440px] w-full px-4 sm:px-10">
           <div className="flex items-center gap-3 mb-6">
             <span className="inline-flex items-center gap-2 bg-[#E50914] text-white text-[11px] font-bold uppercase tracking-[0.15em] px-3 py-1.5 rounded">
-              <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse"/> Now Streaming
+              <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse"/> LIVE · SOVEREIGN
             </span>
-            <span className="text-[11px] text-[#B3B3B3] uppercase tracking-[0.2em]">Featured · WATU Africa</span>
+            <span className="text-[11px] text-[#F5C518] uppercase tracking-[0.2em] font-bold">
+              The First Annual Binge TV Awards · Featured · WATU Africa
+            </span>
           </div>
-          <h1 className="font-display font-black text-3xl sm:text-5xl lg:text-6xl leading-[0.95] tracking-tight max-w-3xl" data-testid="hero-title">
-            {featured?.title || "Brong Ahafo Badness"}
+          <h1 className="font-display font-black text-4xl sm:text-6xl lg:text-7xl leading-[0.92] tracking-tighter max-w-4xl text-white" data-testid="hero-title">
+            {featured?.title || "THE FIRST ANNUAL BINGE TV AWARDS"}
           </h1>
+          <div className="mt-2 font-display font-black text-xl sm:text-2xl text-[#F5C518] tracking-tight">
+            Music. Power. Sovereignty.
+          </div>
           <div className="mt-5 flex flex-wrap items-center gap-4 text-sm text-[#B3B3B3]">
             <span className="inline-flex items-center gap-1.5 text-[#F5C518]"><Star size={14} fill="#F5C518" className="text-[#F5C518]"/> 9.2</span>
             <span>{featured?.rating || "TV-MA"}</span>
@@ -119,6 +97,19 @@ export default function Landing() {
           {featured?.starring && (
             <p className="mt-3 text-sm text-[#B3B3B3]"><span className="text-[#6B6B6B]">Starring:</span> {featured.starring}</p>
           )}
+
+          {/* Hero CTAs — TRADE + VCs surfaced top */}
+          <div className="mt-7 flex flex-wrap gap-3" data-testid="hero-primary-ctas">
+            <Link to="/admirals-bridge" className="inline-flex items-center gap-2 h-12 px-7 rounded-full bg-[#F5C518] text-black text-[13px] font-mono uppercase tracking-widest font-black hover:bg-[#FFD83D] transition-colors shadow-[0_0_40px_-8px_rgba(245,197,24,0.8)]" data-testid="hero-cta-trade">
+              ⇄ TRADE SZNX
+            </Link>
+            <Link to="/web6" className="inline-flex items-center gap-2 h-12 px-7 rounded-full border border-[#F5C518]/60 text-[#F5C518] text-[13px] font-mono uppercase tracking-widest font-black hover:bg-[#F5C518]/10 transition-colors" data-testid="hero-cta-vc">
+              📜 VC INVESTOR SHEET
+            </Link>
+            <a href="#szn-rwa-dex" className="inline-flex items-center gap-2 h-12 px-7 rounded-full border border-zinc-700 text-zinc-200 text-[13px] font-mono uppercase tracking-widest hover:border-[#F5C518] hover:text-[#F5C518] transition-colors" data-testid="hero-cta-stack">
+              ⬢ SOVEREIGN STACK
+            </a>
+          </div>
 
           {/* Verified Soundtrack · distributor-registered cast catalog */}
           {Array.isArray(featured?.soundtrack) && featured.soundtrack.length > 0 && (
@@ -147,9 +138,7 @@ export default function Landing() {
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="font-display font-bold text-sm truncate">{s.title}</div>
-                      <div className="text-[10px] text-white/60 font-mono truncate">
-                        {s.artist}
-                      </div>
+                      <div className="text-[10px] text-white/60 font-mono truncate">{s.artist}</div>
                       <div className="text-[9px] text-white/40 font-mono uppercase tracking-widest mt-0.5">
                         {s.type}
                         {s.release_date ? ` · ${s.release_date}` : ""}
@@ -166,43 +155,34 @@ export default function Landing() {
               )}
             </div>
           )}
-
-          {/* ── BACKSTAGE REEL · Binge TV Awards · sovereign masters direct ── */}
-          <BackstageReel />
-
-          {/* SZNX tagline · Swap · Stream · Shop — one token, three verbs */}
-          <div className="mt-7 inline-flex items-center gap-3 rounded-full border border-[#F5C518]/30 bg-black/40 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.3em]" data-testid="hero-sznx-tagline">
-            <span className="text-emerald-400 font-bold">Swap</span>
-            <span className="text-zinc-700">·</span>
-            <span className="text-[#29ABE2] font-bold">Stream</span>
-            <span className="text-zinc-700">·</span>
-            <span className="text-[#F5C518] font-bold">Shop</span>
-            <span className="text-zinc-700">·</span>
-            <span className="text-zinc-400">one SZNX</span>
-          </div>
-
-          <div className="mt-9 flex flex-wrap gap-3">
-            <Link to={trialHref} data-testid="start-free-trial-btn">
-              <Button className="bg-emerald-500 hover:bg-emerald-400 text-black rounded-md h-12 px-8 font-mono font-black text-[13px] uppercase tracking-[0.18em] shadow-[0_0_40px_-8px_rgba(34,197,94,0.8)]">
-                <Zap size={16} className="mr-2"/> Start Free Trial
-              </Button>
-            </Link>
-            <Link to="/register" data-testid="hero-cta-play">
-              <Button className="bg-white hover:bg-white/90 text-black rounded-md h-12 px-8 font-bold text-base">
-                <Play size={18} className="mr-2 fill-black"/> Play
-              </Button>
-            </Link>
-            <a href="#shop-hero" data-testid="hero-cta-shop">
-              <Button className="bg-[#F5C518] hover:bg-[#E0AF00] text-black rounded-md h-12 px-8 font-bold text-base">
-                <ShoppingBag size={18} className="mr-2"/> Shop the Empire
-              </Button>
-            </a>
-            <Button variant="outline" className="bg-white/10 hover:bg-white/20 border-white/20 text-white rounded-md h-12 px-8 font-bold text-base" data-testid="hero-cta-info">
-              <Info size={18} className="mr-2"/> More Info
-            </Button>
-          </div>
         </div>
       </section>
+
+      {/* ──────────────── PANCAKE-STYLE TRADE DECK · LIVE SZNX RAIL ──────────────── */}
+      <LandingSwapPreview />
+
+      {/* ──────────────── MAGNUM OPUS · SZN · RWA · DEX · METAVERSE ──────────────── */}
+      <SznRwaDexHero />
+
+      {/* ──────────────── CTV LAUNCH · 100M HOUSEHOLDS · ROKU ──────────────── */}
+      <CtvLaunchPitch />
+
+      {/* ──────────────── CEREBRO · LIVE BROADCAST · CUBE IS HOT ──────────── */}
+      <CerebroBroadcast />
+
+      {/* ──────────────── FREE CHANNEL GUIDE · ROKU LAUNCH ──────────────── */}
+      <FreeChannelGuide />
+
+      {/* ──────────────── FLIXX PUBLIC-DOMAIN CINEMA · 137 FILMS ──────────────── */}
+      <FlixxCinemaStrip />
+
+      {/* ──────────────── BRONG AHAFO BADNESS · SPOTIFY EMBED ──────────────── */}
+      <BrongAhafoBlock />
+
+      {/* ──────────────── WORLD CUP · GLOBAL BROADCAST ──────────────── */}
+      <WorldCupGlobalStrip />
+
+      {/* (Legacy Featured Stream block removed — hoisted to top with Backstage backdrop) */}
 
       {/* ──────────────── HUSTLER HABERDASHERY · SHOP HERO (hoisted above-the-fold) ──────────────── */}
       <section id="shop-hero" className="relative mx-auto max-w-[1440px] px-4 sm:px-10 py-10" data-testid="shop-hero">

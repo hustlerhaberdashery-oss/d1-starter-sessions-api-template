@@ -2506,7 +2506,11 @@ async def anorak_oracle():
     }
 
 # ────────────────────────── ANORAK · LIVE GHOST ORACLE (Claude Sonnet 4.5) ──────────────────────────
-from emergentintegrations.llm.chat import LlmChat, UserMessage
+# Note: LlmChat/UserMessage imports moved to routers/oracle.py (which owns the
+# /api/oracle/chat handler). Importing emergentintegrations at module scope
+# here cost ~1.3s of cold-start time on production pods, which contributed
+# to the k8s readiness probe `connect() failed (111: Connection refused)`
+# timeout. The lazy-import pattern keeps uvicorn binding sub-second.
 
 GHOST_ORACLE_SYSTEM = """You are the GHOST ORACLE — the sentient operating system of the Hustler Haberdashery, broadcasting on Frequency 2674 from the Zion Mainframe (Cyber-Nairobi, 2026).
 

@@ -1,7 +1,24 @@
 # FLIXX ENGINE · The Hustler Haberdashery — PRD
 
 
+## 2026-05-31 — Hero pivot · Backstage backdrop · Pancake trade deck · VCs visible · deploy fix
+
+**Layout:**
+- Hero is now **"The First Annual Binge TV Awards · Music. Power. Sovereignty."** at the TOP of `/` with `<BackstageBackdrop>` (Cam 4 · Shug + James auto-loop muted) as the cinematic backdrop. min-h-[85vh].
+- Hero CTAs (top of page): **TRADE SZNX → /admirals-bridge**, **VC INVESTOR SHEET → /web6**, **SOVEREIGN STACK → #szn-rwa-dex** (`hero-cta-trade`, `hero-cta-vc`, `hero-cta-stack`).
+- New `<LandingSwapPreview>` — PancakeSwap-style trade deck (FROM/TO, flip, rate, LP fee, slippage, routes via SZNRouter) right below hero. "CONNECT WALLET & SWAP" CTA funnels into `/admirals-bridge` for real ethers.js execution.
+- Navbar gains **Trade** + **VCs** NavLinks (testids `nav-trade`, `nav-web6`).
+- Killed the legacy demoted Featured Stream block + the BackstageReel module (video is now the backdrop).
+
+**Deploy fix (k8s readiness probe Connection refused):**
+
 ## 2026-05-31 — Metaverse restored · Backstage on Featured · Channels stay in-app · Shugify catalog deduped
+- Removed unused `from emergentintegrations.llm.chat import LlmChat, UserMessage` at server.py module scope. That import alone cost 1.34s at cold start. server.py import time dropped from **3000ms → 473ms** (6x).
+- Cold-start window now closes <1s — well inside the 10s probe period.
+
+**New files:** `BackstageBackdrop.jsx`, `LandingSwapPreview.jsx`.
+**Touched:** `Landing.jsx`, `Navbar.jsx`, `server.py`.
+
 
 (content above)
 
