@@ -19,6 +19,29 @@ const BACKEND_URL =
   process.env.REACT_APP_BACKEND_URL ||
   (typeof window !== "undefined" ? window.location.origin : "");
 
+// Shared promise cache so multiple <VaultLive /> instances on the same page
+// only fire ONE Jellyfin request. The Cloudflare tunnel to the founder's Mac
+// is slow (~15s) — duplicate calls would race + sometimes time out.
+let _vaultPromise = null;
+let _vaultData = null;
+function fetchVault(force = false) {
+  if (force) { _vaultPromise = null; _vaultData = null; }
+  if (_vaultData) return Promise.resolve(_vaultData);
+  if (_vaultPromise) return _vaultPromise;
+  _vaultPromise = fetch(`${BACKEND_URL}/api/jellyfin/vault?per_library=30`)
+    .then(async (r) => {
+      const data = await r.json();
+      if (!r.ok) throw new Error(data.detail || `HTTP ${r.status}`);
+      _vaultData = data;
+      return data;
+    })
+    .catch((e) => {
+      _vaultPromise = null;
+      throw e;
+    });
+  return _vaultPromise;
+}
+
 export default function VaultLive({
   filterNames,
   title = "Live Vault · Suzerain Flixx",
@@ -30,13 +53,11 @@ export default function VaultLive({
   const [loading, setLoading] = useState(true);
   const [active, setActive] = useState(null);
 
-  const load = async () => {
+  const load = async (force = false) => {
     setLoading(true);
     setErr("");
     try {
-      const r = await fetch(`${BACKEND_URL}/api/jellyfin/vault?per_library=20`);
-      const data = await r.json();
-      if (!r.ok) throw new Error(data.detail || `HTTP ${r.status}`);
+      const data = await fetchVault(force);
       setVault(data);
     } catch (e) {
       setErr(e.message || "Vault unreachable");
@@ -67,7 +88,7 @@ export default function VaultLive({
           <p className="text-[12px] text-zinc-400 mt-1 max-w-2xl">{subtitle}</p>
         </div>
         <button
-          onClick={load}
+          onClick={() => load(true)}
           disabled={loading}
           className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full border border-zinc-800 text-zinc-400 hover:text-white hover:border-zinc-600 text-[10px] font-mono uppercase tracking-widest disabled:opacity-50"
           data-testid={`${testidPrefix}-refresh`}
@@ -117,16 +138,10 @@ export default function VaultLive({
               <button
                 key={it.id}
                 onClick={() => setActive(it)}
-                className="group relative aspect-[2/3] rounded-xl overflow-hidden border border-zinc-800 hover:border-[#F5C518] bg-zinc-950 transition"
+                className="group relative aspect-[2/3] rounded-xl overflow-hidden border border-zinc-800 hover:border-[#F5C518] bg-gradient-to-br from-zinc-800 via-zinc-900 to-black transition"
                 data-testid={`${testidPrefix}-item-${it.id}`}
               >
-                <img
-                  src={`${BACKEND_URL}${it.poster}`}
-                  alt={it.name}
-                  loading="lazy"
-                  className="absolute inset-0 w-full h-full object-cover"
-                  onError={(e) => { e.currentTarget.style.display = "none"; }}
-                />
+                <PosterImg item={it} />
                 <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent opacity-90 group-hover:opacity-95" />
                 <div className="absolute inset-0 flex items-end p-3">
                   <div className="w-full">
@@ -156,8 +171,7 @@ export default function VaultLive({
   );
 }
 
-function VaultPlayer({ item, onClose, testid }) {
-  const ref = useRef(null);
+function VaultPlayer({ item, onClose, testid }) {  const ref = useRef(null);
   const isVideo = ["movie", "episode", "video", "musicvideo"].includes((item.type || "").toLowerCase());
   const isAudio = ["audio", "song", "musicalbum"].includes((item.type || "").toLowerCase());
   const streamUrl = `${BACKEND_URL}${item.stream}`;
@@ -229,6 +243,41 @@ function VaultPlayer({ item, onClose, testid }) {
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+
+// Hash-named items (Jellyfin file UUIDs without metadata) get a clean glyph.
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const SEED_PALETTE = ["#F5C518", "#E50914", "#22D3EE", "#A855F7", "#22C55E", "#F97316", "#0EA5E9", "#FCD34D"];
+
+function PosterImg({ item }) {
+  const [failed, setFailed] = useState(false);
+  if (!failed) {
+    return (
+      <img
+        src={`${BACKEND_URL}${item.poster}`}
+        alt={item.name}
+        loading="lazy"
+        className="absolute inset-0 w-full h-full object-cover"
+        onError={() => setFailed(true)}
+      />
+    );
+  }
+  // Fallback: gradient + glyph derived from the title
+  const displayName = (item.name || "").trim();
+  const isUuid = UUID_RE.test(displayName);
+  const glyph = (isUuid ? "·" : displayName.charAt(0) || "·").toUpperCase();
+  const seedIdx = (displayName.charCodeAt(0) || 0) % SEED_PALETTE.length;
+  const accent = SEED_PALETTE[seedIdx];
+  return (
+    <div
+      className="absolute inset-0 flex items-center justify-center"
+      style={{ background: `radial-gradient(circle at 30% 20%, ${accent}55, #0a0a0a 70%)` }}
+      aria-hidden="true"
+    >
+      <span className="font-display font-black text-7xl text-white/15 select-none">{glyph}</span>
     </div>
   );
 }

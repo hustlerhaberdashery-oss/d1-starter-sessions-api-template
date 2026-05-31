@@ -171,10 +171,11 @@ export default function Landing() {
       {/* ──────────────── SOVEREIGN DEX · LIVE SZNX RAIL ──────────────── */}
       <LandingSwapPreview />
 
-      {/* ──────────────── LIVE VAULT · SUZERAIN FLIXX (Jellyfin) ──────────────── */}
+      {/* ──────────────── LIVE VAULT · MASTERCLASS WING ──────────────── */}
       <VaultLive
-        title="Live Vault · Stream from the Throne"
-        subtitle="Pulled in real-time from the founder's self-hosted Suzerain Flixx Jellyfin server · every title plays in-app."
+        title="Masterclass Wing · Live from the Throne"
+        subtitle="Trading. Bitcoin. Scalping. Crypto education — pulled directly from the founder's BFF Masterclass vault."
+        filterNames={["bff", "master class", "masterclass", "training", "course", "class"]}
         testidPrefix="landing-vault"
       />
 
@@ -282,24 +283,20 @@ export default function Landing() {
         </HorizontalStrip>
       </Section>
 
-      {/* ──────────────── TRENDING / ON DEMAND ──────────────── */}
-      <Section id="trending" eyebrow="Trending Now" title="On Demand Library" subtitle="Black History, Kung Fu, Cinema Noir, African Originals and more.">
-        <HorizontalStrip data-testid="trending-strip">
-          {posters.map((p, i) => (
-            <div key={p.id} className="snap-start shrink-0 w-[200px] group cursor-pointer hover-lift" data-testid={`trending-poster-${p.id}`}>
-              <div className="relative aspect-[2/3] rounded-md overflow-hidden">
-                <img src={p.image} alt={p.title} className="w-full h-full object-cover" />
-                <div className="absolute top-2 left-2 w-7 h-7 rounded-full bg-black/80 border border-white/20 grid place-items-center font-display font-black text-xs">{i+1}</div>
-                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition" />
-                <div className="absolute bottom-0 left-0 right-0 p-3 translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition">
-                  <div className="font-display font-bold text-sm">{p.title}</div>
-                  <div className="text-[10px] text-[#B3B3B3]">{p.genre} · {p.year}</div>
-                </div>
-              </div>
-            </div>
-          ))}
-        </HorizontalStrip>
-      </Section>
+      {/* ──────────────── TRENDING / ON DEMAND · LIVE FROM THE VAULT ──────────────── */}
+      <VaultLive
+        title="On Demand Library · Trending Now"
+        subtitle="Black History · Kung Fu · Cinema Noir · African Originals — streamed in-app from the Suzerain vault. Empty libraries are hidden automatically."
+        filterNames={[
+          "black history", "history",
+          "kung fu", "martial",
+          "noir", "cinema",
+          "african", "originals",
+          "flixx", "binge",
+          "trending", "demand",
+        ]}
+        testidPrefix="trending-vault"
+      />
 
       {/* ──────────────── CATALOG BELL COW · Survive the Summer (Shugify) ──────────────── */}
       <section id="bell-cow" className="relative mx-auto max-w-[1440px] px-4 sm:px-10 py-10" data-testid="landing-bellcow">
