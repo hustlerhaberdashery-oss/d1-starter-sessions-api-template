@@ -203,6 +203,7 @@ class UserOut(BaseModel):
 
 class WatchPing(BaseModel):
     content_id: str
+    content_title: Optional[str] = None  # used for the Inquisition bounty hook
     module: str = "SZNXPromoPlayer"
     sector: Optional[str] = None
 
@@ -643,6 +644,18 @@ async def watch_ping(ping: WatchPing, user: dict = Depends(get_current_user)):
     import math
     amount = max(1, math.ceil(EARN_RATE * overclock_mult * sector_bonus * sovereign_mult))
 
+    # ── INQUISITION BOUNTY HOOK ─────────────────────────────────────────────
+    # 50 SZNX hardcoded bounty for any Council member consuming the
+    # "Inquisition of the Puritans" / "Two Republics" doctrinal payload.
+    # Trigger: filename / content_title contains "inquisition" (case-insensitive)
+    # OR content_id starts with "inquisition-".
+    inquisition_bounty = 0
+    title_lc = (ping.content_title or "").lower()
+    id_lc = (ping.content_id or "").lower()
+    if "inquisition" in title_lc or id_lc.startswith("inquisition-") or "two republics" in title_lc:
+        inquisition_bounty = 50
+        amount = max(amount, inquisition_bounty)
+
     ok, total = await _reserve_daily(user["id"], "W2E", amount, DAILY_EARN_CAP)
     if not ok:
         # try partial credit up to remaining
@@ -658,13 +671,15 @@ async def watch_ping(ping: WatchPing, user: dict = Depends(get_current_user)):
         "id": str(uuid.uuid4()),
         "user_id": user["id"],
         "amount": amount,
-        "reason": "WATCH_TO_EARN",
+        "reason": "INQUISITION_BOUNTY" if inquisition_bounty else "WATCH_TO_EARN",
         "content_id": ping.content_id,
+        "content_title": ping.content_title,
         "module": ping.module,
         "sector": sector_id,
         "overclock_multiplier": overclock_mult,
         "sector_bonus": sector_bonus,
         "sovereign_multiplier": sovereign_mult,
+        "inquisition_bounty": inquisition_bounty,
         "tiers_passed": sorted(tiers_passed),
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
@@ -674,6 +689,7 @@ async def watch_ping(ping: WatchPing, user: dict = Depends(get_current_user)):
         "multiplier": overclock_mult,
         "sector_bonus": sector_bonus,
         "sovereign_multiplier": sovereign_mult,
+        "inquisition_bounty": inquisition_bounty,
         "sector": sector_id,
         "daily_earned": total,
         "daily_cap": DAILY_EARN_CAP,
@@ -2691,6 +2707,7 @@ from routers.kindle import kindle_bureau              # noqa: E402
 from routers.pricing import pricing_bureau            # noqa: E402
 from routers.sovereign_ip import sovereign_ip_bureau  # noqa: E402
 from routers.stripe_webhook import stripe_bureau      # noqa: E402
+from routers.news import news_bureau                  # noqa: E402
 api.include_router(vigil_bureau)
 api.include_router(finance_bureau)
 api.include_router(social_bureau)
@@ -2712,6 +2729,7 @@ api.include_router(kindle_bureau)
 api.include_router(pricing_bureau)
 api.include_router(sovereign_ip_bureau)
 api.include_router(stripe_bureau)
+api.include_router(news_bureau)
 
 # ────────────────────────── MOUNT + CORS ──────────────────────────
 app.include_router(api)

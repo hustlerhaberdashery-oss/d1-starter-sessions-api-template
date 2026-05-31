@@ -10,6 +10,11 @@ import LandingSwapPreview from "@/components/LandingSwapPreview";
 import AffiliateHub from "@/components/AffiliateHub";
 import FounderProfile from "@/components/FounderProfile";
 import RespectTheHustlerTiers from "@/components/RespectTheHustlerTiers";
+import BingeTvAwardsHero from "@/components/BingeTvAwardsHero";
+import Synthesis3Banner from "@/components/Synthesis3Banner";
+import BannedFilmsShelf from "@/components/BannedFilmsShelf";
+import NewsReports from "@/components/NewsReports";
+import PaymentsAccepted from "@/components/PaymentsAccepted";
 import SznxRadio from "@/components/SznxRadio";
 import VaultLive from "@/components/VaultLive";
 import SovereignStorefronts from "@/components/SovereignStorefronts";
@@ -167,8 +172,20 @@ export default function Landing() {
       {/* ──────────────── FOUNDER · SHUG WHITE · SOVEREIGN AFFILIATE ──────────────── */}
       <FounderProfile />
 
+      {/* ──────────────── BINGE TV AWARDS · IN-APP PLAYER ──────────────── */}
+      <BingeTvAwardsHero />
+
+      {/* ──────────────── SUZERAIN SYNTHESIS 3.0 · CONFIRMATION ──────────────── */}
+      <Synthesis3Banner />
+
+      {/* ──────────────── BANNED FILMS · ANCHOR CATALOG ──────────────── */}
+      <BannedFilmsShelf />
+
       {/* ──────────────── RESPECT THE HUSTLER · 2-TIER SUBSCRIPTIONS ──────────────── */}
       <RespectTheHustlerTiers />
+
+      {/* ──────────────── PAYMENTS ACCEPTED · LLC · CENTRAL BANK ──────────────── */}
+      <PaymentsAccepted />
 
       {/* ──────────────── AFFILIATE HUB · TANGLED · CDC · BTC WALLET ──────────────── */}
       <AffiliateHub />
@@ -280,8 +297,8 @@ export default function Landing() {
         testidPrefix="trending-vault"
       />
 
-      {/* ──────────────── SURVIVE THE SUMMER · moved to /module/ShugifyPlayer ──────────────── */}
-      {/* Suzerain directive: Shugify-aspect catalog blocks live inside the Shugify module. */}
+      {/* ──────────────── NEWS & REPORTS · WORDPRESS FEED ──────────────── */}
+      <NewsReports />
 
       {/* ──────────────── SOVEREIGN CREATOR MANIFEST ──────────────── */}
       <CreatorManifest />

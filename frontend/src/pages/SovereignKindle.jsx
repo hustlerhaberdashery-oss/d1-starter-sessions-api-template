@@ -56,6 +56,7 @@ const NARRATORS = [
 export default function SovereignKindle() {
   const [narratorId, setNarratorId] = useState("hercules");
   const [vault, setVault] = useState(null);
+  const [curated, setCurated] = useState([]);
   const [loading, setLoading] = useState(true);
   const [vaultErr, setVaultErr] = useState("");
   const [narrationBusy, setNarrationBusy] = useState(null);
@@ -69,10 +70,18 @@ export default function SovereignKindle() {
     setLoading(true);
     setVaultErr("");
     try {
-      const r = await fetch(`${BACKEND_URL}/api/jellyfin/vault?per_library=30`);
-      const data = await r.json();
-      if (!r.ok) throw new Error(data.detail || `HTTP ${r.status}`);
-      setVault(data);
+      const [vaultRes, booksRes] = await Promise.allSettled([
+        fetch(`${BACKEND_URL}/api/jellyfin/vault?per_library=30`).then((r) => r.json().then((j) => ({ ok: r.ok, j, status: r.status }))),
+        fetch(`${BACKEND_URL}/api/kindle/books`).then((r) => r.json().then((j) => ({ ok: r.ok, j }))),
+      ]);
+      if (vaultRes.status === "fulfilled" && vaultRes.value.ok) {
+        setVault(vaultRes.value.j);
+      } else if (vaultRes.status === "fulfilled") {
+        setVaultErr(vaultRes.value.j?.detail || `Vault HTTP ${vaultRes.value.status}`);
+      }
+      if (booksRes.status === "fulfilled" && booksRes.value.ok) {
+        setCurated(booksRes.value.j?.books || []);
+      }
     } catch (e) {
       setVaultErr(e.message || "Vault unreachable");
     } finally {
@@ -273,6 +282,80 @@ export default function SovereignKindle() {
             {[...Array(6)].map((_, i) => (
               <div key={i} className="h-64 rounded-xl bg-zinc-950 border border-zinc-800 animate-pulse" />
             ))}
+          </div>
+        )}
+
+        {/* ── CURATED BOOKS · founder-uploaded PDFs + Inquisition bounty titles ── */}
+        {curated.length > 0 && (
+          <div className="mb-10" data-testid="kindle-curated">
+            <div className="flex items-baseline justify-between mb-3">
+              <h3 className="font-display font-bold text-xl text-white tracking-tight">
+                Founder's Banned Stack <span className="text-[10px] font-mono uppercase tracking-widest text-[#F5C518] ml-2">⛨ +50 SZNX on Inquisition titles</span>
+              </h3>
+              <span className="text-[10px] font-mono uppercase tracking-widest text-zinc-500">{curated.length} books</span>
+            </div>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {curated.map((b) => {
+                const isBusy = narrationBusy === b.id;
+                const isPlaying = playingNarration === b.id;
+                const isBounty = (b.category || "").toUpperCase() === "BOUNTY";
+                return (
+                  <div
+                    key={b.id}
+                    className={`rounded-xl border bg-gradient-to-br from-zinc-900/60 to-black overflow-hidden flex flex-col ${
+                      isBounty ? "border-[#F5C518]/60 ring-1 ring-[#F5C518]/20" : "border-zinc-800"
+                    }`}
+                    data-testid={`kindle-curated-${b.id}`}
+                  >
+                    <div className="h-1" style={{ background: b.accent || "#F5C518" }} />
+                    <div className="p-5 flex-1">
+                      <div className="flex items-start justify-between gap-2 mb-1">
+                        <div className="font-display font-bold text-base text-white leading-tight">{b.title}</div>
+                        {isBounty && (
+                          <span className="text-[8px] font-mono uppercase tracking-[0.28em] text-black bg-[#F5C518] px-1.5 py-0.5 rounded font-black shrink-0">
+                            +{b.bounty_sznx || 50} SZNX
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-[12px] text-zinc-400">{b.author}</div>
+                      <div className="text-[10px] font-mono text-zinc-600 mt-0.5">{b.year} · {b.category}</div>
+                      <p className="mt-3 text-[11px] text-zinc-500 leading-relaxed line-clamp-2">{b.ban_note}</p>
+                      {b.excerpt && (
+                        <blockquote className="mt-3 pl-3 border-l-2 text-[12px] text-zinc-300 italic leading-relaxed line-clamp-3" style={{ borderColor: b.accent || "#F5C518" }}>
+                          "{b.excerpt}"
+                        </blockquote>
+                      )}
+                    </div>
+                    <div className="px-5 pb-4 space-y-2">
+                      <a
+                        href={b.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-full h-11 rounded-lg font-mono uppercase tracking-widest text-[11px] font-black inline-flex items-center justify-center gap-2 text-black"
+                        style={{ background: b.accent || "#F5C518" }}
+                        data-testid={`kindle-read-${b.id}`}
+                      >
+                        <BookOpen size={13} /> {b.kind === "pdf" ? "Open PDF" : "Open Archive"}
+                      </a>
+                      <button
+                        onClick={() => narrateItem({ id: b.id, name: b.title, overview: b.excerpt })}
+                        disabled={isBusy}
+                        className="w-full h-9 rounded-lg font-mono uppercase tracking-widest text-[10px] font-black inline-flex items-center justify-center gap-2 transition disabled:opacity-50 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-100"
+                        data-testid={`kindle-curated-narrate-${b.id}`}
+                      >
+                        {isBusy ? (
+                          <><Loader2 size={11} className="animate-spin" /> Synthesizing</>
+                        ) : isPlaying ? (
+                          <><Pause size={11} /> Pause</>
+                        ) : (
+                          <><Mic2 size={11} /> Narrate · {narrator?.name}</>
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         )}
 
