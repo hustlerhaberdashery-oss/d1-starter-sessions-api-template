@@ -74,6 +74,9 @@ export default function ApiPricing() {
           (chat / vision / dispatch), Sovereign Vault streaming, Banned Book narration, and
           the SZN AMM router. Rates anchored to <span className="text-white">OpenAI · Anthropic · ElevenLabs · CloudFront</span>{" "}
           retail benchmarks.
+          <span className="block mt-2 text-emerald-400 font-mono uppercase tracking-[0.2em] text-xs">
+            ⛨ Founder + Sovereign-tier admins are <span className="text-white">always unmetered</span>. This card applies to external API consumers only.
+          </span>
           {data?.sznx_discount_pct && (
             <span className="block mt-1 text-[#F5C518] font-mono uppercase tracking-[0.2em] text-xs">
               Pay in SZNX → save {data.sznx_discount_pct}% · settlement on Cronos mainnet

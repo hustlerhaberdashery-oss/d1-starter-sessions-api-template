@@ -677,7 +677,7 @@ async def council_chat(
             )
 
     # ── Send to Claude ───────────────────────────────────────────────
-    from server import LlmChat, UserMessage  # type: ignore
+    from emergentintegrations.llm.chat import LlmChat, UserMessage  # type: ignore
 
     session_id = p.session_id or f"council:{entity}:{actor_key}"
     chat = LlmChat(
@@ -819,8 +819,7 @@ async def council_scan(p: CouncilScanIn):
     if not key:
         raise HTTPException(503, "EMERGENT_LLM_KEY not configured")
 
-    from server import LlmChat, UserMessage  # type: ignore
-    from emergentintegrations.llm.chat import ImageContent
+    from emergentintegrations.llm.chat import LlmChat, UserMessage, ImageContent  # type: ignore
 
     seat = COUNCIL[entity]
     session_id = p.session_id or f"council-scan:{entity}"

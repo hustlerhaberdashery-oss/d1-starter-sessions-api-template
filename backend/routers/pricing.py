@@ -138,6 +138,7 @@ async def list_pricing():
         "plans": PLANS,
         "count": len(PLANS),
         "notes": [
+            "Founder + Sovereign-tier admin keys are ALWAYS unmetered. This card applies to external partners + public API consumers only.",
             "Rates are industry-aligned (OpenAI / Anthropic / ElevenLabs / CloudFront).",
             "Free tier is per anonymous IP. Higher tiers require an API key.",
             "Settle in USD via Stripe (when wired) or SZNX on Cronos for the 20% discount.",

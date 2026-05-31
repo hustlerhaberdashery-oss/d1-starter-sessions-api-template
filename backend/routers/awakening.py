@@ -135,7 +135,7 @@ async def submit_attestation(
     key = os.environ.get("EMERGENT_LLM_KEY")
     if not key:
         raise HTTPException(503, "Grading engine offline (EMERGENT_LLM_KEY missing).")
-    from server import LlmChat, UserMessage  # type: ignore
+    from emergentintegrations.llm.chat import LlmChat, UserMessage  # type: ignore
 
     rubric_system = (
         "You are the SCEPTER — judge of the Awakening Protocol. Grade the "

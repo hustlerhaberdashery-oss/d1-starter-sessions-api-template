@@ -41,9 +41,8 @@ async def oracle_chat(
         ACCESS_GRANTED_TAG,
         ACCESS_WITHHELD_TAG,
         ANORAK_BOUNTY_LOOKUP,
-        LlmChat,
-        UserMessage,
     )
+    from emergentintegrations.llm.chat import LlmChat, UserMessage  # type: ignore
 
     key = os.environ.get("EMERGENT_LLM_KEY")
     if not key:
