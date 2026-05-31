@@ -69,9 +69,9 @@ export default function FlixxCinemaStrip() {
             <span className="text-[#22C55E]">Earns here.</span>
           </h2>
           <p className="mt-3 text-zinc-400 text-sm max-w-2xl">
-            Noir, horror, westerns, cartoons — every film sourced from
-            archive.org's public-domain catalog. Click play. Stays inside the
-            empire. SZNX ticks while you watch.
+            Noir, horror, westerns, cartoons — sovereign catalog, hosted under
+            the Suzerain banner. Click play. Stays inside the empire. SZNX
+            ticks while you watch.
           </p>
         </div>
         <div className="text-[10px] font-mono uppercase tracking-widest text-zinc-500">
@@ -141,7 +141,7 @@ export default function FlixxCinemaStrip() {
       )}
 
       <div className="mt-5 text-[10px] font-mono uppercase tracking-widest text-zinc-600">
-        ▸ All films sourced from archive.org public-domain catalog
+        ⛨ Sovereign Cinema · Suzerain catalog · in-app playback
       </div>
 
       {/* Player modal */}
@@ -180,7 +180,7 @@ export default function FlixxCinemaStrip() {
               data-testid="flixx-player-video"
             />
             <div className="px-4 py-3 text-[10px] font-mono uppercase tracking-widest text-zinc-600 border-t border-zinc-800 flex justify-between">
-              <span>archive.org · public domain</span>
+              <span>⛨ Sovereign in-app playback</span>
               <span className="text-[#22C55E]">● Watch-to-Earn active</span>
             </div>
           </div>

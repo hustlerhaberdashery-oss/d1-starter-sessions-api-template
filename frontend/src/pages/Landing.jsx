@@ -13,7 +13,7 @@ import VaultLive from "@/components/VaultLive";
 import SovereignStorefronts from "@/components/SovereignStorefronts";
 import CreatorManifest from "@/components/CreatorManifest";
 import SznRwaDexHero from "@/components/SznRwaDexHero";
-import FreeChannelGuide from "@/components/FreeChannelGuide";
+import FreeChannelGuide from "@/components/FreeChannelGuide"; // eslint-disable-line no-unused-vars -- preserved for /channels submodule
 import FlixxCinemaStrip from "@/components/FlixxCinemaStrip";
 import BrongAhafoBlock from "@/components/BrongAhafoBlock"; // eslint-disable-line no-unused-vars -- preserved for ShugifyPlayer module
 import WorldCupGlobalStrip from "@/components/WorldCupGlobalStrip";
@@ -193,7 +193,7 @@ export default function Landing() {
       <CerebroBroadcast />
 
       {/* ──────────────── FREE CHANNEL GUIDE · ROKU LAUNCH ──────────────── */}
-      <FreeChannelGuide />
+      {/* ──────────────── FREE CHANNEL GUIDE · removed per Suzerain directive ──────────────── */}
 
       {/* ──────────────── FLIXX PUBLIC-DOMAIN CINEMA · 137 FILMS ──────────────── */}
       <FlixxCinemaStrip />
@@ -257,32 +257,7 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* ──────────────── FREE IPTV CHANNELS ──────────────── */}
-      <Section
-        id="iptv"
-        eyebrow="Free · No Signup"
-        title="Live TV Channels"
-        subtitle={`${channels.length} channels streaming right now — no subscription required.`}
-      >
-        <HorizontalStrip data-testid="iptv-strip">
-          {channels.map((ch, i) => (
-            <div key={ch.id} className="snap-start shrink-0 w-[280px] group cursor-pointer hover-lift" data-testid={`iptv-channel-${ch.id}`}>
-              <div className="relative aspect-video rounded-md overflow-hidden bg-[#141414] border border-white/5 group-hover:border-[#29ABE2]/60">
-                <div className="absolute inset-0 bg-gradient-to-br from-[#1C1C1C] via-[#141414] to-black grid-bg" />
-                <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  <Tv size={40} className="text-[#29ABE2]/70" />
-                  <div className="mt-3 font-display font-bold text-lg">{ch.name}</div>
-                  <div className="text-xs text-[#B3B3B3] mt-1">{ch.category}</div>
-                </div>
-                <div className="absolute top-3 left-3 flex items-center gap-1.5 bg-[#E50914] px-2 py-0.5 rounded text-[10px] font-bold">
-                  <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse"/> LIVE
-                </div>
-                <div className="absolute bottom-3 right-3 text-[10px] text-white/70 font-mono">{ch.viewers.toLocaleString()} watching</div>
-              </div>
-            </div>
-          ))}
-        </HorizontalStrip>
-      </Section>
+      {/* ──────────────── FREE IPTV · removed per Suzerain directive (third-party channels off-canon) ──────────────── */}
 
       {/* ──────────────── TRENDING / ON DEMAND · LIVE FROM THE VAULT ──────────────── */}
       <VaultLive

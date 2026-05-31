@@ -36,6 +36,7 @@ const MuurUniversity = lazy(() => import("@/pages/MuurUniversity"));
 const SovereignKindle = lazy(() => import("@/pages/SovereignKindle"));
 const ShugWhiteMasterclass = lazy(() => import("@/pages/ShugWhiteMasterclass"));
 const ApiPricing = lazy(() => import("@/pages/ApiPricing"));
+const SovereignIp = lazy(() => import("@/pages/SovereignIp"));
 const AdminEstateArchive = lazy(() => import("@/pages/AdminEstateArchive"));
 const Assets = lazy(() => import("@/pages/Assets"));
 const TvGuide = lazy(() => import("@/pages/TvGuide"));
@@ -109,6 +110,8 @@ export default function App() {
               <Route path="/masterclass" element={<ShugWhiteMasterclass />} />
               <Route path="/api-pricing" element={<ApiPricing />} />
               <Route path="/pricing" element={<ApiPricing />} />
+              <Route path="/sovereign-ip" element={<SovereignIp />} />
+              <Route path="/ip" element={<SovereignIp />} />
               <Route path="/assets" element={<Assets />} />
               <Route path="/hercules-os" element={<HerculesOS />} />
               <Route path="/broadcast" element={<Broadcast />} />

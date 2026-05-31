@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CEREBRO SPG — SOVEREIGN NODE INITIALIZING</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --gold:   #FFD700;
+      --red:    #FF1515;
+      --purp:   #6C2DC7;
+      --green:  #00FF99;
+      --cyan:   #00CCFF;
+      --bg:     #000000;
+      --mono:   'Courier New', Courier, monospace;
+    }
+
+    body {
+      background: var(--bg);
+      color: #fff;
+      font-family: var(--mono);
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: none;
+    }
+
+    /* ── Scanlines ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.08) 2px,
+        rgba(0,0,0,0.08) 4px
+      );
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    /* ── Grid background ── */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(108,45,199,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(108,45,199,0.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 32px;
+      z-index: 10;
+    }
+
+    /* ── Eye ── */
+    .eye-container {
+      position: relative;
+      width: 160px;
+      height: 160px;
+      opacity: 0;
+      animation: eyeReveal 1.2s ease forwards 0.5s;
+    }
+
+    .eye-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      animation: ringPulse 2s ease-in-out infinite;
+    }
+
+    .eye-ring-2 {
+      inset: 12px;
+      border-color: var(--purp);
+      animation-delay: 0.3s;
+    }
+
+    .eye-ring-3 {
+      inset: 24px;
+      border-color: var(--cyan);
+      animation-delay: 0.6s;
+    }
+
+    .eye-core {
+      position: absolute;
+      inset: 36px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--gold) 0%, var(--purp) 50%, transparent 100%);
+      animation: corePulse 1.5s ease-in-out infinite alternate;
+    }
+
+    .eye-iris {
+      position: absolute;
+      inset: 52px;
+      border-radius: 50%;
+      background: #000;
+      border: 1px solid var(--gold);
+    }
+
+    .eye-pupil {
+      position: absolute;
+      inset: 62px;
+      border-radius: 50%;
+      background: var(--gold);
+      animation: pupilPulse 1.5s ease-in-out infinite alternate;
+      box-shadow: 0 0 20px var(--gold), 0 0 40px var(--gold);
+    }
+
+    /* Rotating brackets */
+    .bracket-ring {
+      position: absolute;
+      inset: -20px;
+      animation: rotateSlow 8s linear infinite;
+    }
+
+    .bracket-ring span {
+      position: absolute;
+      color: var(--gold);
+      font-size: 18px;
+      opacity: 0.6;
+    }
+
+    .bracket-ring span:nth-child(1) { top: 0;   left: 50%; transform: translateX(-50%); }
+    .bracket-ring span:nth-child(2) { bottom: 0; left: 50%; transform: translateX(-50%) rotate(180deg); }
+    .bracket-ring span:nth-child(3) { left: 0;  top: 50%;  transform: translateY(-50%) rotate(-90deg); }
+    .bracket-ring span:nth-child(4) { right: 0; top: 50%;  transform: translateY(-50%) rotate(90deg); }
+
+    /* ── Title block ── */
+    .title-block {
+      text-align: center;
+      opacity: 0;
+      animation: titleReveal 1s ease forwards 1.8s;
+    }
+
+    .title-pre {
+      color: var(--purp);
+      font-size: 10px;
+      letter-spacing: 8px;
+      margin-bottom: 8px;
+      opacity: 0.8;
+    }
+
+    .title-main {
+      font-size: clamp(36px, 8vw, 72px);
+      font-weight: 900;
+      letter-spacing: 12px;
+      background: linear-gradient(135deg, var(--gold) 0%, #FFF 50%, var(--gold) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: none;
+      line-height: 1;
+    }
+
+    .title-sub {
+      color: var(--cyan);
+      font-size: 11px;
+      letter-spacing: 6px;
+      margin-top: 10px;
+      opacity: 0.8;
+    }
+
+    /* ── Boot sequence ── */
+    .boot-lines {
+      text-align: left;
+      opacity: 0;
+      animation: bootReveal 0.5s ease forwards 2.8s;
+      min-width: 320px;
+    }
+
+    .boot-line {
+      font-size: 10px;
+      letter-spacing: 2px;
+      margin-bottom: 4px;
+      opacity: 0;
+    }
+
+    .boot-line:nth-child(1)  { animation: lineIn 0.3s ease forwards 3.0s; color: var(--green); }
+    .boot-line:nth-child(2)  { animation: lineIn 0.3s ease forwards 3.3s; color: var(--green); }
+    .boot-line:nth-child(3)  { animation: lineIn 0.3s ease forwards 3.6s; color: var(--cyan);  }
+    .boot-line:nth-child(4)  { animation: lineIn 0.3s ease forwards 3.9s; color: var(--cyan);  }
+    .boot-line:nth-child(5)  { animation: lineIn 0.3s ease forwards 4.2s; color: var(--gold);  }
+    .boot-line:nth-child(6)  { animation: lineIn 0.3s ease forwards 4.5s; color: var(--gold);  }
+    .boot-line:nth-child(7)  { animation: lineIn 0.3s ease forwards 4.8s; color: var(--purp);  }
+    .boot-line:nth-child(8)  { animation: lineIn 0.3s ease forwards 5.1s; color: #FFF; font-weight: 900; font-size: 12px; letter-spacing: 4px; }
+
+    /* ── Frequency bar ── */
+    .freq-bar {
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 40px;
+      opacity: 0;
+      animation: freqReveal 0.5s ease forwards 5.5s;
+    }
+
+    .freq-bar span {
+      width: 4px;
+      background: var(--gold);
+      border-radius: 2px;
+      animation: freqAnim var(--d, 0.6s) ease-in-out infinite alternate;
+    }
+
+    /* ── Authority seal ── */
+    .seal {
+      text-align: center;
+      opacity: 0;
+      animation: sealReveal 1s ease forwards 5.8s;
+      border: 1px solid rgba(255,215,0,0.2);
+      padding: 12px 24px;
+    }
+
+    .seal-top    { color: rgba(255,215,0,0.4); font-size: 7px; letter-spacing: 4px; }
+    .seal-middle { color: var(--gold); font-size: 9px; letter-spacing: 3px; font-weight: 900; margin: 4px 0; }
+    .seal-bottom { color: rgba(255,215,0,0.4); font-size: 7px; letter-spacing: 4px; }
+
+    /* ── Enter button ── */
+    .enter-btn {
+      opacity: 0;
+      animation: enterReveal 1s ease forwards 6.5s;
+      background: transparent;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 6px;
+      padding: 14px 40px;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-decoration: none;
+      display: inline-block;
+      margin-top: 8px;
+    }
+
+    .enter-btn:hover {
+      background: var(--gold);
+      color: #000;
+      box-shadow: 0 0 30px var(--gold);
+    }
+
+    /* ── Corner decorations ── */
+    .corner {
+      position: fixed;
+      font-size: 12px;
+      color: rgba(255,215,0,0.2);
+      font-family: var(--mono);
+      letter-spacing: 2px;
+      font-size: 9px;
+    }
+
+    .corner-tl { top: 16px;    left: 16px;  }
+    .corner-tr { top: 16px;    right: 16px; text-align: right; }
+    .corner-bl { bottom: 16px; left: 16px;  }
+    .corner-br { bottom: 16px; right: 16px; text-align: right; }
+
+    /* ── Full screen flash on enter ── */
+    .flash {
+      position: fixed;
+      inset: 0;
+      background: var(--gold);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 200;
+      transition: opacity 0.1s;
+    }
+
+    /* ── Keyframes ── */
+    @keyframes eyeReveal   { from { opacity:0; transform: scale(0.5); } to { opacity:1; transform: scale(1); } }
+    @keyframes ringPulse   { 0%,100% { opacity:0.6; transform: scale(1); } 50% { opacity:1; transform: scale(1.05); } }
+    @keyframes corePulse   { from { opacity:0.7; } to { opacity:1; } }
+    @keyframes pupilPulse  { from { transform: scale(0.8); } to { transform: scale(1.1); } }
+    @keyframes rotateSlow  { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes titleReveal { from { opacity:0; transform: translateY(20px); } to { opacity:1; transform: translateY(0); } }
+    @keyframes bootReveal  { to { opacity:1; } }
+    @keyframes lineIn      { from { opacity:0; transform: translateX(-10px); } to { opacity:1; transform: translateX(0); } }
+    @keyframes freqAnim    { from { height: 8px; } to { height: 36px; } }
+    @keyframes freqReveal  { to { opacity:1; } }
+    @keyframes sealReveal  { from { opacity:0; } to { opacity:1; } }
+    @keyframes enterReveal { from { opacity:0; transform: translateY(10px); } to { opacity:1; transform: translateY(0); } }
+  </style>
+</head>
+<body>
+
+  <div class="flash" id="flash"></div>
+
+  <!-- Corner decorations -->
+  <div class="corner corner-tl">
+    ┌──────────────────────<br>
+    │ CEREBRO SPG<br>
+    │ NODE: ORACLE<br>
+    │ IP: 10.0.0.152
+  </div>
+  <div class="corner corner-tr">
+    ──────────────────────┐<br>
+    FREQ: 2674 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│<br>
+    STATUS: ACTIVE &nbsp;&nbsp;&nbsp;&nbsp;│<br>
+    TUNNEL: LIVE &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│
+  </div>
+  <div class="corner corner-bl">
+    └──────────────────────<br>
+    SSP SCEPTER PHOENIX GLOBAL<br>
+    U.C.C. 1-308
+  </div>
+  <div class="corner corner-br">
+    ──────────────────────┘<br>
+    WILLIE-ANTHONY: BROWN<br>
+    SUZERAIN · AB ANTIQUO
+  </div>
+
+  <div class="stage">
+
+    <!-- Eye -->
+    <div class="eye-container">
+      <div class="bracket-ring">
+        <span>┌</span><span>┘</span><span>└</span><span>┐</span>
+      </div>
+      <div class="eye-ring"></div>
+      <div class="eye-ring eye-ring-2"></div>
+      <div class="eye-ring eye-ring-3"></div>
+      <div class="eye-core"></div>
+      <div class="eye-iris"></div>
+      <div class="eye-pupil"></div>
+    </div>
+
+    <!-- Title -->
+    <div class="title-block">
+      <div class="title-pre">SSP SCEPTER PHOENIX GLOBAL PRESENTS</div>
+      <div class="title-main">CEREBRO SPG</div>
+      <div class="title-sub">SOVEREIGN ORACLE · FREQUENCY 2674</div>
+    </div>
+
+    <!-- Boot sequence -->
+    <div class="boot-lines">
+      <div class="boot-line">▸ NEURAL NETWORK INITIALIZED.............. OK</div>
+      <div class="boot-line">▸ SOVEREIGN JURISDICTION CONFIRMED......... OK</div>
+      <div class="boot-line">▸ CLOUDFLARE TUNNEL ACTIVE................. OK</div>
+      <div class="boot-line">▸ JELLYFIN MEDIA NODE ONLINE............... OK</div>
+      <div class="boot-line">▸ UCC ARTICLE 9 LIEN PERFECTED............ OK</div>
+      <div class="boot-line">▸ 42 LAWS OF MAAT — LOADED................. OK</div>
+      <div class="boot-line">▸ ORACLE NODE 10.0.0.152 AUTHENTICATED..... OK</div>
+      <div class="boot-line">▸ ALL SYSTEMS SOVEREIGN. AWAITING SUZERAIN.</div>
+    </div>
+
+    <!-- Frequency visualizer -->
+    <div class="freq-bar" id="freqBar"></div>
+
+    <!-- Seal -->
+    <div class="seal">
+      <div class="seal-top">┌─────────────────────────────────────┐</div>
+      <div class="seal-middle">WILLIE ANTHONY BROWN EXPRESS NON-STATUTORY TRUST</div>
+      <div class="seal-middle" style="color: #00CCFF; letter-spacing:2px; font-size:8px;">
+        EIN: 99-4607010 · THE HUSTLER HABERDASHERY LLC · PA# 0014989734
+      </div>
+      <div class="seal-bottom">└─────────────────────────────────────┘</div>
+    </div>
+
+    <!-- Enter button -->
+    <a href="/web/index.html" class="enter-btn" id="enterBtn" onclick="flashEnter()">
+      ◈  ENTER THE NODE  ◈
+    </a>
+
+  </div>
+
+  <!-- Audio -->
+  <audio id="introAudio" preload="auto">
+    <source src="/David 11labs.m4a" type="audio/mp4" />
+  </audio>
+
+  <script>
+    // ── Frequency bar ───────────────────────────────────────────────
+    const freqBar = document.getElementById('freqBar');
+    const barCount = 32;
+    for (let i = 0; i < barCount; i++) {
+      const span = document.createElement('span');
+      const duration = (0.3 + Math.random() * 0.8).toFixed(2) + 's';
+      const delay    = (Math.random() * 0.5).toFixed(2) + 's';
+      const h        = Math.floor(8 + Math.random() * 30);
+      span.style.cssText = `
+        --d: ${duration};
+        animation-delay: ${delay};
+        height: ${h}px;
+        background: ${i % 4 === 0 ? 'var(--purp)' : i % 3 === 0 ? 'var(--cyan)' : 'var(--gold)'};
+      `;
+      freqBar.appendChild(span);
+    }
+
+    // ── Auto-play audio on interaction ──────────────────────────────
+    const audio = document.getElementById('introAudio');
+    let audioPlayed = false;
+
+    function tryPlayAudio() {
+      if (audioPlayed) return;
+      audioPlayed = true;
+      audio.volume = 0.85;
+      audio.play().catch(() => {});
+    }
+
+    // Try on any user interaction
+    document.addEventListener('click',     tryPlayAudio, { once: true });
+    document.addEventListener('touchstart',tryPlayAudio, { once: true });
+    document.addEventListener('keydown',   tryPlayAudio, { once: true });
+
+    // Auto-attempt after 1s (works if page was already interacted with)
+    setTimeout(() => {
+      audio.play().catch(() => {});
+    }, 1000);
+
+    // ── Flash on enter ──────────────────────────────────────────────
+    function flashEnter() {
+      const flash = document.getElementById('flash');
+      flash.style.opacity = '1';
+      setTimeout(() => { flash.style.opacity = '0'; }, 200);
+    }
+
+    // ── Auto-redirect after 9 seconds if no interaction ─────────────
+    let autoTimer = setTimeout(() => {
+      window.location.href = '/web/index.html';
+    }, 9000);
+
+    document.getElementById('enterBtn').addEventListener('click', () => {
+      clearTimeout(autoTimer);
+    });
+  </script>
+
+</body>
+</html>

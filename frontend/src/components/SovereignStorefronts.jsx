@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { ExternalLink, Film, BookOpen, GraduationCap, ShoppingBag, Sparkles, Ghost, Award } from "lucide-react";
+import { ExternalLink, Film, BookOpen, GraduationCap, ShoppingBag, Sparkles, Ghost, Award, Shield } from "lucide-react";
 
 /**
  * <SovereignStorefronts /> — public-facing index of every Hustler
@@ -101,6 +101,15 @@ const STOREFRONTS = [
     icon: BookOpen,
     accent: "#10B981",
     note: "Freeing Yourself From Debt · Sovereign law primer · #1 bestseller on Lex Loci.",
+  },
+  {
+    id: "sovereign-ip",
+    name: "Sovereign IP Registry",
+    to: "/sovereign-ip",
+    sub: "Reclamation · TikTok shut us down. The signal cannot be blocked.",
+    icon: Shield,
+    accent: "#F5C518",
+    note: "ULTRON config · CEREBRO init · TELETRAN sky-spy · BRC-20 sentinel · TikTok data reclamation.",
   },
 ];
 

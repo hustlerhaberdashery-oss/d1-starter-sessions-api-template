@@ -2689,6 +2689,7 @@ from routers.surfaces import surfaces_bureau          # noqa: E402
 from routers.awakening import awakening_bureau        # noqa: E402
 from routers.kindle import kindle_bureau              # noqa: E402
 from routers.pricing import pricing_bureau            # noqa: E402
+from routers.sovereign_ip import sovereign_ip_bureau  # noqa: E402
 api.include_router(vigil_bureau)
 api.include_router(finance_bureau)
 api.include_router(social_bureau)
@@ -2708,6 +2709,7 @@ api.include_router(surfaces_bureau)
 api.include_router(awakening_bureau)
 api.include_router(kindle_bureau)
 api.include_router(pricing_bureau)
+api.include_router(sovereign_ip_bureau)
 
 # ────────────────────────── MOUNT + CORS ──────────────────────────
 app.include_router(api)
