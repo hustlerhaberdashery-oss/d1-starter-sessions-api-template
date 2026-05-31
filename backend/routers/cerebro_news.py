@@ -138,10 +138,12 @@ async def _cerebro_write_draft(topic: Optional[str], beat: Optional[str]) -> dic
         raise HTTPException(502, f"CEREBRO draft failed: {str(exc)[:240]}")
 
     body = (reply_text or "").strip()
-    # CEREBRO sometimes wraps in ```html ... ``` fences — strip them.
+    # CEREBRO sometimes wraps in ```html ... ``` fences — strip them safely.
     if body.startswith("```"):
-        body = body.split("```", 2)[1] if "```" in body[3:] else body
-        body = body.lstrip("html").lstrip("\n").strip()
+        body = body[3:]
+        if body.lower().startswith("html"):
+            body = body[4:]
+        body = body.lstrip("\n").strip()
         if body.endswith("```"):
             body = body[:-3].strip()
 
@@ -243,9 +245,15 @@ async def _scheduler_loop(get_db_fn):
                 "created_by": "cerebro-scheduler",
                 "created_at": datetime.now(timezone.utc).isoformat(),
             })
-        except Exception:
-            # Never crash the loop — sleep and retry next cycle.
-            pass
+        except Exception as exc:
+            # Never crash the loop — log so silent quota/DB outages stay visible.
+            try:
+                import logging
+                logging.getLogger(__name__).warning(
+                    "CEREBRO scheduler cycle failed: %s", exc
+                )
+            except Exception:
+                pass
         await asyncio.sleep(NEWS_DRAFT_INTERVAL_HOURS * 3600.0)
 
 

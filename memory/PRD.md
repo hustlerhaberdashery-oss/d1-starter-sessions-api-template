@@ -1,6 +1,44 @@
 # FLIXX ENGINE · The Hustler Haberdashery — PRD
 
 
+## 2026-05-31 — Sovereign Stack Automation (M3U · TikTok · CEREBRO News · Commercials/QR)
+
+**Four new bureaus shipped in one sweep — full backend + frontend + auto-scheduler. Iter 18 testing-agent ran 11/11 backend + 8/8 frontend = 100% pass.**
+
+### Backend routers added
+| File | Purpose | Public endpoints |
+|---|---|---|
+| `routers/shug_whiteshow.py` | Sovereign Artifacts of Antiquity M3U | `GET /api/shug-whiteshow/playlist.m3u8`, `GET /api/shug-whiteshow/items`, `POST /api/shug-whiteshow/ingest` (admin), `POST /api/shug-whiteshow/sync-jellyfin` (admin) |
+| `routers/tiktok_feed.py` | Zapier-driven TikTok auto-feed | `POST /api/tiktok/zapier` (webhook · `X-Zapier-Token` shared secret), `GET /api/tiktok/feed`, `GET /api/tiktok/feed/handles` |
+| `routers/cerebro_news.py` | CEREBRO auto-drafted Global News Reports | `POST /api/cerebro/draft-news` (admin), `GET /api/news/cerebro`, `GET /api/news/cerebro/health` · scheduler loops every `NEWS_DRAFT_INTERVAL_HOURS` (default 6h) |
+| `routers/commercials.py` | Sovereign interstitials + rotating QR codes | `GET /api/commercials/queue`, `GET /api/commercials/targets` (17 QR destinations across IG/FB/X/TikTok/storefront/Stripe/Bridge) |
+
+### Frontend components added
+- `<ShugWhiteshowM3U />` — Landing tile · M3U download + first-6 tease, count pill, "Vault sealed" empty state.
+- `<TikTokSignal />` — Landing strip · auto-refreshes every 90s · roster pills (banned handles styled in red strikethrough) · 9:16 cards.
+- `<CommercialBreak />` — Cinema pre-roll overlay · plays 3 sovereign commercials with rotating QR code overlay top-right · skip disabled for 5s then enabled · auto-advances to next spot on `ended`.
+- `<NewsReports />` extended — now also fetches `/api/news/cerebro` and renders auto-drafted CEREBRO briefings beside the WordPress feed.
+
+### Roster wired into the stack
+- **TikTok**: @suzerain.online (primary), @hustlerhaberdashery, @shugwhite45, @nationofvoider · banned archives: @hustlehab, @platinum_law_of_heaven.
+- **CEREBRO news beats** (8 rotating): Sovereign Treasury · W2E Doctrine · Banned Archive Watch · Roku & CTV Empire · Council Dispatches · Inquisition Bounty Report · Global Hustler Index · Frequency 2674 Briefing.
+- **QR targets** (17): suzerain.online, thehustlerhaberdashery.com storefront, TikTok handles, IG handles, FB (shugwhite.io), X (@shugwhite45, @THELEXLOCI, @hustlershab), WordPress blog, Admiral's Bridge, Sovereign Kindle, FLIXX Cinema, Council.
+
+### ⚠️ Environment notes
+- `WORDPRESS_APP_PASSWORD` not yet configured → CEREBRO drafts persist locally with `wp_pushed:false` and the "Local draft · WP push pending creds" label renders on the news tile. Drop the 24-char Application Password from WP-Admin → Users → Profile → Application Passwords into `/app/backend/.env` (also set `WORDPRESS_URL=https://thehustlershaberdashery.wordpress.com` and `WORDPRESS_USER=<your-wp-username>`) and CEREBRO will start pushing drafts to WP on the next 6-hour cycle.
+- `ZAPIER_WEBHOOK_TOKEN` not yet configured → `/api/tiktok/zapier` accepts any POST with `verified:false` stamped. Set a 32-char random secret in `.env` and configure Zapier to send it as `X-Zapier-Token` header before publicizing.
+- `ELEVENLABS_API_KEY` still invalid (pre-existing) — Council voices fall back to Web Speech API.
+
+### Testing artefacts
+- `/app/backend/tests/test_iter18_sovereign_stack.py` — pytest regression covering all 4 new routers.
+- `/app/test_reports/iteration_18.json` — 100% pass (11/11 backend + 8/8 frontend).
+
+### Post-test polish applied
+- Fixed `lstrip("html")` Python footgun in `cerebro_news.py` (was character-stripping instead of substring-stripping).
+- Stripped `created_by` PII from public `/api/shug-whiteshow/items` projection.
+- Added `logger.warning` to the scheduler exception handler so silent Claude-quota / DB outages stay visible in supervisor logs.
+
+
 ## 2026-05-31 — Metaverse Expansion · Council 18 → 24 (cultural / sci-fi)
 
 **Six new sovereign seats added to `routers/cerebro.py` `COUNCIL` dict, each with a distinct ElevenLabs `voice_id` + per-entity tune + 3D `geometry` + `zone`:**

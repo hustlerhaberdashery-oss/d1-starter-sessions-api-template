@@ -114,7 +114,9 @@ async def _pull_jellyfin_artifacts() -> List[dict]:
 
 async def _load_combined(db) -> List[dict]:
     jf_items = await _pull_jellyfin_artifacts()
-    cursor = db.shug_artifacts.find({}, {"_id": 0}).sort("created_at", 1)
+    cursor = db.shug_artifacts.find(
+        {}, {"_id": 0, "created_by": 0}
+    ).sort("created_at", 1)
     manual = await cursor.to_list(length=1000)
     return jf_items + manual
 
