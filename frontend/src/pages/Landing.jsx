@@ -28,6 +28,7 @@ import CtvLaunchPitch from "@/components/CtvLaunchPitch";
 import CerebroBroadcast from "@/components/CerebroBroadcast";
 import ShugWhiteshowM3U from "@/components/ShugWhiteshowM3U";
 import TikTokSignal from "@/components/TikTokSignal";
+import SspIndustryWhoWeAre from "@/components/SspIndustryWhoWeAre";
 import UsdcBaseCheckoutModal from "@/components/UsdcBaseCheckoutModal";
 import { api } from "@/lib/api";
 import {
@@ -173,6 +174,9 @@ export default function Landing() {
 
       {/* ──────────────── FOUNDER · SHUG WHITE · SOVEREIGN AFFILIATE ──────────────── */}
       <FounderProfile />
+
+      {/* ──────────────── SSP SCEPTER PHOENIX GLOBAL · INDUSTRY + WHO WE ARE ──────────────── */}
+      <SspIndustryWhoWeAre />
 
       {/* ──────────────── BINGE TV AWARDS · IN-APP PLAYER ──────────────── */}
       <BingeTvAwardsHero />
