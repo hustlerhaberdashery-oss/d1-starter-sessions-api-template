@@ -129,14 +129,14 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* ──────────────── FOUNDER · SHUG WHITE · SOVEREIGN AFFILIATE ──────────────── */}
-      <FounderProfile />
+      {/* ──────────────── BINGE TV AWARDS · IN-APP PLAYER (hoisted below hero) ──────────────── */}
+      <BingeTvAwardsHero />
+
+      {/* ──────────────── SOVEREIGN DEX · LIVE SZNX RAIL (hoisted under awards) ──────────────── */}
+      <LandingSwapPreview />
 
       {/* ──────────────── SSP SCEPTER PHOENIX GLOBAL · INDUSTRY + WHO WE ARE ──────────────── */}
       <SspIndustryWhoWeAre />
-
-      {/* ──────────────── BINGE TV AWARDS · IN-APP PLAYER ──────────────── */}
-      <BingeTvAwardsHero />
 
       {/* ──────────────── SUZERAIN SYNTHESIS 3.0 · CONFIRMATION ──────────────── */}
       <Synthesis3Banner />
@@ -158,9 +158,6 @@ export default function Landing() {
 
       {/* ──────────────── AFFILIATE HUB · TANGLED · CDC · BTC WALLET ──────────────── */}
       <AffiliateHub />
-
-      {/* ──────────────── SOVEREIGN DEX · LIVE SZNX RAIL ──────────────── */}
-      <LandingSwapPreview />
 
       {/* ──────────────── LIVE VAULT · MASTERCLASS WING ──────────────── */}
       <VaultLive
@@ -495,6 +492,9 @@ export default function Landing() {
           </span>
         </Link>
       </section>
+
+      {/* ──────────────── FOUNDER · SHUG WHITE · SOVEREIGN AFFILIATE (anchored to bottom) ──────────────── */}
+      <FounderProfile />
 
       <SovereignSeal />
 
