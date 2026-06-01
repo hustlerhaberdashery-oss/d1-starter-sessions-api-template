@@ -146,7 +146,7 @@ export default function SznxRadio() {
               )}
             </div>
             <div className="font-display font-bold text-sm text-white truncate" data-testid="sznx-radio-title">
-              {current?.name || (loading ? "Loading sovereign rotation…" : "Music vault empty — add a Jellyfin library named 'Music'")}
+              {current?.name || (loading ? "Loading sovereign rotation…" : "Music vault empty — add a vault library named 'Music'")}
             </div>
             <div className="text-[10px] font-mono uppercase tracking-widest text-zinc-500 truncate">
               {current ? `${current._libName} · track ${idx + 1} of ${tracks.length}` : <span className="inline-flex items-center gap-1"><Server size={9} /> awaiting library</span>}

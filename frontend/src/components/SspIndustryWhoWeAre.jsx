@@ -45,12 +45,12 @@ export default function SspIndustryWhoWeAre() {
               <strong className="text-[#22D3EE]">vertically integrated sovereign digital media and commerce ecosystem</strong>{" "}
               — combining a streaming platform, AI oracle, blockchain payment
               verification, legal compliance layer, e-commerce storefront, and
-              multi-node Jellyfin cinema network — all routed through a single
+              multi-node sovereign cinema mesh — all routed through a single
               Cloudflare sovereign infrastructure.
             </p>
 
             <div className="grid grid-cols-2 gap-3 mb-5">
-              <Pill icon={ServerCog} label="OTT Streaming" hint="Jellyfin · Restream · Cloudflare" />
+              <Pill icon={ServerCog} label="OTT Streaming" hint="Sovereign Vault · Restream · Cloudflare" />
               <Pill icon={Cpu} label="Edge AI Oracle" hint="CEREBRO · Claude · 24 seats" />
               <Pill icon={Coins} label="Payment Rails" hint="Crypto · Wise · Stripe" />
               <Pill icon={Radar} label="Multi-Tenant CDN" hint="Cloudflare tunnels · per-node routing" />

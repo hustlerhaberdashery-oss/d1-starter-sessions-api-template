@@ -83,7 +83,7 @@ export default function VaultLive({
       <div className="flex items-end justify-between mb-6 border-b border-zinc-800 pb-3 gap-4">
         <div>
           <div className="text-[10px] font-mono uppercase tracking-[0.32em] text-[#F5C518] font-bold mb-1 flex items-center gap-2">
-            <Server size={11} /> {vault?.server?.name || "Suzerain Flixx"} · Jellyfin {vault?.server?.version || ""}
+            <Server size={11} /> {vault?.server?.name || "Suzerain Flixx"} · Sovereign Vault
           </div>
           <h2 className="font-display font-black text-2xl sm:text-3xl tracking-tighter text-white">{title}</h2>
           <p className="text-[12px] text-zinc-400 mt-1 max-w-2xl">{subtitle}</p>
@@ -110,7 +110,7 @@ export default function VaultLive({
           <Server size={28} className="mx-auto mb-3 text-zinc-600" />
           <div className="font-mono uppercase tracking-widest text-[12px] mb-1">No matching libraries on the vault yet</div>
           <div className="text-[11px] text-zinc-500">
-            Add a library on your Suzerain-Flixx Jellyfin server matching
+            Add a library on your Suzerain Vault server matching
             <span className="text-zinc-300"> {(filterNames || []).join(", ") || "any name"}</span> and it will appear here in seconds.
           </div>
         </div>

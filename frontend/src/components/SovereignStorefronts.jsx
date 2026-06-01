@@ -59,7 +59,7 @@ const STOREFRONTS = [
     id: "kindle",
     name: "Sovereign Kindle",
     to: "/sovereign-kindle",
-    sub: "Banned Book Protocol · Oracle Jellyfin",
+    sub: "Banned Book Protocol · Sovereign Vault",
     icon: BookOpen,
     accent: "#FCD34D",
     note: "Magazines, lost books & banned literature — streamed from the vault",

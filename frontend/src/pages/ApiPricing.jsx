@@ -16,14 +16,14 @@ const BACKEND_URL =
 const CATEGORY_ICON = {
   "Cerebro Council": Cpu,
   "Kindle": BookOpen,
-  "Jellyfin Vault": Film,
+  "Sovereign Vault": Film,
   "DEX": ArrowRightLeft,
 };
 
 const CATEGORY_ACCENT = {
   "Cerebro Council": "#F5C518",
   "Kindle": "#FCD34D",
-  "Jellyfin Vault": "#22D3EE",
+  "Sovereign Vault": "#22D3EE",
   "DEX": "#22C55E",
 };
 

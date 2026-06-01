@@ -104,7 +104,7 @@ async def _pull_jellyfin_artifacts() -> List[dict]:
             "id": f"jf:{item_id}",
             "title": it.get("Name") or "Untitled",
             "url": f"/api/jellyfin/proxy/{item_id}",
-            "group": JELLYFIN_LIBRARY_NAME + " · Jellyfin",
+            "group": JELLYFIN_LIBRARY_NAME + " · Sovereign Vault",
             "duration_seconds": int(ticks / 10_000_000) if ticks else None,
             "poster": f"/api/jellyfin/poster/{item_id}",
             "source": "jellyfin",
@@ -196,7 +196,7 @@ async def shug_sync_jellyfin(user: dict = Depends(get_current_user)):
     """Admin · health-checks the Jellyfin pull for the SHUG WHITESHOW library."""
     _require_admin(user)
     items = await _pull_jellyfin_artifacts()
-    return {"ok": True, "jellyfin_items": len(items), "library_probe": JELLYFIN_LIBRARY_NAME}
+    return {"ok": True, "vault_items": len(items), "library_probe": JELLYFIN_LIBRARY_NAME}
 
 
 __all__ = ["shug_whiteshow_bureau"]

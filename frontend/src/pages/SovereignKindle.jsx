@@ -366,7 +366,7 @@ export default function SovereignKindle() {
             <div className="text-[12px] text-zinc-400 leading-relaxed max-w-xl mx-auto">
               Your Suzerain-Flixx server is online but doesn't have any library
               whose name contains one of: <span className="text-zinc-200 font-mono">banned, youtube, magazine, lost, hidden</span>.
-              On your Mac Jellyfin dashboard, create a library called
+              On your Sovereign Vault dashboard, create a library called
               <span className="text-[#F5C518]"> "Banned Books"</span> or
               <span className="text-[#F5C518]"> "Banned YouTube"</span> and point
               it at the matching SMB folder. It will appear here within seconds

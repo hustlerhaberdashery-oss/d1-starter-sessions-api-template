@@ -88,9 +88,9 @@ PLANS = [
     },
     {
         "id": "vault-stream",
-        "category": "Jellyfin Vault",
+        "category": "Sovereign Vault",
         "name": "Sovereign Vault Streaming",
-        "summary": "Pass-through HLS / progressive streaming of the founder's Jellyfin library through `/api/jellyfin/proxy/*`.",
+        "summary": "Pass-through HLS / progressive streaming of the founder's sovereign media vault.",
         "unit": "1 GB egress",
         "usd_per_unit": 0.04,
         "sznx_per_unit": 0.32,

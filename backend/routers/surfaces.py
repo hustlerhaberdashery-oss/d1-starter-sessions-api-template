@@ -48,7 +48,7 @@ async def d1_ledger(db=Depends(get_db)):
         "next_ping_seconds": next_ping,
         "interval_seconds": _BLOCK_INTERVAL_SECONDS,
         "ledger": "D1_SOVEREIGN",
-        "tunnel": "JELLYFIN",
+        "tunnel": "SOVEREIGN_VAULT",
         "frequency": 2674,
         "daily_cap_sznx": 20,
         "confirmed_sznx": round(float(confirmed), 4),

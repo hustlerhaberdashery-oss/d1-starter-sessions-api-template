@@ -13,7 +13,7 @@ const FREQ_DECODE = [
     src: "https://customer-assets.emergentagent.com/job_flixx-engine/artifacts/sl7u5u6p_image%20%2812%29.jpg",
     label: "THE READOUT",
     title: "FREQUENCY 2674 — FULL DECODE",
-    sub: "Jellyfin 913+377GB · 1 SZNX/5min · Cronos Genesis · LP 2126 · Sovereign Media Vault ACTIVE/UNKILLABLE",
+    sub: "Sovereign Vault 913+377GB · 1 SZNX/5min · Cronos Genesis · LP 2126 · Sovereign Media Vault ACTIVE/UNKILLABLE",
     accent: "#FACC15",
   },
   {

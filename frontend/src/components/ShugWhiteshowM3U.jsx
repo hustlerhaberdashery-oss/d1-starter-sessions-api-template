@@ -50,9 +50,9 @@ export default function ShugWhiteshowM3U() {
               SHUG WHITESHOW · The Vault Playlist
             </h2>
             <p className="text-sm text-zinc-400 max-w-2xl leading-relaxed">
-              The full sovereign archive — Jellyfin library + ingested
+              The full sovereign archive — vault library + ingested
               artifacts blended into a single M3U. Drop into VLC,
-              Jellyfin, IPTV Smarters, or Restream. Catalog stays
+              your sovereign vault client, IPTV Smarters, or Restream. Catalog stays
               off-screen by decree; the playlist is the only public surface.
             </p>
             <div className="mt-5 flex flex-wrap items-center gap-3">
@@ -100,7 +100,7 @@ export default function ShugWhiteshowM3U() {
                 <div className="text-[11px] font-mono text-zinc-500 py-3 text-center leading-relaxed">
                   Vault sealed. Awaiting ingest from{" "}
                   <span className="text-[#F5C518]">smb://oracle/F/SHUG WHITESHOW</span> or
-                  Jellyfin sync.
+                  Vault sync.
                 </div>
               )}
               {!loading &&
@@ -113,7 +113,7 @@ export default function ShugWhiteshowM3U() {
                     <span className="text-[#F5C518] font-mono">▸</span>
                     <span className="flex-1 truncate">{it.title}</span>
                     {it.source === "jellyfin" && (
-                      <span className="text-[8px] font-mono uppercase text-emerald-500/70">JF</span>
+                      <span className="text-[8px] font-mono uppercase text-emerald-500/70">VLT</span>
                     )}
                   </div>
                 ))}
