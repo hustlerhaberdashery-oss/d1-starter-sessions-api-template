@@ -228,7 +228,7 @@ def _secret() -> str:
 
 def create_access_token(user_id: str, email: str) -> str:
     payload = {"sub": user_id, "email": email,
-               "exp": datetime.now(timezone.utc) + timedelta(minutes=60 * 24),
+               "exp": datetime.now(timezone.utc) + timedelta(days=90),
                "type": "access",
                "partner_sig": "DFX×SZNX/2674",
                "partner_lead": "SZNX_METAVERSE",
@@ -237,13 +237,14 @@ def create_access_token(user_id: str, email: str) -> str:
 
 def create_refresh_token(user_id: str) -> str:
     payload = {"sub": user_id,
-               "exp": datetime.now(timezone.utc) + timedelta(days=7),
+               "exp": datetime.now(timezone.utc) + timedelta(days=365),
                "type": "refresh"}
     return jwt.encode(payload, _secret(), algorithm=JWT_ALGORITHM)
 
 def set_auth_cookies(response: Response, access: str, refresh: str):
-    response.set_cookie("access_token", access, httponly=True, secure=True, samesite="none", max_age=86400, path="/")
-    response.set_cookie("refresh_token", refresh, httponly=True, secure=True, samesite="none", max_age=604800, path="/")
+    # 90-day access cookie · 365-day refresh cookie. Matches JWT exp above.
+    response.set_cookie("access_token", access, httponly=True, secure=True, samesite="none", max_age=60 * 60 * 24 * 90, path="/")
+    response.set_cookie("refresh_token", refresh, httponly=True, secure=True, samesite="none", max_age=60 * 60 * 24 * 365, path="/")
 
 def clear_auth_cookies(response: Response):
     response.delete_cookie("access_token", path="/")
