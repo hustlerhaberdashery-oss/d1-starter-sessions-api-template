@@ -302,6 +302,52 @@ Before declaring complete on the new host:
 
 ---
 
+## APPENDIX C · Council Paywall Reference (2026-06-01)
+
+The Council chat endpoint is now monetized:
+
+| Actor | Free turns lifetime | After cap |
+|---|---|---|
+| Anonymous (thread_id only) | **3** | HTTP 402 with Stripe link |
+| Authenticated free user | **10** | HTTP 402 with Stripe link |
+| Tier 1 / Tier 2 / Sovereign subscriber | **unlimited** | — |
+| Admin / Founder | **unlimited** | — |
+
+Logic lives in `routers/cerebro.py`:
+- Constants: `COUNCIL_FREE_TURNS_ANON=3`, `COUNCIL_FREE_TURNS_AUTH=10`, `PAID_TIERS={...}`
+- Helpers: `_is_paid_actor()` checks `users.tier` + `users.role` + `subscriptions.status='active'`
+- `_count_actor_turns()` aggregates user-message turns across all `council_threads` for the actor
+
+402 response body:
+```json
+{
+  "detail": {
+    "error": "council_paywall",
+    "message": "...",
+    "free_turns_used": 3,
+    "free_turns_cap": 3,
+    "subscribe_url": "https://buy.stripe.com/eVa4ho5VHaPe57OdQR",
+    "tier": "Respect The Hustler · Tier 1+"
+  }
+}
+```
+
+Frontend handles this in `Cerebro.jsx` chat panel — when 402 returns, render the subscribe CTA inline. If you migrate, point `STRIPE_TIER_LINK` to your new Tier 1 buy link.
+
+---
+
+## APPENDIX D · ElevenLabs-Only Voice Routing
+
+As of 2026-06-01, **every Council seat speaks through ElevenLabs**. The `voice_url` canonical master URLs have been discarded inside `_seat()` (signature retained for backward compatibility with COUNCIL declarations).
+
+- `/api/cerebro/council` returns `voice_url: ""` for every entity and `synthesizes_reply: true` always.
+- `/api/cerebro/chat` always calls `_tts_reply()` when `synthesize=true`, using the seat's `voice_id` + `voice_settings`.
+- Fallback `voice_id` = `FALLBACK_VOICE_ID` if a seat is missing one.
+
+ElevenLabs cost note: each Council turn ≈ 500-1500 chars TTS ≈ 1.5K-5K credits. At your current 600K credit balance you have ~150-400K free turns. Monitor at elevenlabs.io/usage.
+
+---
+
 ## APPENDIX A · Emergent CDN Asset Migration
 
 The frontend currently references **16 unique media files** hosted on `customer-assets.emergentagent.com`:

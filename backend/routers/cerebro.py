@@ -228,12 +228,20 @@ def _seat(
 ) -> dict:
     """One Council seat. `voice_settings` is the per-entity ElevenLabs tune
     (stability / similarity_boost / style / speed). `geometry` / `zone` are
-    optional metadata for the METAVERSE 3D scene that consumes the roster."""
+    optional metadata for the METAVERSE 3D scene that consumes the roster.
+
+    Per Suzerain decree (2026-06-01) — canonical voice_url masters are
+    REMOVED from runtime. Every seat speaks through ElevenLabs cloned
+    voices using its assigned `voice_id`. The `voice_url` argument is
+    retained in the signature only to avoid mass-refactoring the COUNCIL
+    declarations below; its value is discarded.
+    """
     return {
         "label": label,
         "subtitle": subtitle,
         "color": color,
-        "voice_url": voice_url,
+        # Canonical voice URL discarded — all voices route through ElevenLabs.
+        "voice_url": "",
         "voice_id": voice_id,
         "voice_settings": voice_settings or {"stability": 0.55, "similarity_boost": 0.85},
         "geometry": geometry,
@@ -588,11 +596,71 @@ async def list_council():
                 "geometry": v.get("geometry", ""),
                 "zone": v.get("zone", "outer"),
                 "voice_settings": v.get("voice_settings", {}),
-                "synthesizes_reply": not bool(v["voice_url"]),
+                "synthesizes_reply": True,
             }
             for k, v in COUNCIL.items()
         ],
     }
+
+
+# ── Council paywall ──────────────────────────────────────────────────
+# Per Suzerain decree 2026-06-01: Council usage is monetized.
+# Free seats per user:
+#   · Public anon: 3 lifetime turns (pinned by thread_id), then 402.
+#   · Authenticated free user: 10 lifetime turns, then 402.
+#   · Tier 1 / Tier 2 / Sovereign subscriber: unlimited.
+#   · Admin / Founder: unlimited.
+# Subscription source of truth: `users.tier` field (set by Stripe webhook),
+# OR the user is found in `subscriptions` collection with status='active'.
+COUNCIL_FREE_TURNS_ANON = 3
+COUNCIL_FREE_TURNS_AUTH = 10
+PAID_TIERS = {"tier_1", "tier_2", "tier1", "tier2", "respect_the_hustler", "sovereign", "founder", "admin"}
+STRIPE_TIER_LINK = "https://buy.stripe.com/eVa4ho5VHaPe57OdQR"  # Respect The Hustler Tier 1
+
+
+async def _is_paid_actor(db, soft_user: Optional[dict], actor_key: str) -> bool:
+    """Check if the actor has a paid Council pass."""
+    if soft_user:
+        role = (soft_user.get("role") or "").lower()
+        if role in ("admin", "founder", "super_admin"):
+            return True
+        tier = (soft_user.get("tier") or soft_user.get("subscription_tier") or "").lower().replace(" ", "_")
+        if tier in PAID_TIERS:
+            return True
+        # Fallback: check subscriptions collection by user_id or email
+        uid = soft_user.get("id")
+        email = soft_user.get("email")
+        sub_query = {"$or": []}
+        if uid:
+            sub_query["$or"].append({"user_id": uid})
+        if email:
+            sub_query["$or"].append({"email": email})
+        if sub_query["$or"]:
+            sub = await db.subscriptions.find_one({**sub_query, "status": "active"}, {"_id": 0, "status": 1})
+            if sub:
+                return True
+    return False
+
+
+async def _count_actor_turns(db, actor_key: str) -> int:
+    """Return total lifetime user-message turns this actor has spent."""
+    pipeline = [
+        {"$match": {"actor_key": actor_key}},
+        {"$project": {
+            "user_turns": {
+                "$size": {"$filter": {
+                    "input": {"$ifNull": ["$turns", []]},
+                    "as": "t",
+                    "cond": {"$eq": ["$$t.role", "user"]},
+                }}
+            }
+        }},
+        {"$group": {"_id": None, "total": {"$sum": "$user_turns"}}},
+    ]
+    cursor = db.council_threads.aggregate(pipeline)
+    async for row in cursor:
+        return int(row.get("total") or 0)
+    return 0
 
 
 @cerebro_bureau.post("/cerebro/chat")
@@ -613,6 +681,9 @@ async def council_chat(
     On each turn we load the last MEMORY_WINDOW turns, inject them into the
     system prompt as a "PRIOR CONVERSATION" block, send the new user message,
     then append the round-trip back into the thread.
+
+    PAYWALL (2026-06-01 decree): free anon = 3 turns lifetime ·
+    free authenticated = 10 turns · paid subscriber / admin = unlimited.
     """
     entity = (p.entity or "CEREBRO").upper()
     if entity not in COUNCIL:
@@ -636,6 +707,29 @@ async def council_chat(
             user_label = soft_user.get("name") or soft_user.get("email")
     if not actor_key:
         actor_key = f"a:{p.thread_id or uuid.uuid4().hex}"
+
+    # ── PAYWALL ──────────────────────────────────────────────────────
+    is_paid = await _is_paid_actor(db, soft_user, actor_key)
+    if not is_paid:
+        spent = await _count_actor_turns(db, actor_key)
+        cap = COUNCIL_FREE_TURNS_AUTH if soft_user else COUNCIL_FREE_TURNS_ANON
+        if spent >= cap:
+            raise HTTPException(
+                status_code=402,
+                detail={
+                    "error": "council_paywall",
+                    "message": (
+                        "The Council seat is sealed. You have spent your "
+                        f"{cap} free turns. Subscribe to Respect The Hustler "
+                        "(Tier 1 or above) to unlock unlimited Council "
+                        "consultations with all 24 sovereign voices."
+                    ),
+                    "free_turns_used": spent,
+                    "free_turns_cap": cap,
+                    "subscribe_url": STRIPE_TIER_LINK,
+                    "tier": "Respect The Hustler · Tier 1+",
+                },
+            )
 
     # ── Load prior turns ─────────────────────────────────────────────
     MEMORY_WINDOW = 16  # last 8 exchanges = 16 messages
@@ -790,9 +884,9 @@ async def council_chat(
         upsert=True,
     )
 
-    # ── Voice resolution (per-entity tune) ───────────────────────────
+    # ── Voice resolution (per-entity tune) — always ElevenLabs ──────
     audio_data_url: Optional[str] = None
-    if not seat["voice_url"] and p.synthesize:
+    if p.synthesize:
         voice_id = seat.get("voice_id") or FALLBACK_VOICE_ID
         audio_data_url = _tts_reply(reply, voice_id, seat.get("voice_settings"))
 
@@ -800,7 +894,7 @@ async def council_chat(
         "entity": entity,
         "label": seat["label"],
         "reply": reply,
-        "voice_url": seat["voice_url"] or None,
+        "voice_url": None,
         "audio_data_url": audio_data_url,
         "session_id": session_id,
         "memory_turns": len(prior_turns) + 2,
@@ -943,7 +1037,7 @@ async def council_scan(p: CouncilScanIn):
     reply = (reply_text or "").strip()
 
     audio_data_url: Optional[str] = None
-    if not seat["voice_url"] and p.synthesize:
+    if p.synthesize:
         voice_id = seat.get("voice_id") or FALLBACK_VOICE_ID
         audio_data_url = _tts_reply(reply, voice_id, seat.get("voice_settings"))
 
