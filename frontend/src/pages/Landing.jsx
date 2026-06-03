@@ -129,37 +129,22 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* ──────────────── BINGE TV AWARDS · IN-APP PLAYER (hoisted below hero) ──────────────── */}
-      <BingeTvAwardsHero />
+      {/* ════════════════════════════════════════════════════════════════════ */}
+      {/* SUZERAIN DECREE 2026-06-01 · STREAM FOR FREE FIRST                   */}
+      {/* IPTV / free streaming surfaces hoisted to the top — everything else  */}
+      {/* (DEX, SSP, paywall, council) is tertiary.                            */}
+      {/* ════════════════════════════════════════════════════════════════════ */}
 
-      {/* ──────────────── SOVEREIGN DEX · LIVE SZNX RAIL (hoisted under awards) ──────────────── */}
-      <LandingSwapPreview />
-
-      {/* ──────────────── SSP SCEPTER PHOENIX GLOBAL · INDUSTRY + WHO WE ARE ──────────────── */}
-      <SspIndustryWhoWeAre />
-
-      {/* ──────────────── SUZERAIN SYNTHESIS 3.0 · CONFIRMATION ──────────────── */}
-      <Synthesis3Banner />
-
-      {/* ──────────────── SHUG WHITESHOW · M3U SOVEREIGN VAULT PLAYLIST ──────────────── */}
+      {/* 1. IPTV · SHUG WHITESHOW · M3U SOVEREIGN VAULT (top of stack) */}
       <ShugWhiteshowM3U />
 
-      {/* ──────────────── TIKTOK SIGNAL · ZAPIER AUTO-FEED ──────────────── */}
-      <TikTokSignal />
+      {/* 2. FLIXX PUBLIC-DOMAIN CINEMA · 137 FREE FILMS */}
+      <FlixxCinemaStrip />
 
-      {/* ──────────────── BANNED FILMS · ANCHOR CATALOG ──────────────── */}
-      <BannedFilmsShelf />
+      {/* 3. BINGE TV AWARDS · IN-APP PLAYER */}
+      <BingeTvAwardsHero />
 
-      {/* ──────────────── RESPECT THE HUSTLER · 2-TIER SUBSCRIPTIONS ──────────────── */}
-      <RespectTheHustlerTiers />
-
-      {/* ──────────────── PAYMENTS ACCEPTED · LLC · CENTRAL BANK ──────────────── */}
-      <PaymentsAccepted />
-
-      {/* ──────────────── AFFILIATE HUB · TANGLED · CDC · BTC WALLET ──────────────── */}
-      <AffiliateHub />
-
-      {/* ──────────────── LIVE VAULT · MASTERCLASS WING ──────────────── */}
+      {/* 4. LIVE VAULT · MASTERCLASS WING · Free trading education */}
       <VaultLive
         title="Masterclass Wing · Live from the Throne"
         subtitle="Trading. Bitcoin. Scalping. Crypto education — pulled directly from the founder's BFF Masterclass vault."
@@ -168,29 +153,50 @@ export default function Landing() {
         testidPrefix="landing-vault"
       />
 
-      {/* ──────────────── SOVEREIGN STOREFRONTS · VHX + JELLYFIN + FLIXX ──────────────── */}
+      {/* 5. TIKTOK SIGNAL · social hook */}
+      <TikTokSignal />
+
+      {/* 6. BANNED FILMS · ANCHOR CATALOG */}
+      <BannedFilmsShelf />
+
+      {/* 7. CINEMA · WORLD CUP · GLOBAL BROADCAST */}
+      <WorldCupGlobalStrip />
+
+      {/* ════════════════════════════════════════════════════════════════════ */}
+      {/* TERTIARY · monetization + corporate surfaces sit below free streaming */}
+      {/* ════════════════════════════════════════════════════════════════════ */}
+
+      {/* SOVEREIGN DEX · LIVE SZNX RAIL */}
+      <LandingSwapPreview />
+
+      {/* SSP SCEPTER PHOENIX GLOBAL · INDUSTRY + WHO WE ARE */}
+      <SspIndustryWhoWeAre />
+
+      {/* SUZERAIN SYNTHESIS 3.0 · CONFIRMATION */}
+      <Synthesis3Banner />
+
+      {/* RESPECT THE HUSTLER · 2-TIER SUBSCRIPTIONS */}
+      <RespectTheHustlerTiers />
+
+      {/* PAYMENTS ACCEPTED · LLC · CENTRAL BANK */}
+      <PaymentsAccepted />
+
+      {/* AFFILIATE HUB · TANGLED · CDC · BTC WALLET */}
+      <AffiliateHub />
+
+      {/* SOVEREIGN STOREFRONTS · VHX + VAULT + FLIXX */}
       <SovereignStorefronts />
 
-      {/* ──────────────── MAGNUM OPUS · SZN · RWA · DEX · METAVERSE ──────────────── */}
+      {/* MAGNUM OPUS · SZN · RWA · DEX · METAVERSE */}
       <SznRwaDexHero />
 
-      {/* ──────────────── CTV LAUNCH · 100M HOUSEHOLDS · ROKU ──────────────── */}
+      {/* CTV LAUNCH · 100M HOUSEHOLDS · ROKU */}
       <CtvLaunchPitch />
 
-      {/* ──────────────── CEREBRO · LIVE BROADCAST · CUBE IS HOT ──────────── */}
+      {/* CEREBRO · LIVE BROADCAST · CUBE IS HOT */}
       <CerebroBroadcast />
 
-      {/* ──────────────── FREE CHANNEL GUIDE · ROKU LAUNCH ──────────────── */}
-      {/* ──────────────── FREE CHANNEL GUIDE · removed per Suzerain directive ──────────────── */}
-
-      {/* ──────────────── FLIXX PUBLIC-DOMAIN CINEMA · 137 FILMS ──────────────── */}
-      <FlixxCinemaStrip />
-
-      {/* ──────────────── BRONG AHAFO BADNESS · moved to /module/ShugifyPlayer ──────────────── */}
-      {/* Suzerain directive: Shugify-aspect blocks live inside the Shugify module, not Landing. */}
-
-      {/* ──────────────── WORLD CUP · GLOBAL BROADCAST ──────────────── */}
-      <WorldCupGlobalStrip />
+      {/* BRONG AHAFO BADNESS · moved to /module/ShugifyPlayer (decree) */}
 
       {/* (Legacy Featured Stream block removed — hoisted to top with Backstage backdrop) */}
 
