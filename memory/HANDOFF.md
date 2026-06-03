@@ -302,6 +302,91 @@ Before declaring complete on the new host:
 
 ---
 
+## APPENDIX E · Migration Artifacts Staged Inside `/app` (2026-06-03)
+
+When you save this repo (GitHub via chat input, **or** AWS CodeCommit since you have `git-remote-codecommit` working), the following deploy-ready files come with it:
+
+| File | Purpose |
+|---|---|
+| `/app/vercel.json` | Vercel frontend deploy config · routes `/api/*` to your backend at `api.suzerain.online` · sets immutable cache on `/static/*` · adds security headers |
+| `/app/railway.toml` | Railway backend service config · Nixpacks builder · health probe on `/api/cerebro/council` · auto-restart |
+| `/app/Dockerfile` | Drop-in Docker image for Railway / Fly / Render / DO App Platform / AWS App Runner — Python 3.11-slim, 2 uvicorn workers, healthcheck |
+| `/app/backend/.env.example` | Annotated template of every required backend env var |
+| `/app/frontend/.env.example` | Annotated template of frontend env vars |
+| `/app/scripts/swap_to_anthropic.py` | **Codemod** — dry-run/apply/revert. Swaps `EMERGENT_LLM_KEY` → `ANTHROPIC_API_KEY` across 6 files (`server.py`, `routers/cerebro.py`, `routers/cerebro_news.py`, `routers/awakening.py`, `routers/stripe_webhook.py`, `routers/oracle.py`). Injects an `LlmChat`/`UserMessage` shim using the direct Anthropic SDK so call sites keep working unchanged. |
+| `/app/scripts/migrate_mongo.sh` | Dumps every MongoDB collection (`users`, `sznx_ledger`, `subscriptions`, `shug_artifacts`, `tiktok_posts`, `cerebro_drafts`, `council_threads`, `citizen_unlocks`, `sovereign_ip`, `kindle_books`) into a `.tar.gz` ready for `mongorestore` on MongoDB Atlas |
+| `/app/scripts/smoke_test.sh` | **Field-tested 17-endpoint smoke test.** Pass result against the current preview pod: **17/17 endpoints green.** Run after migration to confirm parity. |
+| `/app/.gitignore.migration` | Rename to `.gitignore` on the new host to ignore `.env`, `__pycache__`, `node_modules`, dumps, `.bak` backups |
+
+### Migration command sequence (cookbook)
+
+```bash
+# 1. From the Emergent pod (one-time, before leaving)
+cd /app
+bash scripts/migrate_mongo.sh
+#   → produces /tmp/flixx_dump.tar.gz
+
+# 2. Push the codebase to your CodeCommit OR GitHub repo
+#    GitHub: click "Save to GitHub" inside Emergent chat input
+#    CodeCommit: see your existing Hustler_Haberdashery push flow
+
+# 3. On your laptop, clone the new repo
+git clone codecommit://<NewRepoName>  # OR git clone https://github.com/<you>/<repo>
+cd <repo>
+
+# 4. Run the LLM-key swap (will create .bak backups)
+python3 scripts/swap_to_anthropic.py --apply
+pip install anthropic
+
+# 5. Update requirements.txt to reflect the new dependency
+cd backend && pip install -r requirements.txt anthropic && pip freeze > requirements.txt && cd ..
+
+# 6. Restore the Mongo dump to MongoDB Atlas
+tar xzf flixx_dump.tar.gz
+mongorestore --uri="$NEW_MONGO_URL" --drop flixx_dump/flixx_engine/
+
+# 7. Deploy backend to Railway (or Fly/Render/App Runner)
+railway init
+railway link
+# Set all env vars from backend/.env.example in Railway dashboard
+railway up
+
+# 8. Deploy frontend to Vercel
+cd frontend
+vercel link
+# Set REACT_APP_BACKEND_URL = https://api.suzerain.online in Vercel dashboard
+vercel --prod
+
+# 9. Point DNS in Cloudflare
+#    suzerain.online              → CNAME → cname.vercel-dns.com
+#    api.suzerain.online          → CNAME → <your-railway-domain>.up.railway.app
+
+# 10. Update Stripe webhook URL in Stripe Dashboard → Webhooks
+#     OLD: https://flixx-engine.emergent.host/api/webhook/stripe
+#     NEW: https://api.suzerain.online/api/webhook/stripe
+
+# 11. Update Zapier zap target URL
+#     OLD: https://flixx-engine.emergent.host/api/tiktok/zapier
+#     NEW: https://api.suzerain.online/api/tiktok/zapier
+
+# 12. Run the smoke test against the live new host
+bash scripts/smoke_test.sh https://api.suzerain.online
+#   → expect 17/17 endpoints green
+
+# 13. Sanity-check Cloudflare cache for stale chunks
+#     Cloudflare → Caching → Configuration → Purge Everything (one time)
+```
+
+### Cross-property note · IPTV Expo build at AWS CodeCommit
+
+You already have a separate **Expo / React Native** IPTV build pushed to AWS CodeCommit at:
+- Repo: `Hustler_Haberdashery` (us-east-2, account `432049653815`)
+- Latest commit: `fe7e3331` — FLIXX TV East Africa IPTV player (Tanzania, Kenya, Africa, UK, Asian, Arab, News, Sports)
+
+That Expo build serves `suzerain.online/iptv`. The Emergent FastAPI backend in this `/app` repo can stay the API layer for both properties — point the Expo app's API base at `https://api.suzerain.online/api/*` after backend migration and the same Council / DEX / SHUG vault / TikTok / Stripe webhook endpoints work for both surfaces.
+
+---
+
 ## APPENDIX C · Council Paywall Reference (2026-06-01)
 
 The Council chat endpoint is now monetized:

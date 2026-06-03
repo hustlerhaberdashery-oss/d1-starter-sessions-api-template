@@ -1,0 +1,34 @@
+# Migration files
+.env
+.env.local
+.env.production
+*.env.filled
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.bak
+.venv/
+venv/
+.pytest_cache/
+
+# Node
+node_modules/
+build/
+dist/
+.next/
+.cache/
+
+# Logs / dumps
+*.log
+/tmp/flixx_dump*
+/app/exports/
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Emergent-internal (do NOT remove — preserves platform compatibility while still resident)
+# .emergent/  ← keep this until after migration; remove on the new host
